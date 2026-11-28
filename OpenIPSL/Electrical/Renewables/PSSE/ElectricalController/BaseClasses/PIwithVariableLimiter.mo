@@ -102,7 +102,7 @@ sum back towards them. Beyond a limit an outward rate falls linearly to zero ove
 <code>T_aw*|K_I*u|</code> (5e-3 pu with <code>K_I*u</code> = 50 pu/s and the default <code>T_aw = 1e-4</code> s), within
 which the slope of the rate with respect to the state is <code>-1/T_aw</code>. The state is not pulled back: when the
 limit or the proportional part moves, the sum can lie further beyond the limit than the band, and the state is then
-held. The rate is a continuous function of the state, the input and the limits, so the anti-windup has no switch of
+held while the input drives the sum further out; an inward rate keeps its full value. The rate is a continuous function of the state, the input and the limits, so the anti-windup has no switch of
 its own; the output limiter and the freeze during a voltage dip still switch, a finite number of times.
 <code>T_aw</code> must be positive. A freeze switched by a condition - the earlier implementation, which
 froze the state when the output was at a limit and <code>der(integral.y)</code> pointed outwards - changes the
