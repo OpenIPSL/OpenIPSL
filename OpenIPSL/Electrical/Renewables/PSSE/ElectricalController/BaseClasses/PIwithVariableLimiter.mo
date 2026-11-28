@@ -89,7 +89,9 @@ The limit is a non-windup limit, as in the PI blocks of PSS&reg;E's WECC renewab
 <code>limit2 &le; y &le; limit1</code>. PSS&reg;E stops the integral state while the sum is beyond a limit and the
 input drives it further out; here the outward integration tapers off just beyond the limit instead (next
 paragraph), so that the sum may lie slightly beyond the limit while the output stays on it. The state moves again
-at its full rate as soon as the input reverses, or as soon as the sum is back within the limits. When the
+at its full rate as soon as the sum is back within the limits, or as soon as the input drives the sum back
+towards them; if a reversal of the input takes the sum beyond the opposite limit, the outward integration tapers
+off there in the same way. When the
 proportional part moves the sum back inside while the input still drives it out, the state follows the limit as
 fast as its rate <code>K_I*u</code> allows: the output stays on the limit while that rate keeps up. During a
 voltage dip (<code>voltage_dip = true</code>) the state is held.
