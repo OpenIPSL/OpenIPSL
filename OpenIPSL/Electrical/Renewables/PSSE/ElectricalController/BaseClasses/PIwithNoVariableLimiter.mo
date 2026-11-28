@@ -30,7 +30,7 @@ model PIwithNoVariableLimiter "PI with no variable limiter controller for WECC e
     annotation (Placement(transformation(extent={{70,-10},{90,10}})));
   Modelica.Blocks.Sources.RealExpression integralRate(y=min(max(K_I*u, min(0, K_I*u + (V_RMIN - PI_add.y)/T_aw)),
         max(0, K_I*u + (V_RMAX - PI_add.y)/T_aw)))
-    "Rate of the integral state: K_I*u within the limits and towards them; beyond a limit an outward rate falls to zero over T_aw*|K_I*u|"
+    "Rate of the integral state outside a voltage dip: K_I*u within the limits and towards them; beyond a limit an outward rate falls to zero over T_aw*|K_I*u|"
     annotation (Placement(transformation(extent={{-80,10},{-60,30}})));
   Modelica.Blocks.Interfaces.BooleanInput voltage_dip
     "Connector of first Boolean input signal"
@@ -81,7 +81,7 @@ fast as its rate <code>K_I*u</code> allows: the output stays on the limit while 
 voltage dip (<code>voltage_dip = true</code>) the state is held.
 </p>
 <p>
-The rate of the integral state is <code>K_I*u</code> while the sum is within the limits, and whenever it drives the
+Outside a voltage dip, the rate of the integral state is <code>K_I*u</code> while the sum is within the limits, and whenever it drives the
 sum back towards them. Beyond a limit an outward rate falls linearly to zero over a band of width
 <code>T_aw*|K_I*u|</code> (5e-3 pu with <code>K_I*u</code> = 50 pu/s and the default <code>T_aw = 1e-4</code> s), within
 which the slope of the rate with respect to the state is <code>-1/T_aw</code>. The state is not pulled back: when the
