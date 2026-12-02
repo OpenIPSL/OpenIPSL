@@ -1,0 +1,114 @@
+within OpenIPSL.Electrical.Controls.PSSE.Relays;
+model VTGTPAT "Multi-stage under/over-voltage generator trip relay (PSS/E VTGTPAT)"
+  parameter Boolean useVoltageInput = false
+    "= true to supply monitored per-unit voltage via V_in instead of PwPin p"
+    annotation (Evaluate=true, choices(checkBox=true), Dialog(tab="General"));
+  parameter OpenIPSL.Types.PerUnit VL[:] = {0.0}
+    "Lower voltage thresholds per stage (PSS/E CON J)"
+    annotation (Dialog(group="Relay Settings"));
+  parameter Integer nStages(min=1) = size(VL, 1)
+    "Number of under/over-voltage trip stages"
+    annotation (Evaluate=true, Dialog(group="Relay Settings", enable=false));
+  parameter OpenIPSL.Types.PerUnit VU[nStages] = fill(999.0, nStages)
+    "Upper voltage thresholds per stage (PSS/E CON J+1)"
+    annotation (Dialog(group="Relay Settings"));
+  parameter Modelica.Units.SI.Time TP[nStages](each min=0.0) = zeros(nStages)
+    "Relay pickup times per stage (PSS/E CON J+2)"
+    annotation (Dialog(group="Relay Settings"));
+  parameter Modelica.Units.SI.Time TB[nStages](each min=0.0) = fill(0.05, nStages)
+    "Breaker opening times per stage (PSS/E CON J+3)"
+    annotation (Dialog(group="Relay Settings"));
+  parameter Integer monitoredBus = 0
+    "Bus number where voltage is monitored (PSS/E ICON M)"
+    annotation (Dialog(group="PSS/E Metadata"));
+  parameter Integer generatorBus = 0
+    "Generator bus number where relay is located (PSS/E ICON M+1)"
+    annotation (Dialog(group="PSS/E Metadata"));
+  parameter String generatorId = "1"
+    "Generator ID disconnected by relay (PSS/E ICON M+2)"
+    annotation (Dialog(group="PSS/E Metadata"));
+
+  OpenIPSL.Interfaces.PwPin p if not useVoltageInput
+    "Monitored bus electrical terminal (zero current draw)"
+    annotation (Placement(transformation(extent={{-110,-10},{-90,10}}),
+        iconTransformation(extent={{-110,-10},{-90,10}})));
+  Modelica.Blocks.Interfaces.RealInput V_in if useVoltageInput
+    "External monitored bus voltage magnitude (pu)"
+    annotation (Placement(transformation(extent={{-140,-20},{-100,20}}),
+        iconTransformation(extent={{-140,-20},{-100,20}})));
+  Modelica.Blocks.Interfaces.BooleanOutput trip
+    "Combined generator trip command (true when any stage trips)"
+    annotation (Placement(transformation(extent={{100,-10},{120,10}}),
+        iconTransformation(extent={{100,-10},{120,10}})));
+
+  OpenIPSL.Types.PerUnit V "Monitored bus voltage magnitude (pu)";
+  Boolean outOfBounds[nStages] "True for stage k when V violates VL[k] or VU[k]";
+  Integer delayFlag[nStages]
+    "Delay flags per stage (PSS/E internal ICON M+3: 0 = idle, 1 = delay active)";
+  Integer timeoutFlag[nStages]
+    "Timeout flags per stage (PSS/E internal ICON M+4: 0 = not timed out, 1 = latched)";
+  Integer timerStatus[nStages]
+    "Timer status per stage (PSS/E internal ICON M+5: 0 = idle, 1 = pickup, 2 = breaker, 3 = tripped)";
+  Modelica.Units.SI.Time timerMemory[nStages]
+    "Timer memory per stage (PSS/E VAR L: elapsed time in active timing stage)";
+  Boolean stageTrip[nStages] "Individual trip output per stage";
+
+protected
+  BaseClasses.VTGTPATStage stage[nStages](
+    VL=VL,
+    VU=VU,
+    TP=TP,
+    TB=TB) "Independent under/over-voltage trip relay stages"
+    annotation (Placement(transformation(extent={{-20,-20},{20,20}})));
+
+equation
+  if useVoltageInput then
+    V = V_in;
+  else
+    p.ir = 0.0;
+    p.ii = 0.0;
+    V = sqrt(p.vr*p.vr + p.vi*p.vi);
+  end if;
+
+  for i in 1:nStages loop
+    stage[i].V_in = V;
+    outOfBounds[i] = stage[i].outOfBounds;
+    delayFlag[i] = stage[i].delayFlag;
+    timeoutFlag[i] = stage[i].timeoutFlag;
+    timerStatus[i] = stage[i].timerStatus;
+    timerMemory[i] = stage[i].timerMemory;
+    stageTrip[i] = stage[i].trip;
+  end for;
+
+  trip = Modelica.Math.BooleanVectors.anyTrue(stageTrip);
+
+  annotation (
+    Icon(coordinateSystem(preserveAspectRatio=true, extent={{-100,-100},{100,100}}), graphics={
+      Rectangle(
+        extent={{-100,100},{100,-100}},
+        lineColor={28,108,200},
+        fillColor={255,255,255},
+        fillPattern=FillPattern.Solid),
+      Text(
+        extent={{-90,65},{90,15}},
+        textColor={28,108,200},
+        textStyle={TextStyle.Bold},
+        textString="27/59"),
+      Text(
+        extent={{-90,-10},{90,-55}},
+        textColor={0,0,255},
+        textString="VTGTPAT"),
+      Text(
+        extent={{-150,150},{150,110}},
+        textColor={64,64,64},
+        textString="%name")}),
+    Documentation(info="<html>
+<p>Implements a single- or multi-stage Siemens PSS&reg;E <code>VTGTPAT</code> under/over-voltage generator trip relay. The relay monitors the per-unit voltage magnitude <code>V</code> at bus <code>M</code> (via zero-current electrical tap <code>p</code> or signal input <code>V_in</code>) against <code>nStages = size(VL, 1)</code> independent protection stages and asserts <code>trip = true</code> as soon as any stage completes its pickup (<code>TP[k]</code>) and breaker (<code>TB[k]</code>) delays.</p>
+<p>For each stage <code>k</code>, when <code>V &lt; VL[k]</code> or <code>V &gt; VU[k]</code> persists continuously for <code>TP[k]</code>, that stage latches (<code>timeoutFlag[k] = 1</code>) and waits for <code>TB[k]</code> before asserting <code>stageTrip[k] = true</code>. Voltage recovery back inside <code>[VL[k], VU[k]]</code> resets stage <code>k</code> if it occurs before <code>TP[k]</code> elapses, but does not abort tripping once latched during <code>TB[k]</code>. Internal per-stage arrays <code>delayFlag</code> (<code>M+3</code>), <code>timeoutFlag</code> (<code>M+4</code>), <code>timerStatus</code> (<code>M+5</code>), and <code>timerMemory</code> (<code>L</code>) are read-only state variables.</p>
+<p>Wire <code>trip</code> directly to <a href=\"modelica://OpenIPSL.Electrical.Events.Breaker\">Breaker</a> (synchronous machines) or <a href=\"modelica://OpenIPSL.Electrical.Events.GeneratorBreaker\">GeneratorBreaker</a> (synchronous machines and current-injection inverters such as <code>REGCA1</code>/<code>BESS</code>).</p>
+<h4>References</h4>
+<ul>
+<li>Siemens PTI: &ldquo;PSS&reg;E Model Library&rdquo;, Miscellaneous Other (<code>MINS</code>) model <code>VTGTPAT</code>.</li>
+</ul>
+</html>"));
+end VTGTPAT;
