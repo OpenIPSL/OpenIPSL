@@ -19,6 +19,11 @@ model Publications "Publications"
 
 <ul>
 
+<li>H. Chang and L. Vanfretti,
+    &quot;EMT Modelling and Simulation of Grid Following Converters in Modelica Integrating the IEEE/CIGRE 'Real Code'/DLL Modelling Guidelines,&quot;
+    CIGRE Paris Session 2026, paper C4-10724, Paris, France, August 2026.
+    <a href=\"https://www.e-cigre.org/publications/detail/c4-10724-2026-emt-modelling-and-simulation-of-grid-following-converters-in-modelica-integrating-the-ieeecigre-real-codedll-modelling-guidelines.html\">e-cigre: C4-10724</a>.</li>
+
 <li>F. Fachini, H. Chang, T. Bogodorova, and L. Vanfretti,
     &quot;Customized open source renewable energy models validated through PHIL lab experiments,&quot;
     Renewable Energy, Volume 244, 2025, 122627, ISSN 0960-1481,
@@ -54,10 +59,15 @@ model Publications "Publications"
     Proceedings of the American Modelica Conference 2024, October 14-16, 2024, Storrs, Connecticut, USA.
     <a href=\"https://doi.org/10.3384/ecp20763\">DOI: 10.3384/ecp20763</a>.</li>
 
+<li>H. Chang and L. Vanfretti,
+    &quot;Integrating the IEEE/CIGRE DLL Modeling Standard to Use 'Real Code' Models for Power System Analysis in Modelica Tools,&quot;
+    Proceedings of the American Modelica Conference 2024, October 14-16, 2024, Storrs, Connecticut, USA.
+    <a href=\"https://doi.org/10.3384/ecp20772\">DOI: 10.3384/ecp20772</a>.</li>
+
 <li> L. Vanfretti and C.R. Laughman,
     &quot;Power System Modeling for Identification and Control Applications using Modelica and OpenIPSL,&quot;
     2024 IEEE Conference on Control Technology and Applications (CCTA), Newcastle upon Tyne, United Kingdom, 2024, pp. 525-532,
-    <a href=\"https://ieeexplore.ieee.org/document/10666594\">DOI: 10.1109/CCTA60707.2024.10666594</a>.</li>
+    <a href=\"https://doi.org/10.1109/CCTA60707.2024.10666594\">DOI: 10.1109/CCTA60707.2024.10666594</a>.</li>
 
 <li>Fachini, Fernando, Srijita Bhattacharjee, Miguel Aguilera, Luigi Vanfretti, Giuseppe Laera, Tetiana Bogodorova, Ardeshir Moftakhari, Michael Huylo, and Atila Novoselac,
     &quot;Exploiting Modelica and the OpenIPSL for University Campus Microgrid Model Development&quot;,
@@ -67,7 +77,7 @@ model Publications "Publications"
 <li>Fachini, Fernando, Aisling Pigott, Giuseppe Laera, Tetiana Bogodorova, Luigi Vanfretti, and Kyri Baker,
     &quot;Developing a Campus Microgrid Model utilizing Modelica and the OpenIPSL Library&quot;,
     2023 11th Workshop on Modelling and Simulation of Cyber-Physical Energy Systems (MSCPES), pp. 1-6. IEEE, 2023.
-    <a href=\"https://ieeexplore.ieee.org/document/10123421\">DOI:10.1109/MSCPES58582.2023.10123421</a></li>
+    <a href=\"https://doi.org/10.1109/MSCPES58582.2023.10123421\">DOI:10.1109/MSCPES58582.2023.10123421</a></li>
 
 <li>M. de Castro, G. Laera, F. Fachini, S.A. Dorado-Rojas, L. Vanfretti, S. Ahmed, C. Mishra, K.D. Jones and R. M. Gardner,
     &quot;Power System Real-Time Simulation using Modelica and the FMI&quot;,
