@@ -241,12 +241,21 @@ equation
     Diagram(coordinateSystem(preserveAspectRatio=false, extent={{-180,-60},{200,60}})),
     Documentation(info="<html>
 <p>The gate opening <code>G</code> fed to the turbine is the gate position <code>g</code> divided by
-<code>gnorm</code>. PSAT (<code>@TGclass/setx0.m</code>, its <code>K3</code>) takes <code>gnorm</code> as
-<code>gmax - gmin</code> on the machine base, while the gate limits, rates and gains are on the system base
-(<code>@TGclass/base.m</code>). On a machine rated at the system base the two are equal and the default
-<code>gnorm = gmax - gmin</code> holds. On a machine rated <code>Sn</code> on a system base <code>S_b</code>,
-with <code>gmax</code>, <code>gmin</code> given on the system base, set <code>gnorm</code> to
-<code>(gmax - gmin)*S_b/Sn</code>.</p>
+<code>gnorm</code>, the gate range on the machine base: the turbine needs the gate as a fraction of the unit's own
+range. The gate limits, rates and gains are on the system base, because the machine takes the mechanical power on
+the system base. On a machine rated at the system base the two ranges are equal and the default
+<code>gnorm = gmax - gmin</code> holds. On a machine rated <code>Sn</code> on a system base <code>S_b</code>, give
+<code>gmax</code>, <code>gmin</code>, <code>vmax</code>, <code>vmin</code>, <code>Kp</code>, <code>Ki</code> and
+<code>Kd</code> times <code>Sn/S_b</code>, <code>Tw</code> and <code>Rp</code> over it, and set <code>gnorm</code>
+to <code>(gmax - gmin)*S_b/Sn</code>. One unit then behaves exactly as identical smaller units in parallel:
+<a href=\"modelica://OpenIPSL.Tests.Controls.PSAT.TG.TGTypeVI_Sn200\">TGTypeVI_Sn200</a> (one 200 MVA unit on a
+100 MVA system base) against
+<a href=\"modelica://OpenIPSL.Tests.Controls.PSAT.TG.TGTypeVI_Sn200_TwoUnits\">TGTypeVI_Sn200_TwoUnits</a> (two
+100 MVA units).</p>
+<p>PSAT 2.1.11 converts only <code>Rp</code> of this governor to the system base and divides the gate by
+<code>gmax - gmin</code> (<code>@TGclass/base.m</code>, <code>@TGclass/setx0.m</code>, its <code>K3</code>), so off
+the system base it does not pass that test either. With the conversions above and <code>K3</code> on the machine
+base (a line of <code>setx0.m</code> that PSAT has commented out) it does, and it matches this model.</p>
 </html>", revisions="<html>
 <table cellspacing=\"1\" cellpadding=\"1\" border=\"1\">
 <tr>
