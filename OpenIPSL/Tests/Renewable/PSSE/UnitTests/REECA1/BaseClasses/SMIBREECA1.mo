@@ -119,8 +119,7 @@ local constant Q control, but it still integrates; <code>Kvi = 0</code> keeps it
 limiter does not switch during the tests.
 </p>
 <p>
-Each test is the library twin of a PSS/E 36.2 unit test with the same network, data and fault, kept in a private
-developer tool of the OpenIPSL development team.
+Each test is the library twin of a PSS/E 36.2 unit test with the same network, data and fault.
 </p>
 </html>"));
 end SMIBREECA1;

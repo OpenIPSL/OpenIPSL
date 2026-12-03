@@ -58,8 +58,7 @@ REGCA1 out of reach (<code>Lvplsw = false</code>, <code>lvpnt1 = 0.3</code>), on
 management can act. The tests change <code>Volim</code>.
 </p>
 <p>
-Each test is the library twin of a PSS/E 36.2 unit test with the same network, data and event, kept in a private
-developer tool of the OpenIPSL development team.
+Each test is the library twin of a PSS/E 36.2 unit test with the same network, data and event.
 </p>
 </html>"));
 end SMIBREGCA1;
