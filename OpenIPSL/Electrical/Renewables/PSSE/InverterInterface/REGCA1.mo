@@ -73,9 +73,9 @@ public
     annotation (Placement(transformation(extent={{-20,-40},{0,-20}})));
 equation
   [IP.y; add1.y] = -[cos(delta), sin(delta); -sin(delta), cos(delta)]*[p.ir/CoB; p.ii/CoB];
-  VT - Volim = if hvrcm then noEvent(min(s, 0)) else s
+  VT - Volim = if hvrcm then (s - noEvent(abs(s)))/2 else s
     "High voltage reactive current management: VT is free below Volim and held at Volim while the correction acts";
-  Ihv = if hvrcm then noEvent(max(s, 0)) else 0
+  Ihv = if hvrcm then (s + noEvent(abs(s)))/2 else 0
     "The correction is zero below Volim and positive while VT is held at Volim";
   assert(not hvrcm or v_0 <= Volim,
     "REGCA1: the initial terminal voltage v_0 is above Volim; the high voltage reactive current management would move the initial point off the power flow");
@@ -154,9 +154,13 @@ correction <code>Ihv &gt;= 0</code>, which absorbs reactive current. The correct
 <code>VT</code> at <code>Volim</code> while the current command alone would raise it above <code>Volim</code>, and is zero
 otherwise: <code>Ihv &gt;= 0</code>, <code>VT &lt;= Volim</code> and <code>Ihv (Volim - VT) = 0</code>. The two are written
 with one curve parameter <code>s</code>, as in an ideal diode: <code>VT - Volim = min(s, 0)</code> and
-<code>Ihv = max(s, 0)</code>, both inside <code>noEvent</code>, so that the solver chooses the branch with the network
-equations instead of carrying the branch of the last event into an algebraic loop (with the event form, two converters
-on one bus with different <code>Volim</code> could be left above the lower one). A positive <code>Khv</code> switches the
+<code>Ihv = max(s, 0)</code>. In the equations the two are written as <code>(s - abs(s))/2</code> and
+<code>(s + abs(s))/2</code>, with <code>abs</code> inside <code>noEvent</code>, so that the solver chooses the branch
+with the network equations instead of carrying the branch of the last event into an algebraic loop (with the event
+form, two converters on one bus with different <code>Volim</code> could be left above the lower one). The
+<code>min</code> and <code>max</code> operators are not used: Wolfram System Modeler 15.0 solves such a pair for
+<code>s</code> by inverting <code>max</code>, which holds only for <code>s &gt;= 0</code>, and stops at the start
+of the simulation. A positive <code>Khv</code> switches the
 management on, and its value is not used (below); <code>Khv = 0</code> switches it off (<code>Ihv = 0</code>), as it does
 in PSS/E, and so does a negative <code>Khv</code>. The initial terminal voltage <code>v_0</code> must not be above <code>Volim</code> while the management
 is on; an assert stops the simulation otherwise.</p>
