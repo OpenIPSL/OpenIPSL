@@ -1,6 +1,6 @@
 within OpenIPSL.Tests.Machines.PSAT;
 model Order5Type2_AVR_SMIBPSAT
-  "Order 5 machine type 2 with an AVR type III from PSAT on SMIBPSAT, the library twin of the PSAT-2-Modelica unit test ut_avr_type3_order5_type2"
+  "Order 5 machine type 2 with an AVR type III from PSAT on SMIBPSAT, the library twin of the PSAT 2.1.11 unit test ut_avr_type3_order5_type2"
   extends OpenIPSL.Tests.BaseClasses.SMIBPSAT(pwLine1(t1=6, t2=8));
   OpenIPSL.Electrical.Machines.PSAT.Order5_Type2 machine(
     Sn=100000000,
@@ -54,8 +54,7 @@ equation
 <code>SMIBPSAT</code> at bus <code>FAULT</code> from 2 s to 2.15 s, and the line from <code>LOAD</code> to
 <code>SHUNT</code> (<code>pwLine1</code>) opened at 6 s and closed again at 8 s.</p>
 <h4>Why this test exists</h4>
-<p>It is the library twin of the unit test <code>ut_avr_type3_order5_type2</code> of ALSETLab/PSAT-2-Modelica, which
-is verified against PSAT 2.1.11 (initial values and time response, in Dymola, OpenModelica and System Modeler): the
+<p>It is the library twin of the PSAT 2.1.11 unit test <code>ut_avr_type3_order5_type2</code>: the
 same network, operating point, machine, regulator and disturbances, so its trajectories can be compared with PSAT's
 directly. <a href=\"modelica://OpenIPSL.Tests.Machines.PSAT.Order5Type2test2_AVR\">Order5Type2test2_AVR</a> tests the
 same pair on the network of the other machine tests, whose trajectories are not compared with PSAT. Added by

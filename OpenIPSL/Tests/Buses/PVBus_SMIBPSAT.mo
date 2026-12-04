@@ -1,6 +1,6 @@
 within OpenIPSL.Tests.Buses;
 model PVBus_SMIBPSAT
-  "PV bus on SMIBPSAT, the library twin of the PSAT-2-Modelica unit test ut_bus_pv"
+  "PV bus on SMIBPSAT, the library twin of the PSAT 2.1.11 unit test ut_bus_pv"
   extends OpenIPSL.Tests.Buses.Base.SMIBPSATNoFault(pwLine1(t1=6, t2=8));
   OpenIPSL.Electrical.Buses.PVBus pvBus(
     v_0=1,
@@ -32,8 +32,7 @@ machine: PSAT's PV generator without machine data. Two disturbances: the fault o
 <code>FAULT</code> from 2 s to 2.15 s, added here as <code>pwFault</code> with the same data, and the line from <code>LOAD</code> to <code>SHUNT</code> (<code>pwLine1</code>)
 opened at 6 s and closed again at 8 s.</p>
 <h4>Why this test exists</h4>
-<p>It is the library twin of the unit test <code>ut_bus_pv</code> of PSAT-2-Modelica, a private developer
-tool of the OpenIPSL development team, which is verified against PSAT 2.1.11: the same network, operating point and
+<p>It is the library twin of the PSAT 2.1.11 unit test <code>ut_bus_pv</code>: the same network, operating point and
 disturbances, so its trajectories can be compared with PSAT's directly. The model has no states: with an infinite bus
 at <code>GEN2</code> and the PV bus at <code>GEN1</code> every variable is algebraic, as in PSAT. Added by
 OpenIPSL/OpenIPSL#472.</p>

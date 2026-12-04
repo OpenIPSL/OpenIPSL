@@ -81,6 +81,6 @@ reaches and leaves a limit.</li>
 </ul>
 <p><a href=\"modelica://OpenIPSL.Tests.NonElectrical.Continuous.LagLimWindupGuard\">Tests.NonElectrical.Continuous.LagLimWindupGuard</a>
 shows the two limiters side by side in one model.</p>
-<p>The machine, the AVR and the network are those of the PSAT-2-Modelica unit test of the PSAT type 2 AVR.</p>
+<p>The machine, the AVR and the network are those of the PSAT 2.1.11 unit test of the PSAT type 2 AVR.</p>
 </html>"));
 end AVRTypeII_SimpleLagLim;

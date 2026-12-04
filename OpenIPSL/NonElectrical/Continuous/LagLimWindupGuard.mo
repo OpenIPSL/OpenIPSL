@@ -73,7 +73,8 @@ themselves. Inside a when-clause a relation is taken literally and generates no 
 while the same relation in the clause's condition is the event-generating one, whose crossing a tool locates
 within its tolerance: at the event that releases the state, a relation written in the body may still be on the
 outward side of the limit and keep the state held. Wolfram System Modeler 15.0 did that at 20 of 666 releases
-of the PSAT-2-Modelica cases; the Booleans have one value at an event, the one that activated the clause.</p>
+in simulations of PSAT test systems; the Booleans have one
+value at an event, the one that activated the clause.</p>
 <p>It differs from <a href=\"modelica://OpenIPSL.NonElectrical.Continuous.SimpleLagLim\">SimpleLagLim</a> in two
 ways:</p>
 <ul>
@@ -92,7 +93,7 @@ which is not zero while the state is held.</li>
 inside <code>noEvent</code>, as the <code>strict</code> option of
 <a href=\"modelica://Modelica.Blocks.Continuous.LimIntegrator\">Modelica.Blocks.Continuous.LimIntegrator</a> does.
 Without an event the release is found only when the solver's step has shrunk enough to see it, late or not at all:
-on the cases of the PSAT-2-Modelica tool chain (84 simulations of PSAT systems and unit tests, against an exact
+on 84 simulations of PSAT systems and unit tests (against an exact
 Dymola run with a tolerance of 1e-10) the release came up to 0.15 s late in Dymola, where one of them left PSAT's
 tolerance, and up to 0.3 s late in OpenModelica; with the events here every release happened, within 61 ms of the
 exact run in Dymola and in OpenModelica (the 61 ms on a field voltage that cycles in and out of its limit with
