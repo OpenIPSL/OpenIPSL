@@ -1,82 +1,35 @@
 within OpenIPSL.Tests.Controls.PSSE.Relays;
-model TestFRQTPATSyncGen "Two-machine island integration test of bus-connected FRQTPAT disconnecting a synchronous generator via Breaker"
-  extends Modelica.Icons.Example;
-
-  inner OpenIPSL.Electrical.SystemBase SysData(S_b=100e6, fn=60.0)
-    "System base power and nominal frequency"
-    annotation (Placement(transformation(extent={{-100,80},{-60,100}})));
-
+model TestFRQTPATSyncGen "FRQTPAT disconnecting a synchronous generator through a Breaker, on the SMIB test system"
+  extends OpenIPSL.Tests.BaseClasses.SMIB(GEN1(v_0=gen1.v_0, angle_0=gen1.angle_0));
   OpenIPSL.Electrical.Machines.PSSE.GENCLS gen1(
-    M_b=100e6,
-    V_b=100e3,
-    H=2.0,
-    D=0.0,
-    R_a=0.0,
-    X_d=0.2,
-    P_0=50e6,
-    Q_0=0.0,
-    v_0=1.0,
-    angle_0=0.0)
-    "Synchronous generator 1 protected by FRQTPAT"
-    annotation (Placement(transformation(extent={{-80,20},{-60,40}})));
-
-  OpenIPSL.Electrical.Events.Breaker breaker(enableTrigger=true)
-    "Generator 1 circuit breaker controlled by FRQTPAT"
-    annotation (Placement(transformation(extent={{-46,20},{-26,40}})));
-
+    H=6.0,
+    M_b=100000000,
+    P_0=40000000,
+    Q_0=5416582,
+    v_0=1,
+    angle_0=0.0706207995986839,
+    omega(fixed=true)) "Generator protected by FRQTPAT"
+    annotation (Placement(transformation(extent={{-100,-10},{-80,10}})));
+  OpenIPSL.Electrical.Events.Breaker breaker(enableTrigger=true) "Generator circuit breaker opened by FRQTPAT"
+    annotation (Placement(transformation(extent={{-70,-10},{-50,10}})));
   OpenIPSL.Electrical.Controls.PSSE.Relays.FRQTPAT relay(
-    Tf=0.04,
-    FL={58.500, 57.000, 57.000, 0.000},
-    FU={60.500, 62.000, 62.000, 100.000},
-    TP={300.00, 300.00, 0.20000, 0.20000},
-    TB={0.01000, 0.01000, 0.01000, 0.01000},
+    FL={49.9, 49.5},
+    FU={50.2, 50.5},
+    TP={0.10, 0.10},
+    TB={0.02, 0.02},
     monitoredBus=1,
     generatorBus=1,
-    generatorId="1")
-    "Four-stage FRQTPAT relay measuring bus frequency at BUS1"
-    annotation (Placement(transformation(extent={{-46,60},{-26,80}})));
-
-  OpenIPSL.Electrical.Machines.PSSE.GENCLS gen2(
-    M_b=100e6,
-    V_b=100e3,
-    H=2.0,
-    D=0.0,
-    R_a=0.0,
-    X_d=0.2,
-    P_0=50e6,
-    Q_0=0.0,
-    v_0=1.0,
-    angle_0=0.0)
-    "Remaining synchronous generator maintaining bus voltage after gen1 trips"
-    annotation (Placement(transformation(extent={{-80,-40},{-60,-20}})));
-
-  OpenIPSL.Electrical.Buses.Bus BUS1 "Shared bus monitored by FRQTPAT"
-    annotation (Placement(transformation(extent={{-10,-10},{10,10}})));
-
-  OpenIPSL.Electrical.Loads.PSSE.Load_variation loadStep(
-    P_0=100e6,
-    Q_0=0.0,
-    v_0=1.0,
-    angle_0=0.0,
-    PQBRAK=0.7,
-    characteristic=2,
-    t1=1.0,
-    d_t=10.0,
-    d_P=0.60)
-    "100 MW load with +60 MW step at t = 1.0 s driving frequency decay"
-    annotation (Placement(transformation(extent={{30,-10},{50,10}})));
-
+    generatorId="1") "Two-stage under/over-frequency generator trip relay measuring the frequency at GEN1"
+    annotation (Placement(transformation(extent={{-70,30},{-50,50}})));
 equation
-  connect(gen1.p, breaker.s) annotation (Line(points={{-60,30},{-46,30}}, color={0,0,255}));
-  connect(breaker.r, BUS1.p) annotation (Line(points={{-26,30},{0,30},{0,0}}, color={0,0,255}));
-  connect(gen2.p, BUS1.p) annotation (Line(points={{-60,-30},{0,-30},{0,0}}, color={0,0,255}));
-  connect(BUS1.p, loadStep.p) annotation (Line(points={{0,0},{40,0}}, color={0,0,255}));
-  connect(relay.p, BUS1.p) annotation (Line(points={{-46,70},{-54,70},{-54,50},{0,50},{0,0}}, color={0,0,255}));
-  connect(relay.trip, breaker.Trigger) annotation (Line(points={{-26,70},{-20,70},{-20,48},{-36,48},{-36,42}}, color={255,0,255}));
-
+  connect(gen1.p, breaker.s) annotation (Line(points={{-80,0},{-70,0}}, color={0,0,255}));
+  connect(breaker.r, GEN1.p) annotation (Line(points={{-50,0},{-30,0}}, color={0,0,255}));
+  connect(relay.p, GEN1.p) annotation (Line(points={{-70,40},{-76,40},{-76,20},{-30,20},{-30,0}}, color={0,0,255}));
+  connect(relay.trip, breaker.Trigger) annotation (Line(points={{-50,40},{-44,40},{-44,16},{-60,16},{-60,12}}, color={255,0,255}));
   annotation (
-    experiment(StopTime=3.0, Tolerance=1e-6),
+    experiment(StopTime=5, Tolerance=1e-6),
     Documentation(info="<html>
-<p>Two-machine finite-inertia test verifying bus-connected <a href=\"modelica://OpenIPSL.Electrical.Controls.PSSE.Relays.FRQTPAT\">FRQTPAT</a> (<code>useFrequencyInput = false</code>) driving <a href=\"modelica://OpenIPSL.Electrical.Events.Breaker\">Breaker</a> on synchronous generator <code>gen1</code>. A <code>+60 MW</code> load step at <code>t = 1.0 s</code> drives bus frequency below <code>57.0 Hz</code>; Stage 3 (<code>FL = 57.0 Hz, TP = 0.20 s, TB = 0.01 s</code>) times out and disconnects <code>gen1</code> cleanly (<code>gen1.P = 0</code>, <code>gen1.Q = 0</code>) while <code>gen2</code> remains online.</p>
+<p>Test of <a href=\"modelica://OpenIPSL.Electrical.Controls.PSSE.Relays.FRQTPAT\">FRQTPAT</a> measuring the frequency at its bus and driving a <a href=\"modelica://OpenIPSL.Electrical.Events.Breaker\">Breaker</a> on a classical generator (<code>GENCLS</code>, the data of <a href=\"modelica://OpenIPSL.Tests.Machines.PSSE.GENCLS\">Tests.Machines.PSSE.GENCLS</a>), built on <a href=\"modelica://OpenIPSL.Tests.BaseClasses.SMIB\">Tests.BaseClasses.SMIB</a>, the network of the library's PSS/E tests.</p>
+<p>The bolted fault at bus <code>FAULT</code> from 2.0 s to 2.15 s makes the generator swing against the infinite bus: the frequency at <code>GEN1</code> rises to about 50.13 Hz and then falls below 49.9 Hz at about 2.51 s. Stage 1 (<code>FL</code> = 49.9 Hz, <code>TP</code> = 0.10 s, <code>TB</code> = 0.02 s) picks up there and trips the generator 0.12 s later, at about 2.63 s; its over-frequency limit, 50.2 Hz, and both limits of stage 2 are not reached. The angle steps at <code>GEN1</code> when the fault is applied and cleared are left out of the measured frequency, as PSS&reg;E leaves them out; PSS&reg;E 36.2.1 trips the generator at 2.627 s on the same network and data (loads converted to constant current for P and constant admittance for Q, as <code>Load_variation</code> holds them).</p>
 </html>"));
 end TestFRQTPATSyncGen;

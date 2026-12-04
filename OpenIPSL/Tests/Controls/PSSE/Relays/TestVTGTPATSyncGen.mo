@@ -1,81 +1,35 @@
 within OpenIPSL.Tests.Controls.PSSE.Relays;
-model TestVTGTPATSyncGen "SMIB integration test of VTGTPAT disconnecting a synchronous generator via Breaker"
-  extends Modelica.Icons.Example;
-
-  inner OpenIPSL.Electrical.SystemBase SysData(S_b=100e6, fn=60.0)
-    "System base power and nominal frequency"
-    annotation (Placement(transformation(extent={{-100,80},{-60,100}})));
-
+model TestVTGTPATSyncGen "VTGTPAT disconnecting a synchronous generator through a Breaker, on the SMIB test system"
+  extends OpenIPSL.Tests.BaseClasses.SMIB(GEN1(v_0=gen1.v_0, angle_0=gen1.angle_0));
   OpenIPSL.Electrical.Machines.PSSE.GENCLS gen1(
-    M_b=100e6,
-    V_b=100e3,
-    H=5.0,
-    D=2.0,
-    R_a=0.0,
-    X_d=0.2,
-    P_0=50e6,
-    Q_0=1.25078223e6,
-    v_0=1.0,
-    angle_0=0.0500208568)
-    "Synchronous generator protected by VTGTPAT"
-    annotation (Placement(transformation(extent={{-80,-10},{-60,10}})));
-
-  OpenIPSL.Electrical.Events.Breaker breaker(enableTrigger=true)
-    "Generator circuit breaker controlled by VTGTPAT"
-    annotation (Placement(transformation(extent={{-46,-10},{-26,10}})));
-
+    H=6.0,
+    M_b=100000000,
+    P_0=40000000,
+    Q_0=5416582,
+    v_0=1,
+    angle_0=0.0706207995986839,
+    omega(fixed=true)) "Generator protected by VTGTPAT"
+    annotation (Placement(transformation(extent={{-100,-10},{-80,10}})));
+  OpenIPSL.Electrical.Events.Breaker breaker(enableTrigger=true) "Generator circuit breaker opened by VTGTPAT"
+    annotation (Placement(transformation(extent={{-70,-10},{-50,10}})));
   OpenIPSL.Electrical.Controls.PSSE.Relays.VTGTPAT relay(
     VL={0.70},
     VU={1.20},
-    TP={0.15},
-    TB={0.05},
+    TP={0.10},
+    TB={0.02},
     monitoredBus=1,
     generatorBus=1,
-    generatorId="1")
-    "Under/over-voltage generator trip relay monitoring GEN1"
-    annotation (Placement(transformation(extent={{-46,34},{-26,54}})));
-
-  OpenIPSL.Electrical.Buses.Bus GEN1 "Generator terminal bus"
-    annotation (Placement(transformation(extent={{-10,-10},{10,10}})));
-
-  OpenIPSL.Electrical.Events.PwFault pwFault(R=0.0, X=0.05, t1=1.0, t2=1.25)
-    "Three-phase fault at GEN1 from 1.0 s to 1.25 s"
-    annotation (Placement(transformation(extent={{-10,-56},{10,-36}})));
-
-  OpenIPSL.Electrical.Branches.PwLine line(R=0.0, X=0.1, G=0.0, B=0.0)
-    "Lossless transmission line connecting GEN1 to infinite bus"
-    annotation (Placement(transformation(extent={{22,-10},{42,10}})));
-
-  OpenIPSL.Electrical.Buses.Bus GEN2 "Infinite bus"
-    annotation (Placement(transformation(extent={{54,-10},{74,10}})));
-
-  OpenIPSL.Electrical.Machines.PSSE.GENCLS infBus(
-    M_b=100e6,
-    V_b=100e3,
-    H=0.0,
-    D=0.0,
-    R_a=0.0,
-    X_d=1e-4,
-    P_0=-50e6,
-    Q_0=1.25078223e6,
-    v_0=1.0,
-    angle_0=0.0)
-    "Infinite bus slack source"
-    annotation (Placement(transformation(extent={{104,-10},{84,10}})));
-
+    generatorId="1") "Under/over-voltage generator trip relay monitoring GEN1"
+    annotation (Placement(transformation(extent={{-70,30},{-50,50}})));
 equation
-  connect(gen1.p, breaker.s) annotation (Line(points={{-60,0},{-46,0}}, color={0,0,255}));
-  connect(breaker.r, GEN1.p) annotation (Line(points={{-26,0},{0,0}}, color={0,0,255}));
-  connect(relay.p, GEN1.p) annotation (Line(points={{-46,44},{-54,44},{-54,24},{0,24},{0,0}}, color={0,0,255}));
-  connect(relay.trip, breaker.Trigger) annotation (Line(points={{-26,44},{-20,44},{-20,20},{-36,20},{-36,12}}, color={255,0,255}));
-  connect(pwFault.p, GEN1.p) annotation (Line(points={{-8,-46},{-8,0},{0,0}}, color={0,0,255}));
-  connect(GEN1.p, line.p) annotation (Line(points={{0,0},{23,0}}, color={0,0,255}));
-  connect(line.n, GEN2.p) annotation (Line(points={{41,0},{64,0}}, color={0,0,255}));
-  connect(GEN2.p, infBus.p) annotation (Line(points={{64,0},{84,0}}, color={0,0,255}));
-
+  connect(gen1.p, breaker.s) annotation (Line(points={{-80,0},{-70,0}}, color={0,0,255}));
+  connect(breaker.r, GEN1.p) annotation (Line(points={{-50,0},{-30,0}}, color={0,0,255}));
+  connect(relay.p, GEN1.p) annotation (Line(points={{-70,40},{-76,40},{-76,20},{-30,20},{-30,0}}, color={0,0,255}));
+  connect(relay.trip, breaker.Trigger) annotation (Line(points={{-50,40},{-44,40},{-44,16},{-60,16},{-60,12}}, color={255,0,255}));
   annotation (
-    experiment(StopTime=2.5, Tolerance=1e-6),
+    experiment(StopTime=5, Tolerance=1e-6),
     Documentation(info="<html>
-<p>Single-machine infinite-bus test verifying <a href=\"modelica://OpenIPSL.Electrical.Controls.PSSE.Relays.VTGTPAT\">VTGTPAT</a> driving <a href=\"modelica://OpenIPSL.Electrical.Events.Breaker\">Breaker</a> on a synchronous generator (<code>GENCLS</code>). A fault at <code>GEN1</code> from <code>1.0 s</code> to <code>1.25 s</code> depresses <code>GEN1.v</code> below <code>VL = 0.70 pu</code>, causing pickup timeout at <code>1.15 s</code> (<code>TP = 0.15 s</code>) and generator disconnection at <code>1.20 s</code> (<code>TB = 0.05 s</code>) with zero generator current thereafter.</p>
+<p>Test of <a href=\"modelica://OpenIPSL.Electrical.Controls.PSSE.Relays.VTGTPAT\">VTGTPAT</a> driving a <a href=\"modelica://OpenIPSL.Electrical.Events.Breaker\">Breaker</a> on a classical generator (<code>GENCLS</code>, the data of <a href=\"modelica://OpenIPSL.Tests.Machines.PSSE.GENCLS\">Tests.Machines.PSSE.GENCLS</a>), built on <a href=\"modelica://OpenIPSL.Tests.BaseClasses.SMIB\">Tests.BaseClasses.SMIB</a>, the network of the library's PSS/E tests.</p>
+<p>The bolted fault at bus <code>FAULT</code> from 2.0 s to 2.15 s holds the voltage at <code>GEN1</code> at about 0.62 pu, below <code>VL</code> = 0.70 pu. The relay picks up at 2.0 s, its pickup timer expires at 2.10 s (<code>TP</code> = 0.10 s) and its breaker timer at 2.12 s (<code>TB</code> = 0.02 s), when the breaker opens and the generator current goes to zero, before the fault is cleared. PSS&reg;E 36.2.1 trips the generator at 2.12 s on the same network and data (loads converted to constant current for P and constant admittance for Q, as <code>Load_variation</code> holds them).</p>
 </html>"));
 end TestVTGTPATSyncGen;
