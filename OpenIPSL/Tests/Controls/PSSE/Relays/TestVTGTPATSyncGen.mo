@@ -31,5 +31,6 @@ equation
     Documentation(info="<html>
 <p>Test of <a href=\"modelica://OpenIPSL.Electrical.Controls.PSSE.Relays.VTGTPAT\">VTGTPAT</a> driving a <a href=\"modelica://OpenIPSL.Electrical.Events.Breaker\">Breaker</a> on a classical generator (<code>GENCLS</code>, the data of <a href=\"modelica://OpenIPSL.Tests.Machines.PSSE.GENCLS\">Tests.Machines.PSSE.GENCLS</a>), built on <a href=\"modelica://OpenIPSL.Tests.BaseClasses.SMIB\">Tests.BaseClasses.SMIB</a>, the network of the library's PSS/E tests.</p>
 <p>The bolted fault at bus <code>FAULT</code> from 2.0 s to 2.15 s holds the voltage at <code>GEN1</code> at about 0.62 pu, below <code>VL</code> = 0.70 pu. The relay picks up at 2.0 s, its pickup timer expires at 2.10 s (<code>TP</code> = 0.10 s) and its breaker timer at 2.12 s (<code>TB</code> = 0.02 s), when the breaker opens and the generator current goes to zero, before the fault is cleared. PSS&reg;E 36.2.1 trips the generator at 2.12 s on the same network and data (loads converted to constant current for P and constant admittance for Q, as <code>Load_variation</code> holds them).</p>
+<p>Simulate for 5 s and plot <code>relay.trip</code>, <code>gen1.P</code>, <code>gen1.Q</code>, <code>GEN1.v</code> and <code>FAULT.v</code>.</p>
 </html>"));
 end TestVTGTPATSyncGen;
