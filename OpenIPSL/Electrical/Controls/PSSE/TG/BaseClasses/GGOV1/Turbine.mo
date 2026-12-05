@@ -72,10 +72,14 @@ model Turbine "GE General GGOV1 and GGOV1DU Turbine Model"
     if delay == Types.DelayType.FixedDelay "Use fixed delay model"
     annotation(Placement(transformation(extent={{108,-32},{120,-20}})));
   Modelica.Blocks.Nonlinear.PadeDelay padeDelay(
-    delayTime=C.eps,
+    delayTime=Teng,
     n=2,
-    balance=true) if delay == Types.DelayType.PadeDelay "Use pade delay model"
+    balance=true) if delay == Types.DelayType.PadeDelay and Teng > 0 "Use pade delay model"
     annotation (Placement(transformation(extent={{108,-60},{120,-48}})));
+  Modelica.Blocks.Routing.RealPassThrough noDelay
+    if delay == Types.DelayType.PadeDelay and not Teng > 0
+    "Pade delay chosen with Teng = 0: no transport lag, the signal passes through"
+    annotation (Placement(transformation(extent={{108,-80},{120,-68}})));
 protected
   parameter Types.PerUnit Pmech0(fixed = false);
   parameter Types.PerUnit s30(fixed = false);
@@ -147,6 +151,10 @@ equation
   connect(gain1.y, fixedDelay.u) annotation (Line(points={{89,-40},{98,-40},{98,-26},{106.8,-26}}, color={0,0,127}));
   connect(gain1.y, padeDelay.u) annotation (Line(points={{89,-40},{98,-40},{98,-54},{106.8,-54}}, color={0,0,127},
       pattern=LinePattern.Dash));
+  connect(noDelay.y, s4.u) annotation (Line(points={{120.6,-74},{130,-74},{130,-40},{138,-40}}, color={0,0,127},
+      pattern=LinePattern.Dash));
+  connect(gain1.y, noDelay.u) annotation (Line(points={{89,-40},{98,-40},{98,-74},{106.8,-74}}, color={0,0,127},
+      pattern=LinePattern.Dash));
   annotation (
     Icon(coordinateSystem(extent = {{-100, -100}, {100, 100}}), graphics={ Rectangle(lineColor = {0, 0, 255}, extent = {{-100, 100}, {100, -100}}), Text(textColor = {28, 108, 200}, extent = {{-60, 40}, {60, -40}}, textString = "Turbine
 Model"), Text(origin = {-4, 0},textColor = {28, 108, 200}, extent = {{-90, 90}, {-40, 68}}, textString = "SPEED"), Text(origin = {-6, 82},textColor = {28, 108, 200}, extent = {{-90, -70}, {-50, -90}}, textString = "FSR"), Text(textColor = {28, 108, 200}, extent = {{40, 12}, {90, -12}}, textString = "PMECH"), Text(textColor = {28, 108, 200}, extent = {{-20, 90}, {30, 70}}, textString = "TEXM"), Text(textColor = {28, 108, 200}, extent = {{30, -70}, {92, -92}}, textString = "VSTROKE"), Text(origin = {-4, -78},textColor = {28, 108, 200}, extent = {{-90, 10}, {-40, -14}}, textString = "PELEC")}),
@@ -160,12 +168,19 @@ Turbine dynamic system for the general purpose Turbine/Governor models GGOV1 and
 </blockquote>
 <h5>Linearisation</h5>
 <p>
-If one wants to use this model in combination with linear analysis then the parameter <code>delayType</code>
+If one wants to use this model in combination with linear analysis then the parameter <code>delay</code>
 needs to get changed to \"Pade Delay\".
-
-The Pade Delay model herein has as default n=2 and m=n.
-
-Linearisation will fail if <code>padeDelay.delayTime = 0</code>. The default time-delay is set to <code>padeDelay.delayTime = C.eps</code>.
+The fixed delay, <code>delay(u, Teng)</code>, has no finite-dimensional linearisation: depending on the tool,
+linearisation fails or returns a state matrix that does not describe the delay.
+</p>
+<p>
+The Pade Delay model herein approximates the transport lag <code>Teng</code> with n=2 and m=n
+(<code>padeDelay.delayTime = Teng</code>).
+A Pade approximation of a vanishing delay has poles of the order of <code>-1/delayTime</code>, so a very small
+delay time gives a stiff, ill-conditioned linear model, and linearisation fails for <code>delayTime = 0</code>.
+Therefore, when <code>Teng = 0</code> (no transport lag) and \"Pade Delay\" is chosen, the signal passes through
+without delay and no state is added.
+Since <code>Teng</code> decides which of these blocks is present, it is a structural parameter when \"Pade Delay\" is chosen.
 </p>
 </html>", revisions="<html>
 <table cellspacing=\"1\" cellpadding=\"1\" border=\"1\"><tr>
