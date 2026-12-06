@@ -15,5 +15,19 @@ Linearize <a href=\"modelica://OpenIPSL.Examples.LinearizationWithDelays.PlantPa
 <p>
 Simulated on its own the input <code>dP</code> is zero and the plant stays at its operating point.
 </p>
-</html>"));
+</html>"),
+    Diagram(graphics={Text(
+          extent={{-140,140},{140,118}},
+          textColor={0,0,0},
+          fontName="monospace",
+          textString="Note: see modifier in text layer
+final delay=OpenIPSL.Types.DelayType.FixedDelay",
+          horizontalAlignment=TextAlignment.Left)}),
+    Icon(graphics={Text(
+          extent={{-122,100},{118,-100}},
+          textColor={0,0,255},
+          textString="Fixed delay"), Ellipse(
+          extent={{-140,140},{140,-138}},
+          lineThickness=1,
+          lineColor={0,0,255})}));
 end PlantFixedDelay;

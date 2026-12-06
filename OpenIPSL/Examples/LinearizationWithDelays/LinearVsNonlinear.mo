@@ -6,21 +6,28 @@ model LinearVsNonlinear "The linear model of PlantPadeDelay against the two nonl
   replaceable parameter Data.PlantPadeDelayLinear linearData constrainedby Data.LinearModel
     "Linear model of the plant (from the linearization of PlantPadeDelay)"
     annotation (choicesAllMatching=true, Placement(transformation(extent={{-80,60},{-60,80}})));
-  PlantFixedDelay plantFixedDelay annotation (Placement(transformation(extent={{-10,40},{10,60}})));
-  PlantPadeDelay plantPadeDelay annotation (Placement(transformation(extent={{-10,0},{10,20}})));
   Modelica.Blocks.Continuous.StateSpace linearPlant(
     A=linearData.A,
     B=linearData.B,
     C=linearData.C,
     D=linearData.D,
     initType=Modelica.Blocks.Types.Init.InitialState) "Linear model: deviations from the operating point"
-    annotation (Placement(transformation(extent={{-10,-50},{10,-30}})));
+    annotation (Placement(transformation(extent={{-20,-70},{0,-50}})));
+  PlantFixedDelay plantFixedDelay annotation (Placement(transformation(extent={{-20,40},
+            {20,80}})));
+  PlantPadeDelay plantPadeDelay annotation (Placement(transformation(extent={{-20,-20},
+            {20,20}})));
   Modelica.Blocks.Sources.Step loadStep(height=dPstep, startTime=tStep)
     annotation (Placement(transformation(extent={{-80,-10},{-60,10}})));
   Modelica.Blocks.Math.Add yLinear[3] "Output of the linear model: operating point plus deviation (SPEED, PMECH, PELEC)"
-    annotation (Placement(transformation(extent={{40,-56},{60,-36}})));
+    annotation (Placement(transformation(extent={{30,-70},{50,-50}})));
   Modelica.Blocks.Sources.Constant y0[3](k=y0Values) "Outputs of the plant at the operating point"
-    annotation (Placement(transformation(extent={{0,-90},{20,-70}})));
+    annotation (Placement(transformation(extent={{-10,-10},{10,10}},
+        origin={20,-90},
+        rotation=90)));
+  Modelica.Blocks.Routing.ExtractSignal yOrder(nin=3, nout=3, extract=iy)
+    "Outputs of the linear model in the order SPEED, PMECH, PELEC, whatever the order of the tool that wrote the record"
+    annotation (Placement(transformation(extent={{6,-68},{22,-52}})));
 protected
   parameter Real y0Values[3](each fixed=false) "Outputs of the plant at the operating point (SPEED, PMECH, PELEC)";
   parameter Integer iy[3]={Functions.indexOf(linearData.yNames, "SPEED"), Functions.indexOf(linearData.yNames, "PMECH"),
@@ -30,11 +37,15 @@ protected
 initial equation
   y0Values = {plantPadeDelay.SPEED, plantPadeDelay.PMECH, plantPadeDelay.PELEC};
 equation
-  connect(loadStep.y, plantFixedDelay.dP) annotation (Line(points={{-59,0},{-30,0},{-30,44},{-12,44}}, color={0,0,127}));
-  connect(loadStep.y, plantPadeDelay.dP) annotation (Line(points={{-59,0},{-30,0},{-30,4},{-12,4}}, color={0,0,127}));
-  connect(loadStep.y, linearPlant.u[1]) annotation (Line(points={{-59,0},{-30,0},{-30,-40},{-12,-40}}, color={0,0,127}));
-  yLinear.u1 = linearPlant.y[iy] "The outputs of the linear model in the order SPEED, PMECH, PELEC";
-  connect(y0.y, yLinear.u2) annotation (Line(points={{21,-80},{30,-80},{30,-52},{38,-52}}, color={0,0,127}));
+  connect(loadStep.y, plantFixedDelay.dP) annotation (Line(points={{-59,0},{-40,
+          0},{-40,60},{-22.8571,60}},                                                                  color={0,0,127}));
+  connect(loadStep.y, plantPadeDelay.dP) annotation (Line(points={{-59,0},{-22.8571,
+          0}},                                                                                      color={0,0,127}));
+  connect(loadStep.y, linearPlant.u[1]) annotation (Line(points={{-59,0},{-40,0},
+          {-40,-60},{-22,-60}},                                                                        color={0,0,127}));
+  connect(y0.y, yLinear.u2) annotation (Line(points={{20,-79},{20,-66},{28,-66}},          color={0,0,127}));
+  connect(linearPlant.y, yOrder.u) annotation (Line(points={{1,-60},{4.4,-60}}, color={0,0,127}));
+  connect(yOrder.y, yLinear.u1) annotation (Line(points={{23.6,-60},{26,-60},{26,-54},{28,-54}}, color={0,0,127}));
   annotation (experiment(StopTime=20, Interval=0.001, Tolerance=1e-06), Documentation(info="<html>
 <p>
 The second step of the application case: the response of the linear model, obtained by linearizing
@@ -49,7 +60,9 @@ The linear model <code>linearPlant</code> is a
 <a href=\"modelica://OpenIPSL.Examples.LinearizationWithDelays.Data.PlantPadeDelayLinear\">Data.PlantPadeDelayLinear</a>).
 Its states and outputs are deviations from the operating point, so the outputs of the nonlinear plant at the operating
 point (<code>y0Values</code>, computed at initialization) are added back: <code>yLinear[i].y</code> is directly comparable
-with the outputs of the plants.
+with the outputs of the plants. The block <code>yOrder</code> puts the outputs of the linear model in the order
+<code>SPEED</code>, <code>PMECH</code>, <code>PELEC</code>, picking them by the names in <code>linearData.yNames</code>:
+Dymola writes them in the order of their declaration, OpenModelica and System Modeler in the order of their names.
 </p>
 <p>Simulate for 20 s and plot:</p>
 <ul>

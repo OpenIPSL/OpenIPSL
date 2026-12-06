@@ -3,25 +3,35 @@ model CompareDelayVariants "Time simulation of the two variants of the plant, fi
   extends Modelica.Icons.Example;
   parameter Types.PerUnit dPstep=0.01 "Load step at bus LOAD (pu, system base)";
   parameter Types.Time tStep=1 "Time of the load step";
-  PlantFixedDelay plantFixedDelay annotation (Placement(transformation(extent={{-10,20},{10,40}})));
-  PlantPadeDelay plantPadeDelay annotation (Placement(transformation(extent={{-10,-40},{10,-20}})));
+  PlantFixedDelay plantFixedDelay annotation (Placement(transformation(extent={{-20,20},
+            {20,60}})));
+  PlantPadeDelay plantPadeDelay annotation (Placement(transformation(extent={{-20,-60},
+            {20,-20}})));
   Modelica.Blocks.Sources.Step loadStep(height=dPstep, startTime=tStep)
     annotation (Placement(transformation(extent={{-80,-10},{-60,10}})));
   Modelica.Blocks.Math.Feedback dSPEED "SPEED of the Pade variant minus SPEED of the fixed-delay variant"
-    annotation (Placement(transformation(extent={{50,50},{70,70}})));
+    annotation (Placement(transformation(extent={{82,60},{102,80}})));
   Modelica.Blocks.Math.Feedback dPMECH "PMECH of the Pade variant minus PMECH of the fixed-delay variant"
-    annotation (Placement(transformation(extent={{50,10},{70,30}})));
+    annotation (Placement(transformation(extent={{82,-10},{102,10}})));
   Modelica.Blocks.Math.Feedback dPELEC "PELEC of the Pade variant minus PELEC of the fixed-delay variant"
-    annotation (Placement(transformation(extent={{50,-30},{70,-10}})));
+    annotation (Placement(transformation(extent={{82,-78},{102,-58}})));
 equation
-  connect(loadStep.y, plantFixedDelay.dP) annotation (Line(points={{-59,0},{-30,0},{-30,24},{-12,24}}, color={0,0,127}));
-  connect(loadStep.y, plantPadeDelay.dP) annotation (Line(points={{-59,0},{-30,0},{-30,-36},{-12,-36}}, color={0,0,127}));
-  connect(plantPadeDelay.SPEED, dSPEED.u1) annotation (Line(points={{11,-24},{30,-24},{30,60},{52,60}}, color={0,0,127}));
-  connect(plantFixedDelay.SPEED, dSPEED.u2) annotation (Line(points={{11,36},{60,36},{60,52}}, color={0,0,127}));
-  connect(plantPadeDelay.PMECH, dPMECH.u1) annotation (Line(points={{11,-26},{36,-26},{36,20},{52,20}}, color={0,0,127}));
-  connect(plantFixedDelay.PMECH, dPMECH.u2) annotation (Line(points={{11,34},{44,34},{44,4},{60,4},{60,12}}, color={0,0,127}));
-  connect(plantPadeDelay.PELEC, dPELEC.u1) annotation (Line(points={{11,-28},{40,-28},{40,-20},{52,-20}}, color={0,0,127}));
-  connect(plantFixedDelay.PELEC, dPELEC.u2) annotation (Line(points={{11,32},{46,32},{46,-36},{60,-36},{60,-28}}, color={0,0,127}));
+  connect(loadStep.y, plantFixedDelay.dP) annotation (Line(points={{-59,0},{-32,
+          0},{-32,40},{-22.8571,40}},                                                                  color={0,0,127}));
+  connect(loadStep.y, plantPadeDelay.dP) annotation (Line(points={{-59,0},{-32,
+          0},{-32,-40},{-22.8571,-40}},                                                                 color={0,0,127}));
+  connect(plantPadeDelay.SPEED, dSPEED.u1) annotation (Line(points={{21.4286,
+          -28.5714},{44,-28.5714},{44,70},{84,70}},                                                     color={0,0,127}));
+  connect(plantFixedDelay.SPEED, dSPEED.u2) annotation (Line(points={{21.4286,
+          51.4286},{92,51.4286},{92,62}},                                                      color={0,0,127}));
+  connect(plantPadeDelay.PMECH, dPMECH.u1) annotation (Line(points={{21.4286,
+          -40},{74,-40},{74,0},{84,0}},                                                                 color={0,0,127}));
+  connect(plantFixedDelay.PMECH, dPMECH.u2) annotation (Line(points={{21.4286,
+          40},{60,40},{60,-20},{92,-20},{92,-8}},                                                            color={0,0,127}));
+  connect(plantPadeDelay.PELEC, dPELEC.u1) annotation (Line(points={{21.4286,
+          -51.4286},{76,-51.4286},{76,-68},{84,-68}},                                                     color={0,0,127}));
+  connect(plantFixedDelay.PELEC, dPELEC.u2) annotation (Line(points={{21.4286,
+          28.5714},{30,28.5714},{30,-80},{92,-80},{92,-76}},                                                      color={0,0,127}));
   annotation (experiment(StopTime=20, Interval=0.001, Tolerance=1e-06), Documentation(info="<html>
 <p>
 The first step of the application case: before a model variant is linearized, check in time simulation that it behaves

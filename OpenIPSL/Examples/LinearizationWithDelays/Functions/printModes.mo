@@ -11,16 +11,16 @@ protected
 algorithm
   eigenValues := Modelica.Math.Matrices.eigenValues(A);
   nZero := 0;
-  Modelica.Utilities.Streams.print("  Real part (1/s)   Imag. part (rad/s)   Frequency (Hz)   Damping ratio");
+  Modelica.Utilities.Streams.print(" Real part (1/s)  Imag. part (rad/s)  Frequency (Hz)  Damping ratio");
   for i in 1:size(A, 1) loop
     mag := sqrt(eigenValues[i, 1]^2 + eigenValues[i, 2]^2);
     if mag < zeroTol then
       nZero := nZero + 1;
     else
-      Modelica.Utilities.Streams.print("  " + String(eigenValues[i, 1], significantDigits=8) + "   "
-        + String(eigenValues[i, 2], significantDigits=8) + "   "
-        + String(abs(eigenValues[i, 2])/twoPi, significantDigits=5) + "   "
-        + String(-eigenValues[i, 1]/mag, significantDigits=5));
+      Modelica.Utilities.Streams.print(String(eigenValues[i, 1], significantDigits=8, minimumLength=16, leftJustified=false)
+        + String(eigenValues[i, 2], significantDigits=8, minimumLength=19, leftJustified=false)
+        + String(abs(eigenValues[i, 2])/twoPi, significantDigits=5, minimumLength=16, leftJustified=false)
+        + String(-eigenValues[i, 1]/mag, significantDigits=5, minimumLength=15, leftJustified=false));
     end if;
   end for;
   Modelica.Utilities.Streams.print("  and " + String(nZero) + " eigenvalue(s) of magnitude below " + String(zeroTol));

@@ -74,13 +74,23 @@ partial model PartialPlant "SMIB system with a GENROU machine and a GGOV1 govern
     d_t=0) "Load without power in the power flow; its input adds active power (pu, system base)"
     annotation (Placement(transformation(extent={{-40,-72},{-20,-52}})));
   Modelica.Blocks.Interfaces.RealInput dP "Active power drawn by the load at bus LOAD (pu, system base)"
-    annotation (Placement(transformation(extent={{-140,-80},{-100,-40}})));
+    annotation (Placement(transformation(extent={{-180,-20},{-140,20}}),
+        iconTransformation(extent={{-180,-20},{-140,20}})));
   Modelica.Blocks.Interfaces.RealOutput SPEED "Machine speed deviation from nominal (pu)"
-    annotation (Placement(transformation(extent={{100,50},{120,70}})));
+    annotation (Placement(transformation(extent={{140,70},{160,90}}),
+        iconTransformation(extent={{140,70},{160,90}})));
   Modelica.Blocks.Interfaces.RealOutput PMECH "Turbine mechanical power (pu, machine base)"
-    annotation (Placement(transformation(extent={{100,30},{120,50}})));
+    annotation (Placement(transformation(extent={{140,-10},{160,10}}),
+        iconTransformation(extent={{140,-10},{160,10}})));
   Modelica.Blocks.Interfaces.RealOutput PELEC "Machine electrical power (pu, machine base)"
-    annotation (Placement(transformation(extent={{100,10},{120,30}})));
+    annotation (Placement(transformation(extent={{140,-90},{160,-70}}),
+        iconTransformation(extent={{140,-90},{160,-70}})));
+  Modelica.Blocks.Sources.RealExpression sPEED_out(y=gENROU.SPEED)
+    annotation (Placement(transformation(extent={{100,70},{120,90}})));
+  Modelica.Blocks.Sources.RealExpression pMECH_out(y=gENROU.PMECH)
+    annotation (Placement(transformation(extent={{110,-10},{130,10}})));
+  Modelica.Blocks.Sources.RealExpression pELEC_out(y=gENROU.PELEC)
+    annotation (Placement(transformation(extent={{100,-90},{120,-70}})));
 equation
   connect(gGOV1.PELEC, gENROU.PELEC) annotation (Line(points={{-62,56},{-36,56},{-36,6},{-46,6}}, color={0,0,127}));
   connect(gENROU.EFD0, gENROU.EFD) annotation (Line(points={{-46,-10},{-40,-10},{-40,-26},{-98,-26},{-98,-12},{-92,-12}}, color={0,0,127}));
@@ -88,10 +98,14 @@ equation
   connect(gENROU.SPEED, gGOV1.SPEED) annotation (Line(points={{-46,14},{-40,14},{-40,44},{-62,44}}, color={0,0,127}));
   connect(gENROU.p, GEN1.p) annotation (Line(points={{-48,0},{-30,0}}, color={0,0,255}));
   connect(loadInput.p, LOAD.p) annotation (Line(points={{-30,-52},{-30,-40},{0,-40},{0,0}}, color={0,0,255}));
-  connect(dP, loadInput.u) annotation (Line(points={{-120,-60},{-70,-60},{-70,-56.5},{-39,-56.5}}, color={0,0,127}));
-  connect(gENROU.SPEED, SPEED) annotation (Line(points={{-46,14},{-40,14},{-40,70},{90,70},{90,60},{110,60}}, color={0,0,127}));
-  connect(gGOV1.PMECH, PMECH) annotation (Line(points={{-81,50},{-90,50},{-90,76},{94,76},{94,40},{110,40}}, color={0,0,127}));
-  connect(gENROU.PELEC, PELEC) annotation (Line(points={{-46,6},{-36,6},{-36,64},{96,64},{96,20},{110,20}}, color={0,0,127}));
+  connect(dP, loadInput.u) annotation (Line(points={{-160,0},{-120,0},{-120,
+          -56.5},{-38.1,-56.5}},                                                                   color={0,0,127}));
+  connect(sPEED_out.y, SPEED)
+    annotation (Line(points={{121,80},{150,80}}, color={0,0,127}));
+  connect(pMECH_out.y, PMECH)
+    annotation (Line(points={{131,0},{150,0}}, color={0,0,127}));
+  connect(pELEC_out.y, PELEC)
+    annotation (Line(points={{121,-80},{150,-80}}, color={0,0,127}));
   annotation (Documentation(info="<html>
 <p>
 The system of the test <a href=\"modelica://OpenIPSL.Tests.Controls.PSSE.TG.GGOV1\">Tests.Controls.PSSE.TG.GGOV1</a>,
@@ -111,5 +125,13 @@ electrical power <code>PELEC</code>;</li>
 A model with top-level inputs and outputs is what the linearization functions of the Modelica tools need: the linear
 model has the matrices <code>A</code>, <code>B</code>, <code>C</code>, <code>D</code> between these signals.
 </p>
-</html>"));
+</html>"),
+    Icon(coordinateSystem(extent={{-140,-140},{140,140}}, grid={2,2}), graphics
+        ={Ellipse(
+          extent={{-140,140},{140,-140}},
+          fillColor={255,255,255},
+          fillPattern=FillPattern.Solid,
+          lineThickness=1,
+          pattern=LinePattern.None)}),
+    Diagram(coordinateSystem(extent={{-140,-140},{140,140}}, grid={2,2})));
 end PartialPlant;

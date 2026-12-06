@@ -5,8 +5,8 @@ function LinearizeAndCompare "Dymola only: linearize PlantPadeDelay, print its m
   input String comparisonModel="OpenIPSL.Examples.LinearizationWithDelays.LinearVsNonlinear" "Model that compares the linear and the nonlinear responses";
   input Types.Time stopTime=20 "Stop time of the comparison";
   input Boolean useNewMatrices=true "Simulate the comparison with the matrices obtained now (true) or with the stored record (false)";
-  output Boolean ok "True if the linearization and the simulation succeeded";
 protected
+  Boolean ok "True if the simulation succeeded";
   Modelica_LinearSystems2.StateSpace ss=Modelica_LinearSystems2.ModelAnalysis.Linearize(plantModel) "Linear model of the plant";
   Integer nx=size(ss.A, 1) "Number of states";
   Integer nu=size(ss.B, 2) "Number of inputs";
@@ -18,6 +18,8 @@ protected
   Real ev[nx, 2] "Eigenvalues";
   Integer nZero "Number of zero eigenvalues";
   Integer k "Index";
+  Boolean removed "Result of removePlots, assigned so that the command line does not echo it";
+  Integer window "Plot window of createPlot, assigned so that the command line does not echo it";
 algorithm
   Modelica.Utilities.Streams.print("Linearized " + plantModel + ": " + String(nx) + " states, "
     + String(nu) + " input(s), " + String(ny) + " output(s).");
@@ -60,13 +62,16 @@ algorithm
       tolerance=1e-6, resultFile="LinearVsNonlinear");
   end if;
   if ok then
-    removePlots(true);
-    createPlot(id=1, position={20, 20, 700, 800}, y={"plantFixedDelay.SPEED", "plantPadeDelay.SPEED", "yLinear[1].y"},
+    removed := removePlots(true);
+    window := createPlot(id=1, position={20, 20, 700, 800}, y={"plantFixedDelay.SPEED", "plantPadeDelay.SPEED", "yLinear[1].y"},
       grid=true, subPlot=101, filename="LinearVsNonlinear.mat", colors={{0,0,0}, {28,108,200}, {238,46,47}}, patterns={LinePattern.Solid, LinePattern.Solid, LinePattern.Dash});
-    createPlot(id=1, y={"plantFixedDelay.PMECH", "plantPadeDelay.PMECH", "yLinear[2].y"},
+    window := createPlot(id=1, y={"plantFixedDelay.PMECH", "plantPadeDelay.PMECH", "yLinear[2].y"},
       grid=true, subPlot=102, filename="LinearVsNonlinear.mat", colors={{0,0,0}, {28,108,200}, {238,46,47}}, patterns={LinePattern.Solid, LinePattern.Solid, LinePattern.Dash});
-    createPlot(id=1, y={"plantFixedDelay.PELEC", "plantPadeDelay.PELEC", "yLinear[3].y"},
+    window := createPlot(id=1, y={"plantFixedDelay.PELEC", "plantPadeDelay.PELEC", "yLinear[3].y"},
       grid=true, subPlot=103, filename="LinearVsNonlinear.mat", colors={{0,0,0}, {28,108,200}, {238,46,47}}, patterns={LinePattern.Solid, LinePattern.Solid, LinePattern.Dash});
+    Modelica.Utilities.Streams.print("Done: the plot window shows the three responses.");
+  else
+    Modelica.Utilities.Streams.print("The simulation of " + comparisonModel + " failed: see the simulation log.");
   end if;
   annotation (__Dymola_interactive=true, Documentation(info="<html>
 <p>

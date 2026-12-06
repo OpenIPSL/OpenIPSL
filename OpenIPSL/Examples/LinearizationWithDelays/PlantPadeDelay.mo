@@ -16,5 +16,19 @@ in each tool. The linear model obtained at the operating point is stored in
 <p>
 Simulated on its own the input <code>dP</code> is zero and the plant stays at its operating point.
 </p>
-</html>"));
+</html>"),
+    Diagram(graphics={Text(
+          extent={{-140,140},{140,118}},
+          textColor={238,46,47},
+          fontName="monospace",
+          horizontalAlignment=TextAlignment.Left,
+          textString="Note: see modifier in text layer
+final delay=OpenIPSL.Types.DelayType.PadeDelay")}),
+    Icon(graphics={Text(
+          extent={{-118,100},{122,-100}},
+          textColor={238,46,47},
+          textString="Pade delay"), Ellipse(
+          extent={{-140,140},{140,-140}},
+          lineColor={238,46,47},
+          lineThickness=1)}));
 end PlantPadeDelay;
