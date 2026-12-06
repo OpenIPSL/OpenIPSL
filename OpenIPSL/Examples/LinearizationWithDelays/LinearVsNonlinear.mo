@@ -25,15 +25,11 @@ model LinearVsNonlinear "The linear model of PlantPadeDelay against the two nonl
     annotation (Placement(transformation(extent={{-10,-10},{10,10}},
         origin={20,-90},
         rotation=90)));
-  Modelica.Blocks.Routing.ExtractSignal yOrder(nin=3, nout=3, extract=iy)
+  BaseClasses.OutputsByName yOrder(inNames=linearData.yNames, outNames={"SPEED", "PMECH", "PELEC"})
     "Outputs of the linear model in the order SPEED, PMECH, PELEC, whatever the order of the tool that wrote the record"
     annotation (Placement(transformation(extent={{20,-60},{40,-40}})));
 protected
   parameter Real y0Values[3](each fixed=false) "Outputs of the plant at the operating point (SPEED, PMECH, PELEC)";
-  parameter Integer iy[3]={Functions.indexOf(linearData.yNames, "SPEED"), Functions.indexOf(linearData.yNames, "PMECH"),
-    Functions.indexOf(linearData.yNames, "PELEC")}
-    "Positions of SPEED, PMECH and PELEC among the outputs of the linear model, whose order depends on the tool"
-    annotation (Evaluate=true);
 initial equation
   y0Values = {plantPadeDelay.SPEED, plantPadeDelay.PMECH, plantPadeDelay.PELEC};
 equation

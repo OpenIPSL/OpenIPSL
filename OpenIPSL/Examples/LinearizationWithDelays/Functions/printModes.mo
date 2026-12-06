@@ -41,11 +41,11 @@ OpenIPSL.Examples.LinearizationWithDelays.Functions.printModes(
   OpenIPSL.Examples.LinearizationWithDelays.Data.PlantPadeDelayLinear().A);
 </pre></blockquote>
 <p>
-In a script run with OpenModelica's <code>omc</code> the printed lines do not appear, and a component of a record cannot be
-taken from the call of its constructor: use
+In OpenModelica, use the OMNotebook of this package instead (see
+<a href=\"modelica://OpenIPSL.Examples.LinearizationWithDelays.Readme.OpenModelica\">Readme.OpenModelica</a>): it calls
 <a href=\"modelica://OpenIPSL.Examples.LinearizationWithDelays.Functions.modes\">modes</a>, which returns the same table,
-as the script described in the <a href=\"modelica://OpenIPSL.Examples.LinearizationWithDelays.Readme.OpenModelica\">Readme</a>
-does.
+because the lines printed by this function do not appear in OpenModelica's scripting, and the call above does not work
+there (a component of a record cannot be taken from the call of its constructor).
 </p>
 </html>"));
 end printModes;
