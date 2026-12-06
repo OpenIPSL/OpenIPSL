@@ -20,14 +20,14 @@ model LinearVsNonlinear "The linear model of PlantPadeDelay against the two nonl
   Modelica.Blocks.Sources.Step loadStep(height=dPstep, startTime=tStep)
     annotation (Placement(transformation(extent={{-80,-10},{-60,10}})));
   Modelica.Blocks.Math.Add yLinear[3] "Output of the linear model: operating point plus deviation (SPEED, PMECH, PELEC)"
-    annotation (Placement(transformation(extent={{30,-70},{50,-50}})));
+    annotation (Placement(transformation(extent={{60,-70},{80,-50}})));
   Modelica.Blocks.Sources.Constant y0[3](k=y0Values) "Outputs of the plant at the operating point"
     annotation (Placement(transformation(extent={{-10,-10},{10,10}},
         origin={20,-90},
         rotation=90)));
   Modelica.Blocks.Routing.ExtractSignal yOrder(nin=3, nout=3, extract=iy)
     "Outputs of the linear model in the order SPEED, PMECH, PELEC, whatever the order of the tool that wrote the record"
-    annotation (Placement(transformation(extent={{6,-68},{22,-52}})));
+    annotation (Placement(transformation(extent={{20,-60},{40,-40}})));
 protected
   parameter Real y0Values[3](each fixed=false) "Outputs of the plant at the operating point (SPEED, PMECH, PELEC)";
   parameter Integer iy[3]={Functions.indexOf(linearData.yNames, "SPEED"), Functions.indexOf(linearData.yNames, "PMECH"),
@@ -43,9 +43,12 @@ equation
           0}},                                                                                      color={0,0,127}));
   connect(loadStep.y, linearPlant.u[1]) annotation (Line(points={{-59,0},{-40,0},
           {-40,-60},{-22,-60}},                                                                        color={0,0,127}));
-  connect(y0.y, yLinear.u2) annotation (Line(points={{20,-79},{20,-66},{28,-66}},          color={0,0,127}));
-  connect(linearPlant.y, yOrder.u) annotation (Line(points={{1,-60},{4.4,-60}}, color={0,0,127}));
-  connect(yOrder.y, yLinear.u1) annotation (Line(points={{23.6,-60},{26,-60},{26,-54},{28,-54}}, color={0,0,127}));
+  connect(y0.y, yLinear.u2) annotation (Line(points={{20,-79},{20,-72},{48,-72},
+          {48,-66},{58,-66}},                                                              color={0,0,127}));
+  connect(linearPlant.y, yOrder.u) annotation (Line(points={{1,-60},{14,-60},{
+          14,-50},{18,-50}},                                                    color={0,0,127}));
+  connect(yOrder.y, yLinear.u1) annotation (Line(points={{41,-50},{50,-50},{50,
+          -54},{58,-54}},                                                                        color={0,0,127}));
   annotation (experiment(StopTime=20, Interval=0.001, Tolerance=1e-06), Documentation(info="<html>
 <p>
 The second step of the application case: the response of the linear model, obtained by linearizing

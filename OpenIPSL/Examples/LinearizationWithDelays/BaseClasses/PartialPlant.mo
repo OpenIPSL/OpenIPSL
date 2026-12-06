@@ -132,6 +132,30 @@ model has the matrices <code>A</code>, <code>B</code>, <code>C</code>, <code>D</
           fillColor={255,255,255},
           fillPattern=FillPattern.Solid,
           lineThickness=1,
-          pattern=LinePattern.None)}),
+          pattern=LinePattern.None),
+        Text(
+          extent={{-240,78},{-140,20}},
+          textColor={0,0,255},
+          horizontalAlignment=TextAlignment.Right,
+          textString="dPLoad",
+          fontName="Geist Mono"),
+        Text(
+          extent={{140,140},{222,78}},
+          textColor={0,0,255},
+          horizontalAlignment=TextAlignment.Left,
+          fontName="Geist Mono",
+          textString="Speed"),
+        Text(
+          extent={{140,60},{222,0}},
+          textColor={0,0,255},
+          horizontalAlignment=TextAlignment.Left,
+          textString="Pmech",
+          fontName="Geist Mono"),
+        Text(
+          extent={{140,-20},{220,-80}},
+          textColor={0,0,255},
+          horizontalAlignment=TextAlignment.Left,
+          textString="Pelec",
+          fontName="Geist Mono")}),
     Diagram(coordinateSystem(extent={{-140,-140},{140,140}}, grid={2,2})));
 end PartialPlant;
