@@ -187,7 +187,8 @@ Turbine-Governor and Active Power-Frequency Controls in Interconnection-Wide Sta
 Appendix C, Turbine Parameters) and for steam turbines, whose delays between the valves and the steam flow (steam chest, reheaters, crossover
 piping) are time constants, not a transport delay (IEEE Committee Report, <em>Dynamic Models for Steam and Hydro
 Turbines in Power System Studies</em>, IEEE Transactions on Power Apparatus and Systems, vol. PAS-92, no. 6,
-pp. 1904-1915, 1973, section Steam Turbine Systems and Appendix I). For a reciprocating
+pp. 1904-1915, Nov. 1973, section Steam Turbine Systems and Appendix I,
+<a href=\"https://doi.org/10.1109/TPAS.1973.293570\">doi: 10.1109/TPAS.1973.293570</a>). For a reciprocating
 diesel engine the same IEEE report gives <code>Teng = 15/N + 60/(n N)</code> seconds, with <code>N</code> the engine's
 speed in rpm and <code>n</code> the number of cylinders firing per revolution, and <code>flag = 1</code>: for example
 about 0.014 s for a four-stroke engine of 12 cylinders at 1800 rpm (<code>n = 6</code>).
