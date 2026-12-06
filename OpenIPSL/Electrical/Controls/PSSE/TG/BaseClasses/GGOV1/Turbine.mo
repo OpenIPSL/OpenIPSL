@@ -8,7 +8,7 @@ model Turbine "GE General GGOV1 and GGOV1DU Turbine Model"
   parameter Types.PerUnit Kturb = 1.5 "Turbine gain";
   parameter Types.Time Tb = 0.1 "Turbine lag time constant";
   parameter Types.Time Tc = 0 "Turbine lead time constant";
-  parameter Types.Time Teng = 0 "Transport lag time constant for diesel engine";
+  parameter Types.Time Teng = 0 "Transport lag time constant for diesel engine (Teng = 0 for gas turbines: no transport lag)";
   parameter Types.Time Tfload = 3 "Load Limiter time constant";
   parameter Types.PerUnit Dm = 0 "Mechanical damping coefficient";
   parameter Types.PerUnit Vmax = 1 "Maximum valve position limit";
@@ -181,7 +181,10 @@ delay time gives a stiff, ill-conditioned linear model, and linearisation fails 
 </p>
 <h5>No transport lag</h5>
 <p>
-When <code>Teng = 0</code> (no transport lag, as in most PSS&reg;E data) the signal passes through without delay and no
+When <code>Teng = 0</code> (no transport lag: the value for gas turbines, which have no transport delay of a diesel
+engine; NERC, <em>Reliability Guideline: Application Guide for Modeling Turbine-Governor and Active Power-Frequency
+Controls in Interconnection-Wide Stability Studies</em>, June 2019, Appendix C, Turbine Parameters) the signal passes
+through without delay and no
 state is added, whichever <code>delay</code> is chosen: a delay of zero length has no Pade approximation, and some tools
 reject <code>delay(u, 0)</code>. Since <code>Teng</code> decides which of these blocks is present, it is a structural
 parameter: its value is fixed when the model is translated, and a new value of <code>Teng</code> needs a new

@@ -28,7 +28,7 @@ model GGOV1DU "GGOV1DU - Variation of GE General Governor/Turbine Model [IEEE201
   parameter Types.PerUnit Wfnl=0.2 "No load fuel flow";
   parameter Types.Time Tb=0.1 "Turbine lag time constant";
   parameter Types.Time Tc=0 "Turbine lead time constant";
-  parameter Types.Time Teng=0 "Transport lag time constant for diesel engine";
+  parameter Types.Time Teng=0 "Transport lag time constant for diesel engine (Teng = 0 for gas turbines: no transport lag)";
   parameter Types.Time Tfload=3 "Load Limiter time constant";
   parameter Types.PerUnit Kpload=2 "Load limiter proportional gain for PI controller";
   parameter Types.TimeAging Kiload=0.67 "Load limiter integral gain for PI controller";
