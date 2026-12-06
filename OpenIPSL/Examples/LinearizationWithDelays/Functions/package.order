@@ -1,4 +1,7 @@
 modes
 printModes
 indexOf
+countVarying
+varyingStates
 LinearizeAndCompare
+FullAnalysis

@@ -7,7 +7,7 @@ package Readme "Read me first: linearization of models with delays, in Dymola, O
     annotation (DocumentationClass=true, Documentation(info="<html>
 <h4>The application case in Dymola</h4>
 <p>
-Tested with Dymola 2026x Refresh 1, with the Modelica_LinearSystems2 library that it ships (used only by step 4).
+Tested with Dymola 2026x Refresh 1, with the Modelica_LinearSystems2 library that it ships (used only by steps 4 and 5).
 </p>
 <p><strong>1. Compare the two variants in time simulation.</strong>
 Open <a href=\"modelica://OpenIPSL.Examples.LinearizationWithDelays.CompareDelayVariants\">CompareDelayVariants</a>,
@@ -51,7 +51,19 @@ It linearizes the plant with <code>Modelica_LinearSystems2.ModelAnalysis.Lineari
 the simulation), and plots SPEED, PMECH and PELEC of the three models. Its inputs select another plant, another comparison
 model, or the stored record.</p>
 
-<p><strong>5. Regenerate the record</strong> after changing the plant (its data, the operating point, <code>Teng</code>): replace
+<p><strong>5. The full analysis of Modelica_LinearSystems2.</strong> Call
+<a href=\"modelica://OpenIPSL.Examples.LinearizationWithDelays.Functions.FullAnalysis\">Functions.FullAnalysis</a> (Call
+Function..., or <code>OpenIPSL.Examples.LinearizationWithDelays.Functions.FullAnalysis();</code>). It writes an HTML report
+in the working directory: each eigenvalue with its time constant or frequency and damping, whether it is controllable and
+observable, the states it involves most, the invariant zeros, and plots of the poles and zeros and of the step and
+frequency responses. It calls the analysis of Modelica_LinearSystems2 without the states whose rows of <code>A</code> and
+<code>B</code> are zero: <code>Modelica_LinearSystems2.ModelAnalysis.FullAnalysis</code> called directly on
+<code>PlantPadeDelay</code> stops with &quot;Failed to expand 0.0/0.0&quot; on the three states of the infinite bus. Call
+either one on a model that Dymola can translate and linearize: <code>BaseClasses.PartialPlant</code> is partial, and
+<code>PlantFixedDelay</code> has the fixed delay. The report's <em>freq.</em> is <code>|&lambda;|/(2&pi;)</code>, 0.989 Hz
+for the electromechanical mode, whose damped frequency is 0.981 Hz.</p>
+
+<p><strong>6. Regenerate the record</strong> after changing the plant (its data, the operating point, <code>Teng</code>): replace
 the values of <code>A</code>, <code>B</code>, <code>C</code>, <code>D</code> and the names in
 <a href=\"modelica://OpenIPSL.Examples.LinearizationWithDelays.Data.PlantPadeDelayLinear\">Data.PlantPadeDelayLinear</a> with
 those of the new <code>dslin.mat</code> (<code>DataFiles.readMATmatrix</code> reads <code>ABCD</code>; <code>xuyName</code>
@@ -183,7 +195,7 @@ tool.</li>
 <p>Instructions for each tool:</p>
 <ul>
 <li><a href=\"modelica://OpenIPSL.Examples.LinearizationWithDelays.Readme.Dymola\">Dymola</a>: the GUI, the scripting
-commands, and a function that linearizes and compares in one call;</li>
+commands, a function that linearizes and compares in one call, and the full analysis report of Modelica_LinearSystems2;</li>
 <li><a href=\"modelica://OpenIPSL.Examples.LinearizationWithDelays.Readme.OpenModelica\">OpenModelica</a>: an OMNotebook and a
 script;</li>
 <li><a href=\"modelica://OpenIPSL.Examples.LinearizationWithDelays.Readme.SystemModeler\">Wolfram System Modeler</a>: a
