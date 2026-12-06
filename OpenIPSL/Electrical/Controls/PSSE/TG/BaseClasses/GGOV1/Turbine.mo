@@ -69,7 +69,7 @@ model Turbine "GE General GGOV1 and GGOV1DU Turbine Model"
     Placement(transformation(extent = {{-160, 0}, {-140, 20}})));
   Modelica.Blocks.Nonlinear.Limiter limiter(uMax=Vmax, uMin=Vmin) annotation (Placement(transformation(extent={{-48,-50},{-28,-30}})));
   Modelica.Blocks.Nonlinear.FixedDelay fixedDelay(delayTime=Teng)
-    if delay == Types.DelayType.FixedDelay "Use fixed delay model"
+    if delay == Types.DelayType.FixedDelay and Teng > 0 "Use fixed delay model"
     annotation(Placement(transformation(extent={{108,-32},{120,-20}})));
   Modelica.Blocks.Nonlinear.PadeDelay padeDelay(
     delayTime=Teng,
@@ -77,8 +77,8 @@ model Turbine "GE General GGOV1 and GGOV1DU Turbine Model"
     balance=true) if delay == Types.DelayType.PadeDelay and Teng > 0 "Use pade delay model"
     annotation (Placement(transformation(extent={{108,-60},{120,-48}})));
   Modelica.Blocks.Routing.RealPassThrough noDelay
-    if delay == Types.DelayType.PadeDelay and not Teng > 0
-    "Pade delay chosen with Teng = 0: no transport lag, the signal passes through"
+    if not Teng > 0
+    "Teng = 0: no transport lag, the signal passes through"
     annotation (Placement(transformation(extent={{108,-80},{120,-68}})));
 protected
   parameter Types.PerUnit Pmech0(fixed = false);
@@ -178,9 +178,14 @@ The Pade Delay model herein approximates the transport lag <code>Teng</code> wit
 (<code>padeDelay.delayTime = Teng</code>).
 A Pade approximation of a vanishing delay has poles of the order of <code>-1/delayTime</code>, so a very small
 delay time gives a stiff, ill-conditioned linear model, and linearisation fails for <code>delayTime = 0</code>.
-Therefore, when <code>Teng = 0</code> (no transport lag) and \"Pade Delay\" is chosen, the signal passes through
-without delay and no state is added.
-Since <code>Teng</code> decides which of these blocks is present, it is a structural parameter when \"Pade Delay\" is chosen.
+</p>
+<h5>No transport lag</h5>
+<p>
+When <code>Teng = 0</code> (no transport lag, as in most PSS&reg;E data) the signal passes through without delay and no
+state is added, whichever <code>delay</code> is chosen: a delay of zero length has no Pade approximation, and some tools
+reject <code>delay(u, 0)</code>. Since <code>Teng</code> decides which of these blocks is present, it is a structural
+parameter: its value is fixed when the model is translated, and a new value of <code>Teng</code> needs a new
+translation.
 </p>
 </html>", revisions="<html>
 <table cellspacing=\"1\" cellpadding=\"1\" border=\"1\"><tr>
