@@ -184,7 +184,10 @@ delay time gives a stiff, ill-conditioned linear model, and linearisation fails 
 <code>Teng</code> is the transport delay of a reciprocating engine. It is zero for gas turbines (the typical value in
 IEEE PES, <em>Dynamic Models for Turbine-Governors in Power System Studies</em>, Technical Report PES-TR1, January 2013, Section 3.1.2.3 and Appendix C; NERC, <em>Reliability Guideline: Application Guide for Modeling
 Turbine-Governor and Active Power-Frequency Controls in Interconnection-Wide Stability Studies</em>, June 2019,
-Appendix C, Turbine Parameters) and for steam turbines, which are not reciprocating engines either. For a reciprocating
+Appendix C, Turbine Parameters) and for steam turbines, whose delays between the valves and the steam flow (steam chest, reheaters, crossover
+piping) are time constants, not a transport delay (IEEE Committee Report, <em>Dynamic Models for Steam and Hydro
+Turbines in Power System Studies</em>, IEEE Transactions on Power Apparatus and Systems, vol. PAS-92, no. 6,
+pp. 1904-1915, 1973, section Steam Turbine Systems and Appendix I). For a reciprocating
 diesel engine the same IEEE report gives <code>Teng = 15/N + 60/(n N)</code> seconds, with <code>N</code> the engine's
 speed in rpm and <code>n</code> the number of cylinders firing per revolution, and <code>flag = 1</code>: for example
 about 0.014 s for a four-stroke engine of 12 cylinders at 1800 rpm (<code>n = 6</code>).
