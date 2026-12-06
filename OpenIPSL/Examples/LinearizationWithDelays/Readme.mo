@@ -1,0 +1,229 @@
+within OpenIPSL.Examples.LinearizationWithDelays;
+package Readme "Read me first: linearization of models with delays, in Dymola, OpenModelica and System Modeler"
+  extends Modelica.Icons.Information;
+
+  class Dymola "Dymola"
+    extends Modelica.Icons.Information;
+    annotation (DocumentationClass=true, Documentation(info="<html>
+<h4>The application case in Dymola</h4>
+<p>
+Tested with Dymola 2026x Refresh 1, with the Modelica_LinearSystems2 library that it ships (used only by step 4).
+</p>
+<p><strong>1. Compare the two variants in time simulation.</strong>
+Open <a href=\"modelica://OpenIPSL.Examples.LinearizationWithDelays.CompareDelayVariants\">CompareDelayVariants</a>,
+simulate it (Simulation tab, Simulate), and plot <code>plantFixedDelay.PMECH</code> and <code>plantPadeDelay.PMECH</code>,
+then the differences <code>dPMECH.y</code>, <code>dSPEED.y</code> and <code>dPELEC.y</code>.</p>
+
+<p><strong>2. Linearize the plant with the Pade approximation.</strong>
+Select <a href=\"modelica://OpenIPSL.Examples.LinearizationWithDelays.PlantPadeDelay\">PlantPadeDelay</a> and use the
+command Simulation &gt; Linearize, or type in the command window</p>
+<blockquote><pre>
+linearizeModel(\"OpenIPSL.Examples.LinearizationWithDelays.PlantPadeDelay\", resultFile=\"dslin\");
+</pre></blockquote>
+<p>
+Dymola linearizes at the initial values and writes <code>dslin.mat</code> in the working directory: the matrix
+<code>ABCD = [A, B; C, D]</code>, the number of states <code>nx</code> and the names of the states, inputs and outputs
+<code>xuyName</code> (Dymola User Manual, section &quot;Simulation &gt; Linearize&quot;). The input is <code>dP</code>, the outputs
+<code>SPEED</code>, <code>PMECH</code> and <code>PELEC</code> in the order of their declaration. Read the state matrix and
+list its modes with</p>
+<blockquote><pre>
+ABCD = DataFiles.readMATmatrix(\"dslin.mat\", \"ABCD\");
+OpenIPSL.Examples.LinearizationWithDelays.Functions.printModes(ABCD[1:21, 1:21]);
+</pre></blockquote>
+<p>The electromechanical mode is at 0.981 Hz with a damping ratio of 0.128 (the table of
+<a href=\"modelica://OpenIPSL.Examples.LinearizationWithDelays.Data.PlantPadeDelayLinear\">Data.PlantPadeDelayLinear</a>).</p>
+
+<p><strong>3. Try the plant with the fixed delay.</strong> The same command on
+<a href=\"modelica://OpenIPSL.Examples.LinearizationWithDelays.PlantFixedDelay\">PlantFixedDelay</a> fails, and
+<code>dslog.txt</code> says why: &quot;A model using delay is linearized; the results would not be correct.&quot;</p>
+
+<p><strong>4. Compare the linear model with the nonlinear plants.</strong>
+Simulate <a href=\"modelica://OpenIPSL.Examples.LinearizationWithDelays.LinearVsNonlinear\">LinearVsNonlinear</a>, which uses
+the stored record, or let the function
+<a href=\"modelica://OpenIPSL.Examples.LinearizationWithDelays.Functions.LinearizeAndCompare\">Functions.LinearizeAndCompare</a>
+do steps 2 and 4 at once: in the package browser, right-click it and choose Call Function, or type</p>
+<blockquote><pre>
+OpenIPSL.Examples.LinearizationWithDelays.Functions.LinearizeAndCompare();
+</pre></blockquote>
+<p>
+It linearizes the plant with <code>Modelica_LinearSystems2.ModelAnalysis.Linearize</code>, prints the modes, simulates
+<code>LinearVsNonlinear</code> with the matrices just obtained (they replace those of the record through the initial values of
+the simulation), and plots SPEED, PMECH and PELEC of the three models. Its inputs select another plant, another comparison
+model, or the stored record.</p>
+
+<p><strong>5. Regenerate the record</strong> after changing the plant (its data, the operating point, <code>Teng</code>): replace
+the values of <code>A</code>, <code>B</code>, <code>C</code>, <code>D</code> and the names in
+<a href=\"modelica://OpenIPSL.Examples.LinearizationWithDelays.Data.PlantPadeDelayLinear\">Data.PlantPadeDelayLinear</a> with
+those of the new <code>dslin.mat</code> (<code>DataFiles.readMATmatrix</code> reads <code>ABCD</code>; <code>xuyName</code>
+holds the names), or write a new record that extends
+<a href=\"modelica://OpenIPSL.Examples.LinearizationWithDelays.Data.LinearModel\">Data.LinearModel</a> and redeclare
+<code>linearData</code> of <code>LinearVsNonlinear</code> with it.</p>
+</html>"));
+  end Dymola;
+
+  class OpenModelica "OpenModelica"
+    extends Modelica.Icons.Information;
+    annotation (DocumentationClass=true, Documentation(info="<html>
+<h4>The application case in OpenModelica</h4>
+<p>
+Tested with OpenModelica 1.27.1. Two files in the folder <code>Resources/scripts/LinearizationWithDelays/OpenModelica</code>
+of the library carry the same steps:
+</p>
+<ul>
+<li><code>LinearizationWithDelays.onb</code>, an OMNotebook with one cell per step: open it in OMNotebook, set the two paths of
+the first cell (the <code>package.mo</code> of OpenIPSL and a work folder) and evaluate the cells in order (Shift+Enter);</li>
+<li><code>LinearizationWithDelays.mos</code>, a script that runs them all: in OMShell or an OMNotebook cell, load OpenIPSL with
+<code>loadFile</code>, change to a work folder with <code>cd</code>, and call <code>runScript</code> with the path of the
+script.</li>
+</ul>
+<p>The steps:</p>
+<ol>
+<li><strong>Time simulation</strong> of
+<a href=\"modelica://OpenIPSL.Examples.LinearizationWithDelays.CompareDelayVariants\">CompareDelayVariants</a>
+(<code>simulate</code>, then <code>plot</code>).</li>
+<li><strong>The plant with the fixed delay.</strong> <code>linearize(OpenIPSL.Examples.LinearizationWithDelays.PlantFixedDelay,
+stopTime=0)</code> returns a linear model with 19 states without an error, but its state matrix has an eigenvalue at
++5.714 1/s, which the plant does not have, and its electromechanical pair (1.039 Hz, damping ratio 0.111) is that of
+neither the Pade model (0.981 Hz) nor the plant without a transport lag (1.075 Hz). The fixed delay has no linearization,
+and OpenModelica does not say so.</li>
+<li><strong>The plant with the Pade approximation.</strong> <code>linearize</code> writes <code>linearized_model.mo</code>,
+whose parameters <code>A</code>, <code>B</code>, <code>C</code> and <code>D</code> the script reads with
+<code>getParameterValue</code> and puts into a record that extends
+<a href=\"modelica://OpenIPSL.Examples.LinearizationWithDelays.Data.LinearModel\">Data.LinearModel</a> (with
+<code>loadString</code>). <a href=\"modelica://OpenIPSL.Examples.LinearizationWithDelays.Functions.modes\">Functions.modes</a>
+returns the eigenvalues with their frequency and damping ratio: the same as in Dymola.</li>
+<li><strong>Linear against nonlinear.</strong> A model that extends
+<a href=\"modelica://OpenIPSL.Examples.LinearizationWithDelays.LinearVsNonlinear\">LinearVsNonlinear</a> and redeclares
+<code>linearData</code> with that record is simulated and plotted.</li>
+</ol>
+<p>Two points that differ from Dymola:</p>
+<ul>
+<li>OpenModelica orders the outputs of a linear model by name: <code>y[1]</code> is <code>PELEC</code>, then
+<code>PMECH</code>, <code>SPEED</code> (see <code>y_PELEC = y[1]</code> in <code>linearized_model.mo</code>). The record
+written by the script lists its <code>yNames</code> in that order, and <code>LinearVsNonlinear</code> picks the outputs by
+name (<a href=\"modelica://OpenIPSL.Examples.LinearizationWithDelays.Functions.indexOf\">Functions.indexOf</a>).</li>
+<li>In a script run with <code>omc</code>, <code>Modelica.Utilities.Streams.print</code> shows nothing; this is why the package has
+<code>Functions.modes</code>, which returns a table, besides <code>Functions.printModes</code>.</li>
+</ul>
+<p>The script is also a template: <code>--linearizationDumpLanguage=modelica</code> makes <code>linearize</code> write a
+Modelica model, and <code>python</code> in place of <code>modelica</code> writes the matrices for Python.</p>
+</html>"));
+  end OpenModelica;
+
+  class SystemModeler "Wolfram System Modeler"
+    extends Modelica.Icons.Information;
+    annotation (DocumentationClass=true, Documentation(info="<html>
+<h4>The application case in Wolfram System Modeler</h4>
+<p>
+Tested with System Modeler 15.0 and its Wolfram Language functions (<code>SystemModelSimulate</code>,
+<code>SystemModelLinearize</code>). The script <code>Resources/scripts/LinearizationWithDelays/SystemModeler/LinearizationWithDelays.wls</code>
+of the library carries the steps. Run it from a command prompt with</p>
+<blockquote><pre>
+wolframscript -file LinearizationWithDelays.wls C:/path/to/OpenIPSL/package.mo C:/path/to/a/work/folder
+</pre></blockquote>
+<p>or evaluate it in a Mathematica notebook after setting <code>openipslPackage</code> and <code>workFolder</code>; the figures
+are shown in the notebook and written as PNG files to the work folder. The time simulations of step 1 run in the
+Simulation Center as well.</p>
+<ol>
+<li><strong>Time simulation</strong> of
+<a href=\"modelica://OpenIPSL.Examples.LinearizationWithDelays.CompareDelayVariants\">CompareDelayVariants</a>.</li>
+<li><strong>The operating point.</strong> Each plant is simulated for 20 s without a disturbance and linearized at the end of
+that run (<code>{sim, &quot;StopTime&quot;}</code>). At the start of a run System Modeler returns a different linear model. In
+every tool, two states of the temperature limiter of GGOV1 (<code>gGOV1.gGOV1_Temp.s6.y</code> and
+<code>gGOV1.gGOV1_Turb.s5.state</code>) are not at equilibrium at the start: they move from 0.467 to 2.004 and to 0.913 within
+20 s, while the states of the machine change by less than 1e-10. Dymola linearizes at the start and obtains the same
+matrices as System Modeler at the end of the run, OpenModelica the same eigenvalues.</li>
+<li><strong>The plant with the fixed delay.</strong> The symbolic method (the default) fails on both plants: it cannot
+differentiate the saturation function of GENROU. The numeric method (<code>Method -&gt; &quot;NumericDerivative&quot;</code>)
+returns for the fixed delay a linear model with 19 states and the same electromechanical pair as OpenModelica (1.039 Hz,
+damping ratio 0.111), without a warning: the delay has no linearization.</li>
+<li><strong>The plant with the Pade approximation</strong>, numeric method: 21 states, and matrices that differ from those of
+Dymola by at most 2.2e-6 (A), 5.2e-7 (B), 1.3e-7 (C and D). System Modeler orders the outputs by name, as OpenModelica does.</li>
+<li><strong>Linear against nonlinear.</strong> The script writes the linear model as a record that extends
+<a href=\"modelica://OpenIPSL.Examples.LinearizationWithDelays.Data.LinearModel\">Data.LinearModel</a> into a model that extends
+<a href=\"modelica://OpenIPSL.Examples.LinearizationWithDelays.LinearVsNonlinear\">LinearVsNonlinear</a>
+(<code>WSMLinearVsNonlinear.mo</code> in the work folder), simulates it, plots it, and prints the largest differences.</li>
+</ol>
+<p>The message &quot;The given linearization point is not an equilibrium point&quot; appears at steps 3 and 4 and does not change the
+result: the matrices agree with those of the other tools as stated.</p>
+</html>"));
+  end SystemModeler;
+  annotation (DocumentationClass=true, Documentation(info="<html>
+<h4>Linearization of models with time delays</h4>
+<p>
+A linear model of a power system is the basis of small-signal stability analysis and of control design. A Modelica tool
+obtains it by differentiating the equations of the model at an operating point. A time delay <code>y(t) = u(t - T)</code>,
+the Modelica operator <code>delay</code>, cannot be treated this way: its transfer function <code>e<sup>-sT</sup></code> is
+not a ratio of polynomials, and no finite set of states represents it. A Pade approximation replaces it with a rational
+transfer function of the same gain at all frequencies; the second order one used here,
+<a href=\"modelica://Modelica.Blocks.Nonlinear.PadeDelay\">Modelica.Blocks.Nonlinear.PadeDelay</a> with <code>n = m = 2</code>,
+adds two states, and its zeros in the right half plane make it respond to a step before the delay has elapsed, while the
+true delay holds its output.
+</p>
+<p>
+This application case (OpenIPSL issue #292) uses the turbine governor
+<a href=\"modelica://OpenIPSL.Electrical.Controls.PSSE.TG.GGOV1\">GGOV1</a>, whose transport lag <code>Teng</code> is either a
+fixed delay or its Pade approximation (parameter <code>delay</code>), on a machine connected to an infinite bus
+(<a href=\"modelica://OpenIPSL.Tests.BaseClasses.SMIB\">Tests.BaseClasses.SMIB</a>, with the data of
+<a href=\"modelica://OpenIPSL.Tests.Controls.PSSE.TG.GGOV1\">Tests.Controls.PSSE.TG.GGOV1</a> and <code>Teng = 0.5</code> s).
+It shows three things:
+</p>
+<ol>
+<li>how to compare the two variants in time simulation:
+<a href=\"modelica://OpenIPSL.Examples.LinearizationWithDelays.CompareDelayVariants\">CompareDelayVariants</a>;</li>
+<li>what the tools do with a model that cannot be linearized, and how to linearize the one that can:
+<a href=\"modelica://OpenIPSL.Examples.LinearizationWithDelays.PlantFixedDelay\">PlantFixedDelay</a> and
+<a href=\"modelica://OpenIPSL.Examples.LinearizationWithDelays.PlantPadeDelay\">PlantPadeDelay</a>, with the instructions of each
+tool below;</li>
+<li>how to compare the linear model with the nonlinear ones:
+<a href=\"modelica://OpenIPSL.Examples.LinearizationWithDelays.LinearVsNonlinear\">LinearVsNonlinear</a>, which uses a record
+(<a href=\"modelica://OpenIPSL.Examples.LinearizationWithDelays.Data.LinearModel\">Data.LinearModel</a>) and so runs in every
+tool.</li>
+</ol>
+<p>Instructions for each tool:</p>
+<ul>
+<li><a href=\"modelica://OpenIPSL.Examples.LinearizationWithDelays.Readme.Dymola\">Dymola</a>: the GUI, the scripting
+commands, and a function that linearizes and compares in one call;</li>
+<li><a href=\"modelica://OpenIPSL.Examples.LinearizationWithDelays.Readme.OpenModelica\">OpenModelica</a>: an OMNotebook and a
+script;</li>
+<li><a href=\"modelica://OpenIPSL.Examples.LinearizationWithDelays.Readme.SystemModeler\">Wolfram System Modeler</a>: a
+Wolfram Language script.</li>
+</ul>
+
+<h4>Results</h4>
+<p>The plant linearized with each tool:</p>
+<table border=\"1\" cellspacing=\"0\" cellpadding=\"2\">
+<tr><th>Tool</th><th>Fixed delay</th><th>Pade approximation</th></tr>
+<tr><td>Dymola 2026x Refresh 1</td><td>refused, with a message</td><td>21 states; 0.981 Hz, damping ratio 0.128</td></tr>
+<tr><td>OpenModelica 1.27.1</td><td>19 states, no message; an unstable eigenvalue at +5.714 1/s that the plant does not have</td>
+<td>the same eigenvalues</td></tr>
+<tr><td>System Modeler 15.0</td><td>numeric method: 19 states, no message</td>
+<td>numeric method, at the end of a 20 s run: the same matrices</td></tr>
+</table>
+<p>
+For comparison, the plant without a transport lag (<code>Teng = 0</code>, 19 states) has its electromechanical mode at
+1.075 Hz with a damping ratio of 0.091 (Dymola). After a load step of 0.01 pu, the largest differences over 20 s are (the
+three tools agree on the first three columns to two significant digits; the last gives their range):
+</p>
+<table border=\"1\" cellspacing=\"0\" cellpadding=\"2\">
+<tr><th>Output</th><th>Swing of the fixed-delay plant (pu)</th><th>Pade minus fixed (pu)</th><th>Linear minus Pade (pu)</th></tr>
+<tr><td>SPEED</td><td>9.6e-5</td><td>1.9e-6</td><td>1.0e-8</td></tr>
+<tr><td>PMECH</td><td>3.9e-4</td><td>4.6e-5</td><td>6.6e-8 to 8.9e-8</td></tr>
+<tr><td>PELEC</td><td>6.7e-3</td><td>9.9e-5</td><td>8.3e-7 to 8.6e-7</td></tr>
+</table>
+<p>
+The linear model reproduces the plant it was obtained from, and the Pade approximation is close to the fixed delay. PMECH
+differs most 0.74 s after the step, while the approximation responds and the delay still holds; SPEED and PELEC differ most
+about a second later (Dymola). How the linear model departs from the plant for larger steps is shown in
+<a href=\"modelica://OpenIPSL.Examples.LinearizationWithDelays.LinearVsNonlinear\">LinearVsNonlinear</a>.
+</p>
+
+<h4>Reference</h4>
+<p>
+L. Vanfretti and C. R. Laughman, &quot;Power System Modeling for Identification and Control Applications using Modelica and
+OpenIPSL&quot;, 2024 IEEE Conference on Control Technology and Applications (CCTA), pre-print
+<a href=\"https://doi.org/10.13140/RG.2.2.17471.11680\">doi:10.13140/RG.2.2.17471.11680</a>: linearization of OpenIPSL models
+in Dymola for identification and control.
+</p>
+</html>"));
+end Readme;

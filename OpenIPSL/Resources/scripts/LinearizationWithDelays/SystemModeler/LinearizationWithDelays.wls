@@ -1,0 +1,87 @@
+#!/usr/bin/env wolframscript
+(* ::Package:: *)
+
+(* Wolfram System Modeler script of the application case OpenIPSL.Examples.LinearizationWithDelays.
+   Instructions: OpenIPSL.Examples.LinearizationWithDelays.Readme.SystemModeler.
+
+   Run it from a command prompt with
+     wolframscript -file LinearizationWithDelays.wls C:/path/to/OpenIPSL/package.mo C:/path/to/a/work/folder
+   or evaluate it in a Mathematica notebook after setting openipslPackage and workFolder below.
+   The figures are shown in a notebook and written as PNG files to the work folder. *)
+
+Needs["WSMLink`"];
+
+(* 0. OpenIPSL and the folder where the files of this script are written. *)
+If[Length[$ScriptCommandLine] >= 3,
+  openipslPackage = $ScriptCommandLine[[2]]; workFolder = $ScriptCommandLine[[3]]];
+If[!StringQ[openipslPackage], openipslPackage = "C:/path/to/OpenIPSL/package.mo"];
+If[!StringQ[workFolder], workFolder = "C:/path/to/a/work/folder"];
+Import[ExpandFileName[openipslPackage]];
+pkg = "OpenIPSL.Examples.LinearizationWithDelays.";
+loadModel[name_String] := Module[{m = SystemModel[name]},
+  Do[If[StringQ[m["ModelName"]], Break[]]; Pause[1]; m = SystemModel[name], {60}]; m];
+plotVars[sim_, vars_] := SystemModelPlot[sim, vars, PlotRange -> All, ImageSize -> 600];
+show[name_String, g_] := (If[$Notebooks, Print[g]];
+  Export[FileNameJoin[{workFolder, name <> ".png"}], g]);
+modes[a_] := Module[{ev = SortBy[Select[Eigenvalues[N[a]], Abs[#] > 1*^-9 &], -Re[#] &]},
+  Prepend[{Re[#], Im[#], Abs[Im[#]]/(2 Pi), -Re[#]/Abs[#]} & /@ ev,
+    {"Real part (1/s)", "Imag. part (rad/s)", "Frequency (Hz)", "Damping ratio"}]];
+
+(* 1. Time simulation of the two variants of the plant: fixed delay and Pade approximation. *)
+compare = SystemModelSimulate[loadModel[pkg <> "CompareDelayVariants"]];
+show["CompareDelayVariants_PMECH", plotVars[compare, {"plantFixedDelay.PMECH", "plantPadeDelay.PMECH"}]];
+show["CompareDelayVariants_difference", plotVars[compare, {"dPMECH.y", "dSPEED.y"}]];
+
+(* 2. The operating point. The linearization uses the values at the end of a run of 20 s without a disturbance:
+   at the start of a run System Modeler returns a different linear model, because states of the temperature
+   limiter of GGOV1, which the low value gate does not select, are not at equilibrium there
+   (see the Readme). *)
+padePlant = loadModel[pkg <> "PlantPadeDelay"];
+fixedPlant = loadModel[pkg <> "PlantFixedDelay"];
+padeRun = SystemModelSimulate[padePlant, All, {0, 20}];
+fixedRun = SystemModelSimulate[fixedPlant, All, {0, 20}];
+
+(* 3. Linearization of the variant with a fixed delay. The symbolic method fails; the numeric method returns a
+   linear model without the delay loop: the delay has no linearization. *)
+linFixed = SystemModelLinearize[fixedPlant, {fixedRun, "StopTime"}, Method -> "NumericDerivative"];
+Print["Fixed delay: ", Length[Normal[linFixed][[1]]], " states"];
+Print[TableForm[modes[Normal[linFixed][[1]]]]];
+
+(* 4. Linearization of the variant with the Pade approximation: input dP, outputs PELEC, PMECH and SPEED
+   (System Modeler orders the outputs by name, as OpenModelica does). *)
+linPade = SystemModelLinearize[padePlant, {padeRun, "StopTime"}, Method -> "NumericDerivative"];
+{a, b, c, d} = Normal[linPade][[1 ;; 4]];
+{uNames, yNames, xNames} = Map[ToString, Last[linPade][[2]], {2}];
+Print["Pade approximation: ", Length[a], " states"];
+Print[TableForm[modes[a]]];
+
+(* 5. The linear model as a record that extends Data.LinearModel, and LinearVsNonlinear with that record. *)
+mo[x_?NumericQ] := ToString[CForm[N[x]]];
+mo[x_String] := "\"" <> x <> "\"";
+mo[x_List] := "{" <> StringRiffle[mo /@ x, ", "] <> "}";
+recordFile = FileNameJoin[{workFolder, "WSMLinearVsNonlinear.mo"}];
+Export[recordFile, StringJoin[
+  "model WSMLinearVsNonlinear \"LinearVsNonlinear with the linear model obtained with System Modeler\"\n",
+  "  record WSMPlantPadeDelayLinear \"Linear model of PlantPadeDelay obtained with System Modeler\"\n",
+  "    extends ", pkg, "Data.LinearModel(nx=", ToString[Length[a]], ", nu=", ToString[Length[uNames]],
+  ", ny=", ToString[Length[yNames]], ",\n",
+  "      A=", mo[a], ",\n      B=", mo[b], ",\n      C=", mo[c], ",\n      D=", mo[d], ",\n",
+  "      xNames=", mo[xNames], ", uNames=", mo[uNames], ", yNames=", mo[yNames], ");\n",
+  "  end WSMPlantPadeDelayLinear;\n",
+  "  extends ", pkg, "LinearVsNonlinear(redeclare WSMPlantPadeDelayLinear linearData);\n",
+  "  annotation (experiment(StopTime=20, Interval=0.001, Tolerance=1e-06));\n",
+  "end WSMLinearVsNonlinear;\n"], "Text"];
+Import[recordFile];
+linVsNonlin = SystemModelSimulate[loadModel["WSMLinearVsNonlinear"]];
+Do[show["LinearVsNonlinear_" <> s[[1]], plotVars[linVsNonlin,
+    {"plantFixedDelay." <> s[[1]], "plantPadeDelay." <> s[[1]], "yLinear[" <> ToString[s[[2]]] <> "].y"}]],
+  {s, {{"SPEED", 1}, {"PMECH", 2}, {"PELEC", 3}}}];
+
+(* 6. The largest differences over the run, sampled every 1 ms. *)
+times = Range[0., 20., 0.001];
+maxDiff[sim_, v1_, v2_] := Max[Abs[sim[v1, times] - sim[v2, times]]];
+Print[TableForm[Table[{s[[1]],
+      maxDiff[compare, "plantFixedDelay." <> s[[1]], "plantPadeDelay." <> s[[1]]],
+      maxDiff[linVsNonlin, "plantPadeDelay." <> s[[1]], "yLinear[" <> ToString[s[[2]]] <> "].y"]},
+    {s, {{"SPEED", 1}, {"PMECH", 2}, {"PELEC", 3}}}],
+  TableHeadings -> {None, {"Output", "Max |fixed - Pade| (pu)", "Max |Pade - linear| (pu)"}}]];

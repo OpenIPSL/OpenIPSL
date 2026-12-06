@@ -1,0 +1,117 @@
+<!DOCTYPE OMNotebook>
+<Notebook>
+  <GroupCell closed="false">
+    <TextCell style="Title">
+      <Text>&lt;html&gt;&lt;head&gt;&lt;meta name="qrichtext" content="1" /&gt;&lt;/head&gt;&lt;body&gt;&lt;p&gt;Linearization of models with delays (OpenIPSL)&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</Text>
+    </TextCell>
+    <TextCell style="Text">
+      <Text>&lt;html&gt;&lt;head&gt;&lt;meta name="qrichtext" content="1" /&gt;&lt;/head&gt;&lt;body&gt;&lt;p&gt;The application case &lt;tt&gt;OpenIPSL.Examples.LinearizationWithDelays&lt;/tt&gt; in OpenModelica, one step per cell: a plant with the turbine governor GGOV1, whose transport lag &lt;tt&gt;Teng&lt;/tt&gt; is a fixed delay or its Pade approximation, simulated, linearized and compared with its linear model. The package documentation (&lt;tt&gt;Readme.OpenModelica&lt;/tt&gt;) explains each step; &lt;tt&gt;LinearizationWithDelays.mos&lt;/tt&gt; in the folder of this notebook runs them all at once.&lt;/p&gt;&lt;p&gt;Evaluate the cells in order with Shift+Enter. First change the two paths below: the &lt;tt&gt;package.mo&lt;/tt&gt; of OpenIPSL, and a folder where the results may be written.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</Text>
+    </TextCell>
+    <GraphCell style="Graph" closed="false">
+      <Input>loadFile("C:/path/to/OpenIPSL/package.mo");
+cd("C:/path/to/a/work/folder");</Input>
+      <Output></Output>
+    </GraphCell>
+    <GraphCell style="Graph" closed="false">
+      <Input>setCommandLineOptions("--linearizationDumpLanguage=modelica");</Input>
+      <Output></Output>
+    </GraphCell>
+    <TextCell style="Section">
+      <Text>&lt;html&gt;&lt;head&gt;&lt;meta name="qrichtext" content="1" /&gt;&lt;/head&gt;&lt;body&gt;&lt;p&gt;1. The two variants of the plant in time simulation&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</Text>
+    </TextCell>
+    <TextCell style="Text">
+      <Text>&lt;html&gt;&lt;head&gt;&lt;meta name="qrichtext" content="1" /&gt;&lt;/head&gt;&lt;body&gt;&lt;p&gt;A load step of 0.01 pu at t = 1 s. The Pade approximation follows the fixed delay closely; &lt;tt&gt;dPMECH&lt;/tt&gt; and &lt;tt&gt;dSPEED&lt;/tt&gt; are the differences, Pade minus fixed.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</Text>
+    </TextCell>
+    <GraphCell style="Graph" closed="false">
+      <Input>simulate(OpenIPSL.Examples.LinearizationWithDelays.CompareDelayVariants);</Input>
+      <Output></Output>
+    </GraphCell>
+    <GraphCell style="Graph" closed="false">
+      <Input>plot({plantFixedDelay.PMECH, plantPadeDelay.PMECH}, fileName="OpenIPSL.Examples.LinearizationWithDelays.CompareDelayVariants_res.mat");</Input>
+      <Output></Output>
+    </GraphCell>
+    <GraphCell style="Graph" closed="false">
+      <Input>plot({dPMECH.y, dSPEED.y}, fileName="OpenIPSL.Examples.LinearizationWithDelays.CompareDelayVariants_res.mat");</Input>
+      <Output></Output>
+    </GraphCell>
+    <TextCell style="Section">
+      <Text>&lt;html&gt;&lt;head&gt;&lt;meta name="qrichtext" content="1" /&gt;&lt;/head&gt;&lt;body&gt;&lt;p&gt;2. Linearizing the plant with a fixed delay&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</Text>
+    </TextCell>
+    <TextCell style="Text">
+      <Text>&lt;html&gt;&lt;head&gt;&lt;meta name="qrichtext" content="1" /&gt;&lt;/head&gt;&lt;body&gt;&lt;p&gt;OpenModelica returns a linear model without an error, but its state matrix has an eigenvalue with a positive real part (5.714 1/s) that the plant does not have: a fixed delay has no linearization. The function &lt;tt&gt;modes&lt;/tt&gt; lists the eigenvalues with their frequency (Hz) and damping ratio.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</Text>
+    </TextCell>
+    <GraphCell style="Graph" closed="false">
+      <Input>linearize(OpenIPSL.Examples.LinearizationWithDelays.PlantFixedDelay, stopTime=0);</Input>
+      <Output></Output>
+    </GraphCell>
+    <GraphCell style="Graph" closed="false">
+      <Input>loadFile("linearized_model.mo");
+nxFixed := getParameterValue(linearized_model, "n");
+loadString("function linearFixedA output Real A[" + nxFixed + "," + nxFixed + "] = "
+  + getParameterValue(linearized_model, "A") + "; end linearFixedA;");</Input>
+      <Output></Output>
+    </GraphCell>
+    <GraphCell style="Graph" closed="false">
+      <Input>OpenIPSL.Examples.LinearizationWithDelays.Functions.modes(linearFixedA());</Input>
+      <Output></Output>
+    </GraphCell>
+    <TextCell style="Section">
+      <Text>&lt;html&gt;&lt;head&gt;&lt;meta name="qrichtext" content="1" /&gt;&lt;/head&gt;&lt;body&gt;&lt;p&gt;3. Linearizing the plant with the Pade approximation&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</Text>
+    </TextCell>
+    <TextCell style="Text">
+      <Text>&lt;html&gt;&lt;head&gt;&lt;meta name="qrichtext" content="1" /&gt;&lt;/head&gt;&lt;body&gt;&lt;p&gt;Input &lt;tt&gt;dP&lt;/tt&gt;, outputs &lt;tt&gt;SPEED&lt;/tt&gt;, &lt;tt&gt;PMECH&lt;/tt&gt; and &lt;tt&gt;PELEC&lt;/tt&gt;. OpenModelica orders the outputs of the linear model by name (&lt;tt&gt;y_PELEC = y[1]&lt;/tt&gt;, ... in &lt;tt&gt;linearized_model.mo&lt;/tt&gt;), so the record lists them as PELEC, PMECH, SPEED; &lt;tt&gt;LinearVsNonlinear&lt;/tt&gt; picks them by name. The electromechanical mode is at 0.981 Hz with a damping ratio of 0.128.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</Text>
+    </TextCell>
+    <GraphCell style="Graph" closed="false">
+      <Input>linearize(OpenIPSL.Examples.LinearizationWithDelays.PlantPadeDelay, stopTime=0);</Input>
+      <Output></Output>
+    </GraphCell>
+    <GraphCell style="Graph" closed="false">
+      <Input>loadFile("linearized_model.mo");
+nx := getParameterValue(linearized_model, "n");
+loadString("record OMPlantPadeDelayLinear \"Linear model of PlantPadeDelay obtained with OpenModelica\"
+  extends OpenIPSL.Examples.LinearizationWithDelays.Data.LinearModel(nx=" + nx + ", nu=1, ny=3,
+    A=" + getParameterValue(linearized_model, "A") + ",
+    B=" + getParameterValue(linearized_model, "B") + ",
+    C=" + getParameterValue(linearized_model, "C") + ",
+    D=" + getParameterValue(linearized_model, "D") + ",
+    xNames=fill(\"\", " + nx + "), uNames={\"dP\"}, yNames={\"PELEC\", \"PMECH\", \"SPEED\"});
+end OMPlantPadeDelayLinear;");</Input>
+      <Output></Output>
+    </GraphCell>
+    <GraphCell style="Graph" closed="false">
+      <Input>loadString("function linearPadeA output Real A[" + nx + "," + nx + "] = "
+  + getParameterValue(linearized_model, "A") + "; end linearPadeA;");
+OpenIPSL.Examples.LinearizationWithDelays.Functions.modes(linearPadeA());</Input>
+      <Output></Output>
+    </GraphCell>
+    <TextCell style="Section">
+      <Text>&lt;html&gt;&lt;head&gt;&lt;meta name="qrichtext" content="1" /&gt;&lt;/head&gt;&lt;body&gt;&lt;p&gt;4. The linear model against the two nonlinear plants&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</Text>
+    </TextCell>
+    <TextCell style="Text">
+      <Text>&lt;html&gt;&lt;head&gt;&lt;meta name="qrichtext" content="1" /&gt;&lt;/head&gt;&lt;body&gt;&lt;p&gt;The same load step applied to both plants and to the linear model just obtained. &lt;tt&gt;yLinear[i].y&lt;/tt&gt; is the operating point plus the output of the linear model.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</Text>
+    </TextCell>
+    <GraphCell style="Graph" closed="false">
+      <Input>loadString("model OMLinearVsNonlinear \"LinearVsNonlinear with the linear model obtained with OpenModelica\"
+  extends OpenIPSL.Examples.LinearizationWithDelays.LinearVsNonlinear(redeclare OMPlantPadeDelayLinear linearData);
+  annotation (experiment(StopTime=20, Interval=0.001, Tolerance=1e-06));
+end OMLinearVsNonlinear;");</Input>
+      <Output></Output>
+    </GraphCell>
+    <GraphCell style="Graph" closed="false">
+      <Input>simulate(OMLinearVsNonlinear);</Input>
+      <Output></Output>
+    </GraphCell>
+    <GraphCell style="Graph" closed="false">
+      <Input>plot({plantFixedDelay.PMECH, plantPadeDelay.PMECH, yLinear[2].y}, fileName="OMLinearVsNonlinear_res.mat");</Input>
+      <Output></Output>
+    </GraphCell>
+    <GraphCell style="Graph" closed="false">
+      <Input>plot({plantFixedDelay.SPEED, plantPadeDelay.SPEED, yLinear[1].y}, fileName="OMLinearVsNonlinear_res.mat");</Input>
+      <Output></Output>
+    </GraphCell>
+    <GraphCell style="Graph" closed="false">
+      <Input>plot({plantFixedDelay.PELEC, plantPadeDelay.PELEC, yLinear[3].y}, fileName="OMLinearVsNonlinear_res.mat");</Input>
+      <Output></Output>
+    </GraphCell>
+  </GroupCell>
+</Notebook>

@@ -1,0 +1,103 @@
+within OpenIPSL.Examples.LinearizationWithDelays.Functions;
+function LinearizeAndCompare "Dymola only: linearize PlantPadeDelay, print its modes, and simulate the linear model against the nonlinear plants"
+  extends Modelica.Icons.Function;
+  input String plantModel="OpenIPSL.Examples.LinearizationWithDelays.PlantPadeDelay" "Nonlinear plant to linearize";
+  input String comparisonModel="OpenIPSL.Examples.LinearizationWithDelays.LinearVsNonlinear" "Model that compares the linear and the nonlinear responses";
+  input Types.Time stopTime=20 "Stop time of the comparison";
+  input Boolean useNewMatrices=true "Simulate the comparison with the matrices obtained now (true) or with the stored record (false)";
+  output Boolean ok "True if the linearization and the simulation succeeded";
+protected
+  Modelica_LinearSystems2.StateSpace ss=Modelica_LinearSystems2.ModelAnalysis.Linearize(plantModel) "Linear model of the plant";
+  Integer nx=size(ss.A, 1) "Number of states";
+  Integer nu=size(ss.B, 2) "Number of inputs";
+  Integer ny=size(ss.C, 1) "Number of outputs";
+  Data.PlantPadeDelayLinear stored "The stored linear model";
+  Integer nxStored=stored.nx "Number of states of the stored record";
+  String names[nx*nx + nx*nu + ny*nx + ny*nu] "Names of the matrix elements of the comparison model";
+  Real values[nx*nx + nx*nu + ny*nx + ny*nu] "Values of the matrix elements";
+  Real ev[nx, 2] "Eigenvalues";
+  Integer nZero "Number of zero eigenvalues";
+  Integer k "Index";
+algorithm
+  Modelica.Utilities.Streams.print("Linearized " + plantModel + ": " + String(nx) + " states, "
+    + String(nu) + " input(s), " + String(ny) + " output(s).");
+  (ev, nZero) := printModes(ss.A);
+  k := 0;
+  for i in 1:nx loop
+    for j in 1:nx loop
+      k := k + 1;
+      names[k] := "linearData.A[" + String(i) + "," + String(j) + "]";
+      values[k] := ss.A[i, j];
+    end for;
+    for j in 1:nu loop
+      k := k + 1;
+      names[k] := "linearData.B[" + String(i) + "," + String(j) + "]";
+      values[k] := ss.B[i, j];
+    end for;
+  end for;
+  for i in 1:ny loop
+    for j in 1:nx loop
+      k := k + 1;
+      names[k] := "linearData.C[" + String(i) + "," + String(j) + "]";
+      values[k] := ss.C[i, j];
+    end for;
+    for j in 1:nu loop
+      k := k + 1;
+      names[k] := "linearData.D[" + String(i) + "," + String(j) + "]";
+      values[k] := ss.D[i, j];
+    end for;
+  end for;
+  if useNewMatrices and nx == nxStored then
+    Modelica.Utilities.Streams.print("Simulating " + comparisonModel + " with the matrices obtained now.");
+    ok := simulateExtendedModel(comparisonModel, stopTime=stopTime, numberOfIntervals=20000,
+      method="Dassl", tolerance=1e-6, resultFile="LinearVsNonlinear", initialNames=names, initialValues=values);
+  else
+    if useNewMatrices then
+      Modelica.Utilities.Streams.print("The plant now has " + String(nx) + " states and the stored record "
+        + String(nxStored) + ": regenerate the record (see the Readme). Simulating with the stored record.");
+    end if;
+    ok := simulateModel(comparisonModel, stopTime=stopTime, numberOfIntervals=20000, method="Dassl",
+      tolerance=1e-6, resultFile="LinearVsNonlinear");
+  end if;
+  if ok then
+    removePlots(true);
+    createPlot(id=1, position={20, 20, 700, 800}, y={"plantFixedDelay.SPEED", "plantPadeDelay.SPEED", "yLinear[1].y"},
+      grid=true, subPlot=101, filename="LinearVsNonlinear.mat", colors={{0,0,0}, {28,108,200}, {238,46,47}}, patterns={LinePattern.Solid, LinePattern.Solid, LinePattern.Dash});
+    createPlot(id=1, y={"plantFixedDelay.PMECH", "plantPadeDelay.PMECH", "yLinear[2].y"},
+      grid=true, subPlot=102, filename="LinearVsNonlinear.mat", colors={{0,0,0}, {28,108,200}, {238,46,47}}, patterns={LinePattern.Solid, LinePattern.Solid, LinePattern.Dash});
+    createPlot(id=1, y={"plantFixedDelay.PELEC", "plantPadeDelay.PELEC", "yLinear[3].y"},
+      grid=true, subPlot=103, filename="LinearVsNonlinear.mat", colors={{0,0,0}, {28,108,200}, {238,46,47}}, patterns={LinePattern.Solid, LinePattern.Solid, LinePattern.Dash});
+  end if;
+  annotation (__Dymola_interactive=true, Documentation(info="<html>
+<p>
+<strong>Dymola only</strong>: this function uses the library
+<a href=\"modelica://Modelica_LinearSystems2\">Modelica_LinearSystems2</a> and Dymola's built-in commands
+<code>simulateExtendedModel</code> and <code>createPlot</code>, which are shipped with Dymola. The other tools use the
+scripts described in <a href=\"modelica://OpenIPSL.Examples.LinearizationWithDelays.Readme\">Readme</a>.
+</p>
+<p>The function:</p>
+<ol>
+<li>linearizes <code>plantModel</code> (by default
+<a href=\"modelica://OpenIPSL.Examples.LinearizationWithDelays.PlantPadeDelay\">PlantPadeDelay</a>) at its initial
+operating point with <code>Modelica_LinearSystems2.ModelAnalysis.Linearize</code>;</li>
+<li>prints the eigenvalues of the state matrix with their frequencies and damping ratios
+(<a href=\"modelica://OpenIPSL.Examples.LinearizationWithDelays.Functions.printModes\">printModes</a>);</li>
+<li>simulates <code>comparisonModel</code> (by default
+<a href=\"modelica://OpenIPSL.Examples.LinearizationWithDelays.LinearVsNonlinear\">LinearVsNonlinear</a>) with the
+matrices just obtained in place of those of the stored record, so that a change of the plant's parameters is taken
+into account without editing the record (as long as the number of states is unchanged);</li>
+<li>plots the outputs of the fixed-delay plant (black), of the Pade plant (blue) and of the linear model (red, dashed).</li>
+</ol>
+<p>
+To run it, right-click on the function in the package browser, select <em>Call Function...</em> and click <em>OK</em>,
+or type in the command line:
+</p>
+<blockquote><pre>
+OpenIPSL.Examples.LinearizationWithDelays.Functions.LinearizeAndCompare();
+</pre></blockquote>
+<p>
+Linearizing <a href=\"modelica://OpenIPSL.Examples.LinearizationWithDelays.PlantFixedDelay\">PlantFixedDelay</a> with
+this function fails: the fixed delay has no linearization.
+</p>
+</html>"));
+end LinearizeAndCompare;
