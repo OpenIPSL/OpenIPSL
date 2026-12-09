@@ -200,6 +200,11 @@ reject <code>delay(u, 0)</code>. Since <code>Teng</code> decides which of these 
 parameter: its value is fixed when the model is translated, and a new value of <code>Teng</code> needs a new
 translation.
 </p>
+<p>
+The transport lag <code>Teng</code> of this model has been verified against PSS&reg;E, together with a limit of PSS&reg;E
+on long lags: see the section &quot;Transport lag Teng against PSS&reg;E&quot; of
+<a href=\"modelica://OpenIPSL.Electrical.Controls.PSSE.TG.GGOV1\">GGOV1</a>.
+</p>
 </html>", revisions="<html>
 <table cellspacing=\"1\" cellpadding=\"1\" border=\"1\"><tr>
 <td><p>Reference</p></td>

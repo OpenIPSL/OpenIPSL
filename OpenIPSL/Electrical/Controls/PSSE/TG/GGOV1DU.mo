@@ -212,6 +212,11 @@ This is because the diesel generator have teir fluid flow proportional on the sp
 Finally, the variable <code>Dm</code> should also be set to a number greater than 0. This is because in diesel engines, the maximum power output decreases as speed increases.
 </p>
 </blockquote>
+<p>
+The transport lag <code>Teng</code> of this model has been verified against PSS&reg;E, together with a limit of PSS&reg;E
+on long lags: see the section &quot;Transport lag Teng against PSS&reg;E&quot; of
+<a href=\"modelica://OpenIPSL.Electrical.Controls.PSSE.TG.GGOV1\">GGOV1</a>.
+</p>
 </html>", revisions="<html>
 <table cellspacing=\"1\" cellpadding=\"1\" border=\"1\"><tr>
 <td><p>Reference</p></td>
