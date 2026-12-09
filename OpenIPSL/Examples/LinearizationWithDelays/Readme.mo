@@ -58,7 +58,8 @@ in the working directory: each eigenvalue with its time constant or frequency an
 observable, the states it involves most, the invariant zeros, and plots of the poles and zeros and of the step and
 frequency responses. It calls the analysis of Modelica_LinearSystems2 without the states whose rows of <code>A</code> and
 <code>B</code> are zero: <code>Modelica_LinearSystems2.ModelAnalysis.FullAnalysis</code> called directly on
-<code>PlantPadeDelay</code> stops with &quot;Failed to expand 0.0/0.0&quot; on the three states of the infinite bus. Call
+<code>PlantPadeDelay</code> stops with &quot;Failed to expand 0.0/0.0&quot; on the three states of the infinite bus
+(<a href=\"https://github.com/modelica/Modelica_LinearSystems2/issues/275\">Modelica_LinearSystems2 issue #275</a>). Call
 either one on a model that Dymola can translate and linearize: <code>BaseClasses.PartialPlant</code> is partial, and
 <code>PlantFixedDelay</code> has the fixed delay. The report's <em>freq.</em> is <code>|&lambda;|/(2&pi;)</code>, 0.989 Hz
 for the electromechanical mode, whose damped frequency is 0.981 Hz.</p>
