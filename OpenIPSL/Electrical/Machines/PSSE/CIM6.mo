@@ -95,6 +95,10 @@ initial equation
 
   else
     s = (1 - C.eps);
+    Epr = 0;
+    Epi = 0;
+    Ekr = 0;
+    Eki = 0;
 
   end if;
 
