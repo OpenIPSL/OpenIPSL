@@ -36,7 +36,7 @@ load out of service in the power flow, switched in at t = 0, step 0.25 ms) the s
 the fault and by at most 0.022 at the end of the acceleration.</p>
 <h4>What to plot</h4>
 <ul>
-<li><code>motor.s</code>: falls from 1 to its running value of about 0.0073.</li>
+<li><code>motor.s</code>: falls from 1 to its running value of about 0.0074.</li>
 <li><code>motor.Epr</code> and <code>motor.Epi</code>: start at zero.</li>
 <li><code>SHUNT.v</code>: depressed while the motor draws its starting current.</li>
 </ul>
