@@ -53,7 +53,8 @@ public
     annotation (Placement(transformation(extent={{-80,-70},{-60,-50}})));
   Modelica.Blocks.Math.Add add3(k2=-1)
     annotation (Placement(transformation(extent={{-86,64},{-66,84}})));
-  Modelica.Blocks.Nonlinear.Limiter limiter1(uMax=Iqrmax, uMin=Iqrmin)
+  Modelica.Blocks.Nonlinear.Limiter limiter1(uMax=if q0 > 0 then C.inf else -Iqrmin*Tg, uMin=if q0 > 0 then -Iqrmax*Tg else -C.inf)
+    "Rate limit of the injected reactive current as in PSS/E: Iqrmax bounds its rise if the initial Q is above zero, Iqrmin its fall otherwise; the integrator holds the absorbed current, and the gain 1/Tg follows"
     annotation (Placement(transformation(extent={{-58,64},{-38,84}})));
   Modelica.Blocks.Continuous.Integrator integrator(
     k=1/Tg,
@@ -147,6 +148,17 @@ OpenIPSL's proprietary pwpin connector.</p>
 starting power flow: initial real and reactive injection currents (IP0 and IQ0), initial terminal voltage (v_0), and initial active and reactive power
 injections (p_0 and q_0). This method reduces repetitiveness of initialization calculation, being calculated once at the REGCA1 component.</p>
 <p>The connection with other components requires a closed loop through terminal voltage variable (V_t), and active and reactive power generation (Pgen and Qgen).</p>
+<h4>Rate limits of the reactive current</h4>
+<p>PSS/E 36.2.1 bounds the rate of change of the injected reactive current in one direction only, chosen by the sign of the
+initial reactive power <code>q_0</code>: with <code>q_0 &gt; 0</code> its rise is bounded at <code>Iqrmax</code> and
+<code>Iqrmin</code> has no effect; otherwise (<code>q_0 &lt;= 0</code>, zero included) its fall is bounded at
+<code>Iqrmin</code> and <code>Iqrmax</code> has no effect. The limit acts at all times, with or without a fault, and the
+rate is <code>Iqrmax</code> or <code>Iqrmin</code> itself, in pu/s. Here the integrator holds the reactive current absorbed
+positive and is followed by the gain <code>1/Tg</code>, so the bound is placed on the integrator's input as
+<code>-Iqrmax Tg</code> (lower) or <code>-Iqrmin Tg</code> (upper). Read as <code>Iqrmax</code> and <code>Iqrmin</code> on
+that input, both directions would be bounded at <code>Iqrmax/Tg</code> and <code>Iqrmin/Tg</code> and the two limits would
+swap directions. The sign of <code>q_0</code> is that of the initial power flow and is fixed for the simulation.
+<code>Iqrmax</code> below zero and <code>Iqrmin</code> above zero were not examined.</p>
 <h4>High voltage reactive current management</h4>
 <p>The reactive current is handled absorbed positive inside the model: the lag of <code>-Iqcmd</code>, limited below by
 <code>Iolim</code> (<code>IOLIM</code>: the injected reactive current is at most <code>-Iolim</code>), plus the overvoltage
