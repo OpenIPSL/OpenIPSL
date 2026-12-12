@@ -5,8 +5,8 @@ model GGOV1DU "GGOV1DU - Variation of GE General Governor/Turbine Model [IEEE201
     annotation (Evaluate=true, choices(
       choice=1 "Electrical power",
       choice=0 "None (isochronous governor)",
-      choice=-1 "Governor output (requested stroke)",
-      choice=-2 "Fuel valve stroke (true stoke)"));
+      choice=-1 "Fuel valve stroke (true stroke)",
+      choice=-2 "Governor output (requested stroke)"));
   parameter Integer Flag=1 "Switch for fuel source characteristic"
     annotation (Evaluate=true, choices(
       choice=0 "Fuel flow independent of speed",
@@ -117,7 +117,8 @@ protected
 initial equation
   Pe0 = PELEC;
   Pmech0 = PELEC;
-  Pref = R*Pe0;
+  Pref = R*(if Rselect == 1 then Pe0 elseif Rselect == (-1) or Rselect == (-2) then fsr0 else 0)
+    "Droop times the initial value of the feedback signal, so that the speed error starts at zero";
   Pmwset = Pe0;
   fsr0 = Pmech0/Kturb + Wfnl;
 
@@ -218,6 +219,17 @@ Finally, the variable <code>Dm</code> should also be set to a number greater tha
 The integrators of the speed governor and of the load limiter follow the output of the low value select, as in PSS&reg;E, see
 <a href=\"modelica://OpenIPSL.Electrical.Controls.PSSE.TG.BaseClasses.GGOV1.TrackingIntegrator\">TrackingIntegrator</a>.
 </p>
+<p>
+The droop <code>R</code> acts on the signal that <code>Rselect</code> chooses. The load reference starts at <code>R</code> times the
+initial value of that signal, as in PSS&reg;E, so that the model starts in steady state with every choice:
+</p>
+<table cellspacing=\"1\" cellpadding=\"1\" border=\"1\">
+<tr><th>Rselect</th><th>Droop feedback</th><th>Initial load reference</th></tr>
+<tr><td>1</td><td>electrical power, after the transducer <code>T_pelec</code></td><td><code>R*Pe0</code></td></tr>
+<tr><td>0</td><td>none (isochronous)</td><td>0</td></tr>
+<tr><td>-1</td><td>fuel valve stroke (true stroke), after the actuator <code>Tact</code></td><td><code>R*(Pe0/Kturb + Wfnl)</code></td></tr>
+<tr><td>-2</td><td>governor output (requested stroke): the low value select, before the actuator</td><td><code>R*(Pe0/Kturb + Wfnl)</code></td></tr>
+</table>
 <p>
 The transport lag <code>Teng</code> is part of the turbine model that GGOV1 and GGOV1DU share. It has been verified
 against PSS&reg;E in GGOV1, together with a limit of PSS&reg;E on long lags: see the section &quot;Transport lag Teng against PSS&reg;E&quot; of

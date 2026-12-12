@@ -5,8 +5,8 @@ block R_select "Selects the feedback signal used in GGOV1 and GGOV1DU frequency 
                     governor droop" annotation (Evaluate=true, choices(
       choice=1 " 1 Electrical power",
       choice=0 " 0 None (isochronous governor)",
-      choice=-1 "-1 Governor output (requested stroke)",
-      choice=-2 "-2 Fuel valve stroke (true stroke)"));
+      choice=-1 "-1 Fuel valve stroke (true stroke)",
+      choice=-2 "-2 Governor output (requested stroke)"));
   Modelica.Blocks.Interfaces.RealOutput y annotation (Placement(transformation(extent={{100,-10},{120,10}}), iconTransformation(extent = {{100, -10}, {120, 10}})));
   Modelica.Blocks.Interfaces.RealInput Pelect annotation (Placement(
         transformation(extent = {{-140, 60}, {-100, 100}}), iconTransformation(extent = {{-140, 60}, {-100, 100}})));
@@ -50,7 +50,7 @@ Note that the permanent droop <code>r</code> should also be set to 0 if the isoc
 </tr>
 <tr>
 <td><p>Last update</p></td>
-<td><p>2020-11-22</p></td>
+<td><p>2026-12-12</p></td>
 </tr>
 <tr>
 <td><p>Author</p></td>

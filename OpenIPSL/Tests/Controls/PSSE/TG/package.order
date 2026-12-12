@@ -3,8 +3,10 @@ GGOV1
 GGOV1DU
 GGOV1Pade
 GGOV1DUPade
+GGOV1DUDroopGovernorOutput
 GGOV1DULoadLimit
 GGOV1Diesel
+GGOV1DroopValveStroke
 GGOV1LoadLimit
 HYGOV
 IEEEG1

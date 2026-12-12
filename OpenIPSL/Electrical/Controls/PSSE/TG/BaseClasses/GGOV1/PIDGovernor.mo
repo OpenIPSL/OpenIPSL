@@ -3,8 +3,8 @@ model PIDGovernor "GE GGOV1 General Governor Frequency Controller"
   parameter Integer Rselect=1 "Feedback signal for governor droop" annotation (Evaluate=true, choices(
       choice=1 "Electrical power",
       choice=0 "None (isochronous governor)",
-      choice=-1 "Governor output (requested stroke)",
-      choice=-2 "Fuel valve stroke (true stoke)"));
+      choice=-1 "Fuel valve stroke (true stroke)",
+      choice=-2 "Governor output (requested stroke)"));
   parameter Types.PerUnit R=0.04 "Permanent droop";
   parameter Types.Time T_pelec=1 "Electrical power transducer time constant";
   parameter Types.PerUnit maxerr=0.05 "Maximum value for speed error signal";
