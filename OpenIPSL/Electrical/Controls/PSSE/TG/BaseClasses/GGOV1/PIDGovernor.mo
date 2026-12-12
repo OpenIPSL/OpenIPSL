@@ -17,12 +17,15 @@ model PIDGovernor "GE GGOV1 General Governor Frequency Controller"
   parameter Types.TimeAging Kimw=0 "Power controller (reset) gain";
   parameter Types.PerUnit db=0 "Speed governor deadband";
   parameter Types.PerUnit Wfnl=0.2 "No load fuel flow";
-  parameter Types.PerUnit Dm=0 "Mechanical damping coefficient";
+  parameter Types.PerUnit Vmax=1 "Maximum valve position limit";
+  parameter Types.PerUnit Vmin=0.15 "Minimum valve position limit";
   Modelica.Blocks.Math.Gain KPGOV(k=Kpgov) annotation (Placement(transformation(origin = {30, 0}, extent = {{-10, -10}, {10, 10}})));
-  Modelica.Blocks.Continuous.Integrator s2(
-    k=1,
-    initType=Modelica.Blocks.Types.Init.InitialOutput,
-    y_start=s20) annotation (Placement(transformation(origin = {42, -30}, extent = {{10, 10}, {-10, -10}}, rotation = 180)));
+  TrackingIntegrator s2(
+    Kp=Kpgov,
+    Ki=Kigov,
+    Vmax=Vmax,
+    Vmin=Vmin,
+    y_start=s20) annotation (Placement(transformation(origin = {32, -36}, extent = {{-10, -10}, {10, 10}})));
   Modelica.Blocks.Continuous.Derivative s1(
     k=Kdgov,
     T=Tdgov,
@@ -44,7 +47,6 @@ model PIDGovernor "GE GGOV1 General Governor Frequency Controller"
     T=T_pelec,
     y_start=s00,
     K=1) annotation (Placement(transformation(origin = {-82, -80}, extent = {{-10, -10}, {10, 10}})));
-  Modelica.Blocks.Math.Gain KPGOV1(k=Kigov) annotation (Placement(transformation(origin = {14, -30}, extent = {{10, -10}, {-10, 10}}, rotation = 180)));
   OpenIPSL.Electrical.Controls.PSSE.TG.BaseClasses.GGOV1.R_select rSELECT(Rselect=Rselect)
     annotation (Placement(transformation(origin = {-30, -24}, extent = {{-10, -10}, {10, 10}}, rotation = 90)));
   Modelica.Blocks.Interfaces.RealInput PELEC
@@ -65,7 +67,7 @@ model PIDGovernor "GE GGOV1 General Governor Frequency Controller"
         rotation=90)));
 
   Modelica.Blocks.Interfaces.RealInput GOVOUT1
-    "Governor Output before Limiter" annotation (Placement(transformation(
+    "Low value select output, after the valve position limits" annotation (Placement(transformation(
         origin={40,-120},extent={{-20, -20},{20, 20}},
         rotation=90),iconTransformation(
         origin={40,-120},extent={{-20, -20},{20, 20}},
@@ -86,7 +88,7 @@ initial equation
   s20 = fsr0;
   s70 = 0;
   //assume s70=0
-  fsr0 = (Pmech0 + Dm)/Kturb + Wfnl;
+  fsr0 = Pmech0/Kturb + Wfnl;
 
 equation
   connect(deadZone.y, limiterSerror.u) annotation (
@@ -101,10 +103,10 @@ equation
     Line(points = {{-120, -80}, {-94, -80}}, color = {0, 0, 127}));
   connect(FSRN, GovernorPID.y) annotation (
     Line(points = {{110, 0}, {95, 0}}, color = {0, 0, 127}));
-  connect(KPGOV1.y, s2.u) annotation (
-    Line(points = {{25, -30}, {30, -30}}, color = {0, 0, 127}));
+  connect(GOVOUT1, s2.fsr) annotation (
+    Line(points = {{40, -120}, {40, -90}, {6, -90}, {6, -42}, {20, -42}}, color = {0, 0, 127}));
   connect(s2.y, GovernorPID.u3) annotation (
-    Line(points = {{53, -30}, {60, -30}, {60, -8}, {72, -8}}, color = {0, 0, 127}));
+    Line(points = {{43, -36}, {60, -36}, {60, -8}, {72, -8}}, color = {0, 0, 127}));
   connect(s1.y, GovernorPID.u1) annotation (
     Line(points = {{41, 30}, {60, 30}, {60, 8}, {72, 8}}, color = {0, 0, 127}));
   connect(P_REF, add2.u1) annotation (
@@ -125,8 +127,8 @@ equation
     Line(points = {{-40, -120}, {-40, -120}, {-40, -90}, {-30, -90}, {-30, -36}, {-30, -36}}, color = {0, 0, 127}));
   connect(GOVOUT1, rSELECT.GovernorOutput) annotation (
     Line(points = {{40, -120}, {40, -120}, {40, -90}, {-22, -90}, {-22, -36}, {-22, -36}}, color = {0, 0, 127}));
-  connect(limiterSerror.y, KPGOV1.u) annotation (
-    Line(points={{61,70},{80,70},{80,50},{-4,50},{-4,-30},{2,-30}}, color = {0, 0, 127}));
+  connect(limiterSerror.y, s2.e) annotation (
+    Line(points={{61,70},{80,70},{80,50},{-4,50},{-4,-30},{20,-30}}, color = {0, 0, 127}));
   connect(KPGOV.u, limiterSerror.y) annotation (
     Line(points={{18,0},{-4,0},{-4,50},{80,50},{80,70},{61,70}}, color = {0, 0, 127}));
   connect(s1.u, limiterSerror.y) annotation (
@@ -173,6 +175,11 @@ Note that four feedback variables can be chosen for the droop control.
 If the turbine is set to be isochronous, it is necessary to set the permanent droop to zero.
 </p>
 </blockquote>
+<p>
+The integrator follows the low value select output <code>GOVOUT1</code>, so that the governor does not wind up while the
+load limiter or the acceleration limiter is active, see
+<a href=\"modelica://OpenIPSL.Electrical.Controls.PSSE.TG.BaseClasses.GGOV1.TrackingIntegrator\">TrackingIntegrator</a>.
+</p>
 </html>", revisions="<html>
 <table cellspacing=\"1\" cellpadding=\"1\" border=\"1\"><tr>
 <td><p>Reference</p></td>
@@ -180,7 +187,7 @@ If the turbine is set to be isochronous, it is necessary to set the permanent dr
 </tr>
 <tr>
 <td><p>Last update</p></td>
-<td><p>2020-11-22</p></td>
+<td><p>2026-12-12</p></td>
 </tr>
 <tr>
 <td><p>Author</p></td>

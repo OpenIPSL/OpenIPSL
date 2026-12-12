@@ -2,15 +2,18 @@ within OpenIPSL.Electrical.Controls.PSSE.TG.BaseClasses.GGOV1;
 block Dm_select
   "Representation of the variation of maximum power capability with shaft speed"
   parameter Real Dm "Mechanical damping coefficient";
-  Modelica.Blocks.Interfaces.RealOutput y annotation (Placement(transformation(
+  Modelica.Blocks.Interfaces.RealOutput y "Multiplier of the fuel flow into the exhaust temperature" annotation (Placement(transformation(
           extent={{100,-10},{120,10}}), iconTransformation(extent={{100,-10},{120,10}})));
   Modelica.Blocks.Interfaces.RealInput speed annotation (Placement(
         transformation(extent={{-140,-20},{-100,20}}),
                                                     iconTransformation(
         extent={{-20,-20},{20,20}},
         origin={-120,0})));
+  Modelica.Blocks.Interfaces.RealOutput yDm "Speed deviation into the damping gain Dm" annotation (Placement(transformation(
+          extent={{100,-70},{120,-50}}), iconTransformation(extent={{100,-70},{120,-50}})));
 equation
-  y = if Dm >= 0 then speed + 1 else (speed + 1)^Dm;
+  y = if Dm < 0 then (speed + 1)^Dm else 1 "Only a negative Dm lowers the fuel flow limit with speed";
+  yDm = if Dm > 0 then speed else 0 "Only a positive Dm takes the power Dm*speed from the turbine";
   annotation (
     Icon(coordinateSystem(
         preserveAspectRatio=true,
@@ -31,6 +34,10 @@ If Dm is positive it describes a lower maximum power output as speed increases. 
 If Dm is negative the maximum fuel flow is considered to decrease as speed increases. This is common on single shaft gas turbines.
 </p>
 </blockquote>
+<p>
+The input <code>speed</code> is the speed deviation from nominal, as in PSS&reg;E. Both outputs leave the steady state
+unchanged: at nominal speed <code>y = 1</code> and <code>yDm = 0</code>.
+</p>
 </html>", revisions="<html>
 <table cellspacing=\"1\" cellpadding=\"1\" border=\"1\"><tr>
 <td><p>Reference</p></td>
@@ -38,7 +45,7 @@ If Dm is negative the maximum fuel flow is considered to decrease as speed incre
 </tr>
 <tr>
 <td><p>Last update</p></td>
-<td><p>2020-11-22</p></td>
+<td><p>2026-12-12</p></td>
 </tr>
 <tr>
 <td><p>Author</p></td>
