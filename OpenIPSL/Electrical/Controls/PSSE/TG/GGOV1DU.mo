@@ -207,7 +207,7 @@ This model allows the representation of a frequency control system, a temperatur
 [...]
 </p>
 <p>
-In order to represent a diesel generator using this model, one should be careful with setting some parameters. For example, a diesel generator needs to have <code>flag</code> set to 1.
+In order to represent a diesel generator using this model, one should be careful with setting some parameters. For example, a diesel generator needs to have <code>Flag</code> set to 1.
 This is because the diesel generator have teir fluid flow proportional on the speed. In addition to that, <code>Teng</code>, which represents the time delay from the engine, should be set to a number greater than 0: <code>15/N + 60/(n N)</code> seconds, with <code>N</code> the engine's speed in rpm and <code>n</code> the number of cylinders firing per revolution (IEEE PES, <em>Dynamic Models for Turbine-Governors in Power System Studies</em>, Technical Report PES-TR1, January 2013, Section 3.1.2.3 and Appendix C).
 Finally, the variable <code>Dm</code> should also be set to a number greater than 0. This is because in diesel engines, the maximum power output decreases as speed increases.
 </p>
