@@ -79,7 +79,7 @@ model Turbine "GE General GGOV1 and GGOV1DU Turbine Model"
   Modelica.Blocks.Routing.RealPassThrough noDelay
     if not Teng > 0
     "Teng = 0: no transport lag, the signal passes through"
-    annotation (Placement(transformation(extent={{108,-80},{120,-68}})));
+    annotation (Placement(transformation(extent={{108,-78},{120,-66}})));
 protected
   parameter Types.PerUnit Pmech0(fixed = false);
   parameter Types.PerUnit s30(fixed = false);
@@ -151,9 +151,9 @@ equation
   connect(gain1.y, fixedDelay.u) annotation (Line(points={{89,-40},{98,-40},{98,-26},{106.8,-26}}, color={0,0,127}));
   connect(gain1.y, padeDelay.u) annotation (Line(points={{89,-40},{98,-40},{98,-54},{106.8,-54}}, color={0,0,127},
       pattern=LinePattern.Dash));
-  connect(noDelay.y, s4.u) annotation (Line(points={{120.6,-74},{130,-74},{130,-40},{138,-40}}, color={0,0,127},
+  connect(noDelay.y, s4.u) annotation (Line(points={{120.6,-72},{130,-72},{130,-40},{138,-40}}, color={0,0,127},
       pattern=LinePattern.Dash));
-  connect(gain1.y, noDelay.u) annotation (Line(points={{89,-40},{98,-40},{98,-74},{106.8,-74}}, color={0,0,127},
+  connect(gain1.y, noDelay.u) annotation (Line(points={{89,-40},{98,-40},{98,-72},{106.8,-72}}, color={0,0,127},
       pattern=LinePattern.Dash));
   annotation (
     Icon(coordinateSystem(extent = {{-100, -100}, {100, 100}}), graphics={ Rectangle(lineColor = {0, 0, 255}, extent = {{-100, 100}, {100, -100}}), Text(textColor = {28, 108, 200}, extent = {{-60, 40}, {60, -40}}, textString = "Turbine
