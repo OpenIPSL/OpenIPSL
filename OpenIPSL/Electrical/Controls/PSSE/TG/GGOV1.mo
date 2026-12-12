@@ -199,37 +199,39 @@ Finally, the variable <code>Dm</code> should also be set to a number greater tha
 Verified against PSS&reg;E 36.2.1 (its built-in GGOV1) on the network of the test <a href=\"modelica://OpenIPSL.Tests.Controls.PSSE.TG.GGOV1\">Tests.Controls.PSSE.TG.GGOV1</a>, with the
 value of <code>Teng</code> changed: a fault from 2.00 s to 2.15 s, loads converted to constant current (P) and constant
 admittance (Q), the power flow refined to double precision. Modelica tools: Dymola 2026x Refresh 1, OpenModelica 1.27.1
-and System Modeler 15.0, tolerance 1e-8, results every 1 ms. The three tools agree with each other within 4e-7 pu in
-every difference given below. Two questions are kept apart: (a) whether the model matches PSS&reg;E where PSS&reg;E
-applies the lag as given, and (b) what PSS&reg;E does with a lag longer than it can hold.
+and System Modeler 15.0, tolerance 1e-8, results every 1 ms. Every comparison is made at the integration
+time of PSS&reg;E, the step number times <code>DELT</code>: its printed time, a sum in single precision, is up to 0.4 ms off.
+The three tools agree with each other within 1e-6 pu in every difference given below. Two questions are kept apart:
+(a) whether the model matches PSS&reg;E where PSS&reg;E applies the lag as given, and (b) what PSS&reg;E does with a lag longer than it can hold.
 </p>
 <h5>(a) One-to-one comparison, where PSS&reg;E applies the whole lag</h5>
 <p>
 PSS&reg;E applies <code>Teng</code> in full only when it is at most 12 of its integration steps <code>DELT</code>
-(part (b)). Two cases meet that at two steps each, so that the difference between the PSS&reg;E runs at the two steps
-measures the accuracy of PSS&reg;E itself: <code>Teng</code> = 10 ms at <code>DELT</code> = 1 and 2 ms, and
-<code>Teng</code> = 50 ms at <code>DELT</code> = 4.5 and 5 ms. Maximum differences in PMECH over 0 to 10 s, in pu:
+(part (b)). Two cases meet that at two steps each: <code>Teng</code> = 10 ms at <code>DELT</code> = 1 and 2 ms, and
+<code>Teng</code> = 50 ms at <code>DELT</code> = 5 and 6.25 ms. At all four steps PSS&reg;E applies and clears the fault at
+exactly 2.00 s and 2.15 s, as the model does, so that the difference between the two PSS&reg;E runs of a case is an effect of the
+step alone. The model is compared with the run at the smaller step. Maximum differences in PMECH over 0 to 10 s, in pu:
 </p>
 <table cellspacing=\"1\" cellpadding=\"1\" border=\"1\">
 <tr><th></th><th>Teng = 10 ms</th><th>Teng = 50 ms</th></tr>
-<tr><td>PSS&reg;E at its two steps</td><td>4.3e-6</td><td>2.6e-4</td></tr>
-<tr><td>Effect of the lag (PSS&reg;E, Teng against Teng = 0)</td><td>1.2e-3</td><td>5.8e-3</td></tr>
-<tr><td>Fixed delay against PSS&reg;E, each tool</td><td>8.8e-6 to 8.9e-6</td><td>2.4e-4</td></tr>
-<tr><td>Pade delay against PSS&reg;E, each tool</td><td>8.8e-6 to 8.9e-6</td><td>2.4e-4</td></tr>
+<tr><td>PSS&reg;E at its two steps, at their common times</td><td>5.7e-6</td><td>2.6e-5</td></tr>
+<tr><td>Effect of the lag (PSS&reg;E, Teng against Teng = 0)</td><td>1.2e-3</td><td>5.9e-3</td></tr>
+<tr><td>Fixed delay against PSS&reg;E, each tool</td><td>6.7e-6</td><td>4.8e-5</td></tr>
+<tr><td>Pade delay against PSS&reg;E, each tool</td><td>6.8e-6</td><td>4.8e-5</td></tr>
 </table>
 <p>
-With <code>Teng</code> = 50 ms the model differs from PSS&reg;E by no more than PSS&reg;E differs from itself at its two
-steps; with 10 ms by about twice that, 9e-6 pu. Both are one to two orders of magnitude less than the lag changes the
-response. With these short lags the Pade approximation is as close as the fixed
-delay.
+The difference between the model and PSS&reg;E is more than 100 times smaller than the effect of the lag. With <code>Teng</code> = 50 ms
+the difference grows with the step of PSS&reg;E, from 4.8e-5 pu at 5 ms to 7.4e-5 pu at 6.25 ms, as the square of the step does;
+most of it is therefore the step of PSS&reg;E and not the model. With these short lags the Pade approximation is as close as
+the fixed delay.
 </p>
 <p>
 <img src=\"modelica://OpenIPSL/Resources/images/GGOV1/ggov1_teng_vs_psse.png\" alt=\"PMECH with Teng = 50 ms: PSS/E and the three tools\"/>
 </p>
 <p>
-<em>Teng = 50 ms. Top: PMECH of PSS&reg;E at DELT = 4.5 ms (markers), of the model in the three tools, and of
+<em>Teng = 50 ms. Top: PMECH of PSS&reg;E at DELT = 5 ms (markers), of the model in the three tools, and of
 PSS&reg;E without the lag, for scale. Bottom: the difference of each tool to PSS&reg;E, the difference between the
-PSS&reg;E runs at 4.5 and 5 ms, and the effect of the lag, log scale.</em>
+PSS&reg;E runs at 5 and 6.25 ms at their common times, and the effect of the lag, log scale.</em>
 </p>
 <h5>(b) A limitation of PSS&reg;E: the lag is held to 12 integration steps</h5>
 <p>
@@ -246,7 +248,7 @@ differences in PMECH, in pu, with <code>Teng</code> = 0.5 s in PSS&reg;E:
 <table cellspacing=\"1\" cellpadding=\"1\" border=\"1\">
 <tr><th>PSS&reg;E with Teng = 0.5 s against the model with</th><th>DELT = 1 ms</th><th>DELT = 5 ms</th></tr>
 <tr><td>Teng = 0.5 s (the value PSS&reg;E was given), each tool</td><td>3.4e-2</td><td>3.4e-2</td></tr>
-<tr><td>Teng = 12 DELT (12 ms; 60 ms), each tool</td><td>8.9e-6 to 9.3e-6</td><td>4.6e-5</td></tr>
+<tr><td>Teng = 12 DELT (12 ms; 60 ms), each tool</td><td>5.9e-6 to 6.7e-6</td><td>4.9e-5</td></tr>
 </table>
 <p>
 <img src=\"modelica://OpenIPSL/Resources/images/GGOV1/ggov1_teng_cap_psse.png\" alt=\"PMECH with Teng = 0.5 s: PSS/E against the model with 0.5 s, 12 ms and 60 ms\"/>
