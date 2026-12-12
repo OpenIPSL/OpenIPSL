@@ -201,7 +201,8 @@ value of <code>Teng</code> changed: a fault from 2.00 s to 2.15 s, loads convert
 admittance (Q), the power flow refined to double precision. Modelica tools: Dymola 2026x Refresh 1, OpenModelica 1.27.1
 and System Modeler 15.0, tolerance 1e-8, results every 1 ms. Every comparison is made at the integration
 time of PSS&reg;E, the step number times <code>DELT</code>: its printed time, a sum in single precision, is up to 0.4 ms off.
-The three tools agree with each other within 1e-6 pu in every difference given below. Two questions are kept apart:
+The three tools agree with each other within 1e-6 pu in the differences given below, and within 2.4e-6 pu where the
+model has <code>Teng</code> = 0.5 s. Two questions are kept apart:
 (a) whether the model matches PSS&reg;E where PSS&reg;E applies the lag as given, and (b) what PSS&reg;E does with a lag longer than it can hold.
 </p>
 <h5>(a) One-to-one comparison, where PSS&reg;E applies the whole lag</h5>
