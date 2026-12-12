@@ -189,7 +189,7 @@ piping) are time constants, not a transport delay (IEEE Committee Report, <em>Dy
 Turbines in Power System Studies</em>, IEEE Transactions on Power Apparatus and Systems, vol. PAS-92, no. 6,
 pp. 1904-1915, Nov. 1973, section Steam Turbine Systems and Appendix I,
 <a href=\"https://doi.org/10.1109/TPAS.1973.293570\">doi: 10.1109/TPAS.1973.293570</a>). For a reciprocating
-diesel engine the same IEEE report gives <code>Teng = 15/N + 60/(n N)</code> seconds, with <code>N</code> the engine's
+diesel engine IEEE PES-TR1 gives <code>Teng = 15/N + 60/(n N)</code> seconds, with <code>N</code> the engine's
 speed in rpm and <code>n</code> the number of cylinders firing per revolution, and <code>flag = 1</code>: for example
 about 0.014 s for a four-stroke engine of 12 cylinders at 1800 rpm (<code>n = 6</code>).
 </p>

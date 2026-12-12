@@ -218,8 +218,9 @@ measures the accuracy of PSS&reg;E itself: <code>Teng</code> = 10 ms at <code>DE
 <tr><td>Pade delay against PSS&reg;E, each tool</td><td>8.8e-6 to 8.9e-6</td><td>2.4e-4</td></tr>
 </table>
 <p>
-The model differs from PSS&reg;E by as much as PSS&reg;E differs from itself at two steps, and by one to two orders of
-magnitude less than the lag changes the response. With these short lags the Pade approximation is as close as the fixed
+With <code>Teng</code> = 50 ms the model differs from PSS&reg;E by no more than PSS&reg;E differs from itself at its two
+steps; with 10 ms by about twice that, 9e-6 pu. Both are one to two orders of magnitude less than the lag changes the
+response. With these short lags the Pade approximation is as close as the fixed
 delay.
 </p>
 <p>
