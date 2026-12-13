@@ -29,7 +29,8 @@ loadModel[name_String] := Module[{m = SystemModel[name]},
     stopScript[]];
   m];
 plotVars[sim_, vars_] := SystemModelPlot[sim, vars, PlotRange -> All, ImageSize -> 600];
-printTable[t_] := Print[If[$Notebooks, t, ToString[t, OutputForm, PageWidth -> Infinity]]];
+oneLine[x_] := ToString[NumberForm[x, 6, NumberFormat -> (If[#3 === \"\", #1, #1 <> \"e\" <> #3] &)]];
+printTable[t_] := Print[If[$Notebooks, t, ToString[t /. x_Real :> oneLine[x], OutputForm, PageWidth -> Infinity]]];
 show[name_String, g_] := (If[$Notebooks, Print[g]];
   Export[FileNameJoin[{workFolder, name <> \".png\"}], g]);
 modes[a_] := Module[{ev = SortBy[Select[Eigenvalues[N[a]], Abs[#] > 1*^-9 &], -Re[#] &]},
