@@ -419,7 +419,7 @@ Qext/max(Vt_filt, 0.01), holds its state during the dip, as the PI controllers o
 <p>
 With local voltage control (vflag = false, qflag = true) the reference of the voltage PI is the initial terminal voltage
 plus the change of the reactive power reference (Qext, or the power factor control with pfflag = true) from its initial
-value: a step of Qext by 0.02 raises the voltage reference by 0.02 pu. PSS/E holds the same reference as one quantity,
+value: with pfflag = false a step of Qext by 0.02 raises the voltage reference by 0.02 pu. PSS/E holds the same reference as one quantity,
 which it starts at the initial voltage less Vbias, so that Vbias has no effect. The parameter vref0 is the reference of the
 reactive current injection only.
 </p>

@@ -125,8 +125,11 @@ when there is no plant controller. Here <code>Qext</code> is the initial reactiv
 voltage dip logic is off.
 </p>
 <p>
-The tests change <code>pfflag</code>, <code>Kqv</code>, <code>vref0</code> and <code>dQext</code>. By default
-<code>vref0</code> is 0.05 pu above the initial voltage and the injection is off.
+<code>pfflag</code>, <code>Kqv</code>, <code>vref0</code> and <code>dQext</code> are parameters. By default <code>Qext</code>
+is the reference, <code>vref0</code> is 0.05 pu above the initial voltage and the injection is off, as in
+<a href=\"modelica://OpenIPSL.Tests.Renewable.PSSE.UnitTests.REECA1.REECA1VoltageReference\">REECA1VoltageReference</a>; in
+<a href=\"modelica://OpenIPSL.Tests.Renewable.PSSE.UnitTests.REECA1.REECA1PowerFactorReference\">REECA1PowerFactorReference</a>
+<code>pfflag</code> is true.
 </p>
 </html>"));
 end SMIBREECA1Reference;
