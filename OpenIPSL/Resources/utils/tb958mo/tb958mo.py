@@ -42,6 +42,7 @@ import argparse
 import difflib
 import hashlib
 import json
+import math
 import os
 import re
 import shutil
@@ -68,9 +69,20 @@ KEYWORDS = set("""algorithm and annotation block break class connect connector c
 each else elseif elsewhen encapsulated end enumeration equation expandable extends external false final flow for
 function if import impure in initial inner input loop model not operator or outer output package parameter partial
 protected public pure record redeclare replaceable return stream then true type when while within""".split())
-# names the block itself uses
+# predefined types, built-in functions and top-level libraries of Modelica: a component of the same name would hide
+# them inside the generated classes
+BUILTINS = set("""Real Integer Boolean String Clock ExternalObject StateSelect AssertionLevel Connections Modelica
+ModelicaServices Complex abs sign sqrt div mod rem ceil floor integer sin cos tan asin acos atan atan2 sinh cosh tanh
+exp log log10 delay cardinality homotopy semiLinear inStream actualStream spatialDistribution getInstanceName initial
+terminal noEvent smooth sample pre edge change reinit assert terminate ndims size scalar vector matrix identity
+diagonal zeros ones fill linspace min max sum product transpose outerProduct symmetric cross skew cat
+promote""".split())
+# the classes of the generated package
+CLASSES = {"Instance", "Functions", "Parameters", "Examples"}
+# names a port or a parameter cannot keep: those the block itself uses, the package's classes, and Modelica's own
 RESERVED = {"u", "y_k", "Ts", "dll", "status", "par", "u_start", "y_start", "simToolMode", "parameterVector", "time",
-            "Instance", "Functions", "Parameters", "Examples", "nu", "ny", "np", "raw", "zero"}
+            "nu", "ny", "np", "raw", "zero"} | CLASSES | BUILTINS
+IDENTIFIER = re.compile(r"^[A-Za-z_][A-Za-z0-9_]*$")
 ADAPTER = ("_oipsl_create", "_oipsl_free", "_oipsl_step", "_oipsl_sampleTime", "_oipsl_count", "_oipsl_status")
 # entry points of the standard, in the order of IEEE_Cigre_DLLInterface.h (Model_FirstCall, Model_Iterate optional)
 ENTRY_POINTS = ("Model_GetInfo", "Model_FirstCall", "Model_CheckParameters", "Model_Initialize", "Model_Outputs",
@@ -165,8 +177,14 @@ def info_from_library(path):
         _fields_ = [("Name", C.c_char_p), ("Description", C.c_char_p), ("Unit", C.c_char_p),
                     ("DataType", C.c_int), ("Width", C.c_int32)]
 
+    # char_T and int8_T of IEEE_Cigre_DLLInterface_types.h are both C's plain char, whose signedness the platform
+    # decides: unsigned on ARM Linux, signed on x86, on macOS and on Windows. The adapter converts them the same way.
+    import platform
+    arm_linux = sys.platform.startswith("linux") and platform.machine().lower().startswith(("aarch64", "arm"))
+    plain_char = C.c_ubyte if arm_linux else C.c_byte
+
     class Value(C.Union):
-        _fields_ = [("Char_Val", C.c_ubyte), ("Char_Ptr", C.c_char_p), ("Int8_Val", C.c_int8),
+        _fields_ = [("Char_Val", plain_char), ("Char_Ptr", C.c_char_p), ("Int8_Val", plain_char),
                     ("Uint8_Val", C.c_uint8), ("Int16_Val", C.c_int16), ("Uint16_Val", C.c_uint16),
                     ("Int32_Val", C.c_int32), ("Uint32_Val", C.c_uint32), ("Real32_Val", C.c_float),
                     ("Real64_Val", C.c_double)]
@@ -332,7 +350,7 @@ def unit_attr(text, mode):
     if mode == "none" or not text:
         return None
     if mode == "raw":
-        return text
+        return mstr(text)
     return UNIT_MAP.get(text.strip())
 
 
@@ -367,10 +385,19 @@ class Param:
         self.uattr = unit_attr(self.unit, mode) if self.type in (8, 9) else None
         self.fixed = int(p.get("FixedValue") or 0)
         self.default = p.get("Default")
+        if self.type != 10:
+            try:
+                finite = math.isfinite(float(self.default))
+            except (TypeError, ValueError):
+                finite = False
+            if not finite:
+                raise GenError("parameter %s: the default %r is not a finite number, so a Modelica parameter cannot "
+                               "carry it" % (self.dll, self.default))
         self.lo = self.hi = None
         if limits and self.type != 10 and p.get("Min") is not None and p.get("Max") is not None:
             lo, hi, d = float(p["Min"]), float(p["Max"]), float(self.default)
-            if lo < hi and lo <= d <= hi:
+            whole = self.mtype != "Integer" or (math.isfinite(lo) and math.isfinite(hi) and lo.is_integer() and hi.is_integer())
+            if math.isfinite(lo) and math.isfinite(hi) and whole and lo < hi and lo <= d <= hi:
                 self.lo, self.hi = lo, hi
             else:
                 warn("parameter %s: Min %r, Max %r, Default %r are not written as limits" % (self.dll, lo, hi, d))
@@ -398,7 +425,17 @@ class Model:
         self.root = (self.within.split(".")[0] if self.within else self.package)
         self.full = (self.within + "." if self.within else "") + self.package
         self.libdir = opts.library_directory or "modelica://%s/Resources/Library" % self.root
-        used = set()
+        for what, value in (("--package", self.package), ("--block", self.block)):
+            if not IDENTIFIER.match(value) or value in KEYWORDS or value in BUILTINS:
+                raise GenError("%s %s: not a name a Modelica class can have here (a plain identifier that is neither "
+                               "a keyword nor a predefined type, function or library of Modelica)" % (what, value))
+        if self.block in CLASSES:
+            raise GenError("--block %s: the generated package already has a class of that name (%s)"
+                           % (self.block, ", ".join(sorted(CLASSES))))
+        for part in (self.within.split(".") if self.within else []):
+            if not IDENTIFIER.match(part) or part in KEYWORDS:
+                raise GenError("--within %s: not a Modelica class name" % self.within)
+        used = {self.root, self.package, self.block}
         self.inputs = [Port("input", p, used, opts.units) for p in info["InputPortsInfo"]]
         self.outputs = []
         for p in info["OutputPortsInfo"]:
@@ -524,7 +561,7 @@ def gen_package(m):
         "the same name and version. The block checks the four counts at initialization; "
         "<code>tb958mo.py --check</code> compares a library's Model_Info with this package.\n</p>\n"
         "%s\n</html>\")%s);\nend %s;\n"
-        % (m.package, html(m.name), html(i.get("ModelVersion")), html(i.get("ModelDescription")),
+        % (m.package, mstr(m.name), mstr(i.get("ModelVersion")), mstr(i.get("ModelDescription")),
            html(m.name), html(i.get("ModelVersion")), m.full, m.full, m.full, m.full, m.block, m.block, m.full,
            table, opt_note, m.single_instance_note(), m.simToolMode, m.mode, m.nu, m.ny, m.np, m.states[2],
            doc_generated(m), uses, m.package))
@@ -573,7 +610,7 @@ def gen_instance(m):
         "with the prefix <code>%s_oipsl_</code>, which drives the model through the standard API. %s\n</p>\n%s\n"
         '</html>"));\n'
         "end Instance;\n"
-        % (html(m.name), m.np, m.np, m.nu, m.nu, mstr(m.port_list(m.inputs)), m.ny, m.ny, mstr(m.port_list(m.outputs)),
+        % (mstr(m.name), m.np, m.np, m.nu, m.nu, mstr(m.port_list(m.inputs)), m.ny, m.ny, mstr(m.port_list(m.outputs)),
            m.prefix, m.lib_annotation(), m.prefix, m.prefix, m.lib_annotation(), m.prefix, mstr(m.library[:16]),
            html(m.name), html(m.info.get("ModelVersion")), ".".join(str(v) for v in m.info.get("DLLInterfaceVersion", [])),
            m.library, m.libdir.replace("modelica://", ""), m.library, m.libdir, m.prefix, m.single_instance_note(),
@@ -594,7 +631,7 @@ def gen_functions(m):
         "host), so errors are reported as return codes and as messages on the standard error stream, and the calling "
         "block asserts on the code.\n</p>\n%s\n"
         '</html>"));\n'
-        "end Functions;\n" % (html(m.name), m.library, m.full, doc_generated(m)))
+        "end Functions;\n" % (mstr(m.name), m.library, m.full, doc_generated(m)))
     step = head(m, "Functions") + (
         'impure function step "Advance the DLL instance by one base sample: write the inputs, call Model_Outputs once, read the outputs"\n'
         '  input Instance dll "DLL instance";\n'
@@ -697,7 +734,7 @@ def gen_parameters(m):
         "<tr><th>Name</th><th>Description</th><th>Unit</th><th>Type</th><th>Default</th><th>Min</th><th>Max</th><th>Fixed; group</th></tr>\n"
         "%s\n</table>\n%s%s\n"
         '</html>"));\n'
-        "end Parameters;\n" % (m.np, html(m.name), "".join(param_decl(p) for p in m.params), rows, rn, doc_generated(m)))
+        "end Parameters;\n" % (m.np, mstr(m.name), "".join(param_decl(p) for p in m.params), rows, rn, doc_generated(m)))
 
 
 def port_edges(n):
@@ -769,7 +806,9 @@ def gen_block(m):
     def vector(name, width):
         return "{raw(%s[i]) for i in 1:%d}" % (name, width) if typed else name
 
-    if all(p.width == 1 for p in m.inputs):
+    if not m.inputs:
+        uexpr = "zeros(0)"
+    elif all(p.width == 1 for p in m.inputs):
         uexpr = "{%s}" % ", ".join(scalar(p.name) for p in m.inputs)
     else:
         parts, run = [], []
@@ -801,7 +840,7 @@ def gen_block(m):
                  "    y := x;\n"
                  "    annotation (Inline=false);\n"
                  "  end raw;\n")
-    pvec = ", ".join(("0.0" if p.mtype == "String" else "par." + p.name) for p in m.params)
+    pvec = "{%s}" % ", ".join(("0.0" if p.mtype == "String" else "par." + p.name) for p in m.params) if m.params else "zeros(0)"
     prow = "\n".join("<tr><td>%s</td><td>%s</td><td>%s</td><td>%s</td><td>%s</td><td>%d</td></tr>"
                      % ("input" if p.kind == "input" else "output", p.name, html(p.dll), html(p.desc), html(p.unit), p.width)
                      for p in m.inputs + m.outputs)
@@ -835,7 +874,7 @@ def gen_block(m):
         '  parameter Integer simToolMode=%d "SimTool_EMT_RMS_Mode handed to the DLL: 1 EMT, 2 RMS (Model_Info declares EMT_RMS_Mode = %d)"\n'
         '    annotation (Dialog(group="Initialization"));\n'
         '  final parameter Modelica.Units.SI.Time Ts=Functions.sampleTime() "Base sample time of the DLL, read from the library (%s s when generated)";\n'
-        '  final parameter Real parameterVector[%d]={%s} "The %d parameters in ParametersInfo order";\n'
+        '  final parameter Real parameterVector[%d]=%s "The %d parameters in ParametersInfo order";\n'
         "%s%s"
         '  Real u[%d]%s "The %d scalar inputs handed to the DLL at the last call, in its order and units";\n'
         '  Integer status(start=0, fixed=true) "Return code of the last DLL step: 0 ok, 1 message, 2 error, -1 no instance, -2 size mismatch";\n'
@@ -883,7 +922,7 @@ def gen_block(m):
         "(<code>LastErrorMessage</code>) is on the standard error stream, written by the adapter.\n</p>\n%s\n"
         '</html>"));\n'
         "end %s;\n"
-        % (m.block, html(m.info.get("ModelDescription") or m.name), html(m.name), html(m.info.get("ModelVersion")), num(m.Ts),
+        % (m.block, mstr(m.info.get("ModelDescription") or m.name), mstr(m.name), mstr(m.info.get("ModelVersion")), num(m.Ts),
            m.nu, m.nu, mstr(m.port_list(m.inputs)), m.ny, m.ny, mstr(m.port_list(m.outputs)), m.simToolMode, m.mode,
            num(m.Ts), m.np, pvec, m.np, ins, outs, m.nu, uunit, m.nu, m.ny, yunit, rawfn,
            m.block, m.library, m.nu, m.ny, m.np, m.states[2], m.block, m.library, m.nu, m.ny, m.np, m.states[2],
@@ -913,6 +952,10 @@ def gen_examples(m):
             conns.append("  connect(zero[%d].y, dll.%s)\n    annotation (%s);\n" % (k, p.name, line))
         k += p.width
     stop = num(10 * m.Ts)
+    # a DLL without inputs gets no sources and no equation section
+    sources = ('  Modelica.Blocks.Sources.Constant zero[%d](each k=0) "One zero per scalar input, DLL order"\n'
+               "    annotation (Placement(transformation(extent={{-80,-10},{-60,10}})));\n" % m.nu) if m.nu else ""
+    equations = "equation\n" + "".join(conns) if conns else ""
     pkg = head(m) + (
         'package Examples "Smoke test of the generated block"\n  extends Modelica.Icons.ExamplesPackage;\n'
         "end Examples;\n")
@@ -921,9 +964,7 @@ def gen_examples(m):
         "  extends Modelica.Icons.Example;\n"
         '  %s dll "The DLL block"\n'
         "    annotation (Placement(transformation(extent={{-20,-40},{60,40}})));\n"
-        '  Modelica.Blocks.Sources.Constant zero[%d](each k=0) "One zero per scalar input, DLL order"\n'
-        "    annotation (Placement(transformation(extent={{-80,-10},{-60,10}})));\n"
-        "equation\n"
+        "%s"
         "%s"
         "  annotation (\n"
         "    experiment(StopTime=%s, Interval=%s, Tolerance=1e-06),\n"
@@ -934,7 +975,7 @@ def gen_examples(m):
         "that its counts match this package and that the adapter steps it; it says nothing about the model's "
         "behaviour on a circuit.\n</p>\n%s\n"
         '</html>"));\n'
-        "end OpenLoop;\n" % (m.block, m.block, m.nu, "".join(conns), stop, num(m.Ts), doc_generated(m)))
+        "end OpenLoop;\n" % (m.block, m.block, sources, equations, stop, num(m.Ts), doc_generated(m)))
     return {"package.mo": pkg, "package.order": "OpenLoop\n", "OpenLoop.mo": ex}
 
 
@@ -958,6 +999,7 @@ def write_package(m, out, opts):
         if os.path.exists(path) and not opts.force:
             raise GenError("%s exists (--force overwrites)" % path)
         text = single_file(m, files)
+        os.makedirs(out, exist_ok=True)
         open(path, "w", encoding="utf-8", newline="\n").write(text)
         return path, len(text.splitlines())
     if os.path.exists(folder):
@@ -1089,6 +1131,8 @@ def main(argv=None):
             raise GenError("library not found: %s" % opts.library)
         if sum(1 for o in (opts.out, opts.check, opts.dump_info) if o) != 1:
             raise GenError("give exactly one of --out <folder>, --check <package> and --dump-info <file>")
+        if opts.copy_library and opts.single_file:
+            raise GenError("--copy-library needs the folder form of the package: it cannot go with --single-file")
         if opts.dump_info:
             text = info_json(info_from_library(opts.library))
             if opts.dump_info == "-":

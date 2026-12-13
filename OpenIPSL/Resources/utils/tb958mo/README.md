@@ -48,8 +48,8 @@ python tb958mo.py <library> --dump-info <file>             write Model_Info as J
 5. Options: `--package`, `--block`, `--within <parent>` (the package is written as a sub-package of an existing
    library; the library directory then defaults to that library's `Resources/Library`), `--library`,
    `--library-directory`, `--prefix`, `--mode emt|rms` (the default of `simToolMode`; otherwise from `EMT_RMS_Mode`,
-   EMT when it says 0 or 3), `--units modelica|raw|none`, `--units-hidden`, `--no-limits`, `--copy-library`,
-   `--single-file`, `--force`.
+   EMT when it says 0 or 3), `--units modelica|raw|none`, `--units-hidden`, `--no-limits`, `--copy-library`
+   (not with `--single-file`), `--single-file`, `--force`.
 
 Examples, from the root of an OpenIPSL checkout on Windows:
 
@@ -92,14 +92,20 @@ platform (PE, ELF or Mach-O header) and the adapter prefix.
 4.2 Decided by rules, stated in the generated documentation:
 
 1. Port and parameter names that are not Modelica identifiers are rewritten (`circuitControls_OUT.v_bridge[0]`
-   becomes `circuitControls_OUT_v_bridge_0`); an output named like an input gets the suffix `_out`; keywords and the
-   names the block uses itself get a trailing underscore. The DLL's name stays in the description and in the port
-   table.
+   becomes `circuitControls_OUT_v_bridge_0`); an output named like an input gets the suffix `_out`; keywords, the
+   names the block uses itself and the predefined types, built-in functions and top-level libraries of Modelica
+   (`Real`, `sample`, `zeros`, `Modelica` and the like) get a trailing underscore; a port named like the block, the
+   package or the root library gets a number. The DLL's name stays in the description and in the port table.
+   `--package` and `--block` must be plain identifiers that are none of those names, and `--block` none of the
+   package's own classes; otherwise the tool stops with a message.
 2. A port of integer or float type is a `Real` connector (the adapter rounds and saturates the value); a
    `c_string_T` port is refused. A `c_string_T` parameter is a `String` parameter whose value the adapter does not
    use (the DLL keeps its default). A `real32_T` default or limit is written with the shortest decimal text that
-   gives the same `real32_T`.
-3. `min` and `max` attributes are written only when the declared range is proper and contains the default;
+   gives the same `real32_T`. `char_T` and `int8_T` are C's plain `char` in the standard's header, so their values
+   are read with the signedness the platform gives it (unsigned on ARM Linux, signed elsewhere), as the adapter
+   converts them. A default that is not a finite number is refused.
+3. `min` and `max` attributes are written only when the declared range is proper, finite and contains the default,
+   and, for an integer parameter, has whole-number bounds;
    otherwise the range is quoted in the description (`--no-limits` drops them all).
 4. Units: the DLL's unit text is in every description in square brackets, and by default (`--units modelica`) known
    spellings (`sec`, `Amps`, `kV`, `MW`, `Mvar`, `pu` as `1`, ...) become Modelica unit attributes on the connectors
