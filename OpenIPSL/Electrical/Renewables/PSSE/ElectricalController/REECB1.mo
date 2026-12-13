@@ -41,24 +41,15 @@ model REECB1 "Electrical control model for large scale photovoltaic"
     annotation (Placement(transformation(extent={{-162,56},{-142,76}})));
   Modelica.Blocks.Math.Add add1(k2=-1)
     annotation (Placement(transformation(extent={{-132,50},{-112,70}})));
-  Modelica.Blocks.Continuous.Integrator integrator(
-    k=Kqi,
-    initType=Modelica.Blocks.Types.Init.InitialState,
+  BaseClasses.PIwithNoVariableLimiter pI_No_Windup_notVariable(
+    K_P=Kqp,
+    K_I=Kqi,
+    V_RMAX=Vmax,
+    V_RMIN=Vmin,
     y_start=V0)
-    annotation (Placement(transformation(extent={{-94,10},{-74,30}})));
-  Modelica.Blocks.Math.Gain gain(k=Kqp)
-    annotation (Placement(transformation(extent={{-92,50},{-72,70}})));
-  Modelica.Blocks.Math.Add add2
-    annotation (Placement(transformation(extent={{-66,44},{-46,64}})));
-  Modelica.Blocks.Sources.RealExpression frzState(y=if Voltage_dip == 1 then 0
-         else 1) annotation (Placement(transformation(
-        extent={{-10,-10},{10,10}},
-        rotation=180,
-        origin={-112,2})));
-  Modelica.Blocks.Math.Product product2
-    annotation (Placement(transformation(extent={{-122,10},{-102,30}})));
-  Modelica.Blocks.Nonlinear.Limiter limiter2(uMax=Vmax, uMin=Vmin)
-    annotation (Placement(transformation(extent={{-38,44},{-18,64}})));
+    annotation (Placement(transformation(extent={{-84,52},{-64,72}})));
+  Modelica.Blocks.Sources.BooleanExpression VLogic(y=Voltage_dip == 1) "True during a voltage dip"
+    annotation (Placement(transformation(extent={{-124,84},{-104,104}})));
   Modelica.Blocks.Sources.BooleanConstant Vflag_logic(k=vflag)
     annotation (Placement(transformation(extent={{-58,-10},{-38,10}})));
   Modelica.Blocks.Logical.Switch VFlag
@@ -70,28 +61,20 @@ model REECB1 "Electrical control model for large scale photovoltaic"
     annotation (Placement(transformation(extent={{60,44},{80,64}})));
   Modelica.Blocks.Sources.RealExpression Vt_filt2(y=simpleLag.y)
     annotation (Placement(transformation(extent={{80,44},{60,24}})));
-  Modelica.Blocks.Math.Gain gain1(k=Kvp)
-    annotation (Placement(transformation(extent={{100,44},{120,64}})));
-  Modelica.Blocks.Continuous.Integrator integrator1(
-    k=Kvi,
-    initType=Modelica.Blocks.Types.Init.InitialState,
+  BaseClasses.PIwithVariableLimiter pI_No_Windup(
+    K_P=Kvp,
+    K_I=Kvi,
     y_start=-Iq0 - (-V0 + Vref0)*Kqv)
-    annotation (Placement(transformation(extent={{100,10},{120,30}})));
-  Modelica.Blocks.Math.Add add5
-    annotation (Placement(transformation(extent={{128,38},{148,58}})));
-  Modelica.Blocks.Math.Product product3
-    annotation (Placement(transformation(extent={{54,-10},{74,10}})));
+    annotation (Placement(transformation(extent={{104,46},{144,86}})));
   Modelica.Blocks.Sources.RealExpression frzState1(y=if Voltage_dip == 1 then 0
          else 1) annotation (Placement(transformation(
         extent={{-10,-10},{10,10}},
         origin={30,-6})));
-  Modelica.Blocks.Nonlinear.VariableLimiter variableLimiter2
-    annotation (Placement(transformation(extent={{162,38},{182,58}})));
   Modelica.Blocks.Sources.RealExpression IQMAX_(y=ccl.Iqmax) annotation (
       Placement(transformation(
         extent={{-10,10},{10,-10}},
         rotation=180,
-        origin={172,74})));
+        origin={172,104})));
   Modelica.Blocks.Sources.RealExpression IQMIN_(y=ccl.Iqmin) annotation (
       Placement(transformation(
         extent={{-10,-10},{10,10}},
@@ -244,19 +227,12 @@ equation
     annotation (Line(points={{-141,66},{-134,66}}, color={0,0,127}));
   connect(Qgen,add1. u2) annotation (Line(points={{-320,0},{-134,0},{-134,54}},
         color={0,0,127}));
-  connect(gain.y,add2. u1)
-    annotation (Line(points={{-71,60},{-68,60}}, color={0,0,127}));
-  connect(integrator.y,add2. u2)
-    annotation (Line(points={{-73,20},{-70,20},{-70,48},{-68,48}},
-                                                        color={0,0,127}));
-  connect(product2.y,integrator. u)
-    annotation (Line(points={{-101,20},{-96,20}},color={0,0,127}));
-  connect(frzState.y,product2. u2) annotation (Line(points={{-123,2},{-128,2},{-128,
-          14},{-124,14}}, color={0,0,127}));
-  connect(add2.y,limiter2. u)
-    annotation (Line(points={{-45,54},{-40,54}}, color={0,0,127}));
-  connect(limiter2.y,VFlag. u1) annotation (Line(points={{-17,54},{-16,54},{-16,
-          62},{-4,62}}, color={0,0,127}));
+  connect(add1.y, pI_No_Windup_notVariable.u) annotation (Line(points={{-111,60},{-98,60},{-98,56},{-86,56}},
+        color={0,0,127}));
+  connect(VLogic.y, pI_No_Windup_notVariable.voltage_dip) annotation (Line(points={{-103,94},{-94,94},{-94,68},
+          {-86,68}}, color={255,0,255}));
+  connect(pI_No_Windup_notVariable.y, VFlag.u1)
+    annotation (Line(points={{-63,62},{-4,62}}, color={0,0,127}));
   connect(Vflag_logic.y,VFlag. u2) annotation (Line(points={{-37,0},{-14,0},{-14,
           54},{-4,54}}, color={255,0,255}));
   connect(limiter3.y,add4. u1) annotation (Line(points={{49,54},{54,54},{54,60},
@@ -265,24 +241,18 @@ equation
           {58,48}}, color={0,0,127}));
   connect(VFlag.y,limiter3. u)
     annotation (Line(points={{19,54},{26,54}}, color={0,0,127}));
-  connect(gain1.y,add5. u1) annotation (Line(points={{121,54},{126,54}},
-                color={0,0,127}));
-  connect(integrator1.y,add5. u2) annotation (Line(points={{121,20},{126,20},{126,
-          42}}, color={0,0,127}));
-  connect(frzState1.y,product3. u2) annotation (Line(points={{41,-6},{52,-6}},
-                        color={0,0,127}));
-  connect(product3.y,integrator1. u) annotation (Line(points={{75,0},{90,0},{90,
-          20},{98,20}}, color={0,0,127}));
-  connect(add5.y,variableLimiter2. u)
-    annotation (Line(points={{149,48},{160,48}}, color={0,0,127}));
-  connect(IQMAX_.y,variableLimiter2. limit1) annotation (Line(points={{161,74},{
-          154,74},{154,56},{160,56}}, color={0,0,127}));
-  connect(variableLimiter2.y,QFlag. u1)
-    annotation (Line(points={{183,48},{198,48},{198,22}}, color={0,0,127}));
+  connect(add4.y, pI_No_Windup.u)
+    annotation (Line(points={{81,54},{100,54}}, color={0,0,127}));
+  connect(VLogic.y, pI_No_Windup.voltage_dip) annotation (Line(points={{-103,94},{90,94},{90,78},{100,78}},
+        color={255,0,255}));
+  connect(IQMAX_.y, pI_No_Windup.limit1) annotation (Line(points={{161,104},{136,104},{136,90}},
+        color={0,0,127}));
+  connect(pI_No_Windup.y, QFlag.u1) annotation (Line(points={{146,66},{190,66},{190,22},{198,22}},
+        color={0,0,127}));
   connect(QFLAG.y,QFlag. u2) annotation (Line(points={{181,-4},{186,-4},{186,14},
           {198,14}}, color={255,0,255}));
-  connect(IQMIN_.y,variableLimiter2. limit2) annotation (Line(points={{161,24},{
-          154,24},{154,40},{160,40}}, color={0,0,127}));
+  connect(IQMIN_.y, pI_No_Windup.limit2) annotation (Line(points={{161,24},{136,24},{136,42}},
+        color={0,0,127}));
   connect(add6.y,variableLimiter. u)
     annotation (Line(points={{251,80},{262,80}}, color={0,0,127}));
   connect(IQMIN.y,variableLimiter. limit2) annotation (Line(points={{263,60},{256,
@@ -309,9 +279,8 @@ equation
           {190,-92},{190,6},{198,6}}, color={0,0,127}));
   connect(product4.y,integrator2. u)
     annotation (Line(points={{119,-70},{132,-70}}, color={0,0,127}));
-  connect(product4.u1,product3. u2) annotation (Line(points={{96,-64},{84,-64},{
-          84,-34},{46,-34},{46,-6},{52,-6}},
-                                        color={0,0,127}));
+  connect(frzState1.y, product4.u1) annotation (Line(points={{41,-6},{84,-6},{84,-64},{96,-64}},
+        color={0,0,127}));
   connect(IPMIN.y,variableLimiter1. limit2) annotation (Line(points={{53,-200},{
           34,-200},{34,-178},{52,-178}}, color={0,0,127}));
   connect(IPMAX.y,variableLimiter1. limit1) annotation (Line(points={{53,-140},{
@@ -350,14 +319,6 @@ equation
                      color={0,0,127}));
   connect(ccl.Ipcmd, Ipcmd) annotation (Line(points={{282,-35},{292,-35},{292,-170},{310,-170}},
                       color={0,0,127}));
-  connect(product2.u1, add1.y) annotation (Line(points={{-124,26},{-128,26},{-128,
-          40},{-111,40},{-111,60}}, color={0,0,127}));
-  connect(gain.u, integrator.u) annotation (Line(points={{-94,60},{-98,60},{-98,
-          20},{-96,20}}, color={0,0,127}));
-  connect(product3.u1, add4.y) annotation (Line(points={{52,6},{50,6},{50,8},{46,
-          8},{46,20},{84,20},{84,54},{81,54}}, color={0,0,127}));
-  connect(gain1.u, integrator1.u) annotation (Line(points={{98,54},{90,54},{90,20},
-          {98,20}}, color={0,0,127}));
   connect(frzState2.y, product6.u1) annotation (Line(points={{-219,-130},{-204,-130},
           {-204,-160},{-192,-160}}, color={0,0,127}));
   connect(limiter7.y, product6.u2) annotation (Line(points={{-219,-166},{-212,-166},
@@ -382,6 +343,14 @@ In terms of connectivity with other components to form the renewable source, the
 (for instance REGCA1), and two more that can either be constant values from the power flow initialization or come from the connection to the plant controller.
 The three REECB1 inputs that take in values from the output of the inverter model
 are Vt, Pgen, and Qgen while the two inputs that could potentially be constant valued or come from the plant controller are Pref, and Qext.
+</p>
+<p>
+The two PI controllers have non-windup limits, as in the block diagram of PSS&reg;E's REECB1: the reactive power PI
+(<a href=\"modelica://OpenIPSL.Electrical.Renewables.PSSE.ElectricalController.BaseClasses.PIwithNoVariableLimiter\">PIwithNoVariableLimiter</a>,
+gains <code>Kqp</code> and <code>Kqi</code>) between <code>Vmin</code> and <code>Vmax</code>, and the voltage PI
+(<a href=\"modelica://OpenIPSL.Electrical.Renewables.PSSE.ElectricalController.BaseClasses.PIwithVariableLimiter\">PIwithVariableLimiter</a>,
+gains <code>Kvp</code> and <code>Kvi</code>) between <code>Iqmin</code> and <code>Iqmax</code> of the current limit logic.
+Both hold their integral states during a voltage dip.
 </p>
 <p>The modelling of such devices is based, mainly, on the following references:</p>
 <ul>
