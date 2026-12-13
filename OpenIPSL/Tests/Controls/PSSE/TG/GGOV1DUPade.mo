@@ -5,14 +5,13 @@ model GGOV1DUPade "SMIB system to test GGOV1DU with the Pade delay option and no
 <p>
 The test <a href=\"modelica://OpenIPSL.Tests.Controls.PSSE.TG.GGOV1DU\">GGOV1DU</a> with the parameter <code>delay</code>
 of the governor set to \"Pade Delay\".
-Its transport lag is <code>Teng = 0</code>, so no Pade approximation is used and the signal passes through without delay:
-the results are the same as those of the test GGOV1DU.
+Its transport lag is <code>Teng = 0</code>, so no Pade approximation is used and the signal passes through without delay.
 </p>
-<p>Variables of interest:</p>
-<ul>
-<li><code>gGOV1DU.PMECH</code></li>
-<li><code>gENROU.PELEC</code></li>
-<li><code>gENROU.SPEED</code></li>
-</ul>
+<p>
+Simulate this test and <a href=\"modelica://OpenIPSL.Tests.Controls.PSSE.TG.GGOV1DU\">GGOV1DU</a> for 10 seconds each, and plot the same variable of both in one diagram:
+<code>gENROU.SPEED</code>, <code>gENROU.delta</code> and <code>gGOV1DU.PMECH</code>. What to expect: the curves of the two tests
+coincide, because without a transport lag the choice of <code>delay</code> has no effect. To see the effect of the approximation, compare
+the tests <a href=\"modelica://OpenIPSL.Tests.Controls.PSSE.TG.GGOV1Pade\">GGOV1Pade</a> and <a href=\"modelica://OpenIPSL.Tests.Controls.PSSE.TG.GGOV1\">GGOV1</a>, where <code>Teng</code> is 0.5 s.
+</p>
 </html>"));
 end GGOV1DUPade;
