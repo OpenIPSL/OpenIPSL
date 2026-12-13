@@ -29,11 +29,16 @@ model CurrentLimitLogicREECB "Current Limit Logic for REECB"
         origin={60,-110})));
   Modelica.Blocks.Interfaces.BooleanInput Pqflag "Priority to reactive current (false) or active current (true)." annotation (Placement(transformation(extent={{-140,-20},{-100,20}})));
 
+  OpenIPSL.Types.PerUnit Ipre "Square of the current left by the priority axis: Imax^2 - Iqcmd^2 (Q priority) or Imax^2 - Ipcmd^2 (P priority)";
+  OpenIPSL.Types.PerUnit Ipost "Current left for the other axis, sqrt(Ipre), zero when Ipre is negative";
+
 equation
 
-  Ipmax = if Pqflag == true then Imax else sqrt(Imax^2 - Iqcmd^2);
+  Ipre = if Pqflag == true then Imax^2 - Ipcmd^2 else Imax^2 - Iqcmd^2;
+  Ipost = noEvent(if Ipre > 0 then sqrt(Ipre) else 0) "Ipre is zero when the priority command is at Imax: noEvent keeps a solver iterate below zero out of sqrt";
+  Ipmax = if Pqflag == true then Imax else Ipost;
   Ipmin = 0;
-  Iqmax = if Pqflag == true then sqrt(Imax^2 - Ipcmd^2) else Imax;
+  Iqmax = if Pqflag == true then Ipost else Imax;
   Iqmin = -Iqmax;
 
   annotation (Icon(graphics={
@@ -62,18 +67,27 @@ equation
           textColor={28,108,200},
           textString="IPCMD")}),
     Documentation(info="<html>
-The pseudo-code for the current limit logic in the REECB electrical controller detailed below:
+The pseudo-code for the current limit logic in the REECB electrical controller detailed below. Ipre is exactly zero
+whenever the priority command is at Imax; <code>noEvent</code> keeps a solver iterate just below zero out of
+<code>sqrt</code>.
 <pre>
 <code>
 if Pqflag = true:
+   Ipre = Imax^2 - Ipcmd^2;
+else:
+   Ipre = Imax^2 - Iqcmd^2;
+
+Ipost = noEvent(if Ipre &gt; 0 then sqrt(Ipre) else 0);
+
+if Pqflag = true:
    Ipmax = Imax;
    Ipmin = 0;
-   Iqmax = sqrt(Imax^2 - Ipcmd^2);
+   Iqmax = Ipost;
    Iqmin = -Iqmax;
 end
 
 if Pqflag = false:
-   Ipmax = sqrt(Imax^2 - Iqcmd^2);
+   Ipmax = Ipost;
    Ipmin = 0;
    Iqmax = Imax;
    Iqmin = -Iqmax;
