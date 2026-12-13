@@ -71,14 +71,17 @@ proves that the package committed to OpenIPSL is the generator's output for the 
    fields, the base sample time, the mode, every port (name, description, unit, data type, width), every parameter
    (name, group, description, unit, data type, `FixedValue`, default, minimum, maximum) and the three state counts.
    It does not depend on the platform, the compiler or the file, so the builds of one model for Windows, Linux and
-   macOS have one fingerprint, and the generated text is the same from each of them.
+   macOS have one fingerprint, and the generated text is the same from each of them. The one exception is a
+   `char_T` or `int8_T` default or limit above 127 (4.2 item 2): C itself reads that byte differently where plain
+   `char` is unsigned, so the fingerprint follows.
 3. Every generated class is stamped with the generator's version and the fingerprint. There is no date in the
    stamp: generating twice gives the same files.
 4. At initialization the generated block asserts the four counts against the library it is linked to, so a library
    of another model stops the simulation before the first step, with both sets of counts in the message.
 5. `--check` regenerates in memory with the options given and compares with the package on disk. Exit code 0 when
    every file is the generator's output, 1 otherwise, with the list of files that differ. Give it the same options
-   as the generation.
+   as the generation. A `Resources` folder is not text of the generator and is left out, except with
+   `--copy-library`: then the copied library, and its import library, must be the files given.
 
 ## 4. What the generator reads from `Model_Info`, and what it cannot know
 
@@ -103,7 +106,8 @@ platform (PE, ELF or Mach-O header) and the adapter prefix.
    use (the DLL keeps its default). A `real32_T` default or limit is written with the shortest decimal text that
    gives the same `real32_T`. `char_T` and `int8_T` are C's plain `char` in the standard's header, so their values
    are read with the signedness the platform gives it (unsigned on ARM Linux, signed elsewhere), as the adapter
-   converts them. A default that is not a finite number is refused.
+   converts them. A default that is not a finite number is refused, and so
+   are a port of unknown type or of a width below one and a base sample time that is not finite and above zero.
 3. `min` and `max` attributes are written only when the declared range is proper, finite and contains the default,
    and, for an integer parameter, has whole-number bounds;
    otherwise the range is quoted in the description (`--no-limits` drops them all).

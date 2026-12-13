@@ -32,7 +32,8 @@ Output: a Modelica package <out>/<Package>/ with
 
 Every generated class is stamped with the generator's version and the Model_Info fingerprint: the SHA-256 of the
 canonical JSON of Model_Info (names, types, widths, units, defaults, limits, counts, sample time). The fingerprint
-and the generated text are the same on every platform. A library is identified by its counts and its fingerprint,
+and the generated text are the same on every platform (one exception: a char_T or int8_T value above 127, which C
+reads differently where plain char is unsigned). A library is identified by its counts and its fingerprint,
 never by ModelName and ModelVersion: two different models may carry the same name and version.
 
 Standard library only, Python 3.8 or newer.
@@ -216,6 +217,8 @@ def info_from_library(path):
         return getattr(u, field[dtype])
 
     def signals(ptr, count):
+        if count < 0 or (count > 0 and not ptr):
+            raise GenError("Model_Info gives %d ports%s" % (count, " and no port table" if count > 0 else ""))
         return [{"Name": text(ptr[k].Name), "Description": text(ptr[k].Description), "Unit": text(ptr[k].Unit),
                  "DataType": int(ptr[k].DataType), "Width": int(ptr[k].Width)} for k in range(count)]
 
@@ -241,6 +244,9 @@ def info_from_library(path):
     info["InputPortsInfo"] = signals(i.InputPortsInfo, i.NumInputPorts)
     info["OutputPortsInfo"] = signals(i.OutputPortsInfo, i.NumOutputPorts)
     params = []
+    if i.NumParameters < 0 or (i.NumParameters > 0 and not i.ParametersInfo):
+        raise GenError("Model_Info gives %d parameters%s"
+                       % (i.NumParameters, " and no parameter table" if i.NumParameters > 0 else ""))
     for k in range(i.NumParameters):
         p = i.ParametersInfo[k]
         d = {"Name": text(p.Name), "GroupName": text(p.GroupName), "Description": text(p.Description),
@@ -364,6 +370,10 @@ class Port:
     def __init__(self, kind, p, used, mode):
         self.kind = kind
         self.dll = p["Name"]
+        if p["DataType"] not in TYPES:
+            raise GenError("port %s: unknown TB 958 data type %s" % (self.dll, p["DataType"]))
+        if int(p["Width"]) < 1:
+            raise GenError("port %s: width %s; the adapter needs a width of one or more" % (self.dll, p["Width"]))
         self.name = sanitize(p["Name"], used)
         self.desc = p.get("Description") or ""
         self.unit = p.get("Unit") or ""
@@ -381,6 +391,8 @@ class Param:
         self.group = p.get("GroupName") or ""
         self.unit = p.get("Unit") or ""
         self.type = p["DataType"]
+        if self.type not in TYPES:
+            raise GenError("parameter %s: unknown TB 958 data type %s" % (self.dll, self.type))
         self.mtype = TYPES[self.type][1]
         self.uattr = unit_attr(self.unit, mode) if self.type in (8, 9) else None
         self.fixed = int(p.get("FixedValue") or 0)
@@ -458,6 +470,9 @@ class Model:
         self.params = [Param(p, pused, opts.units, not opts.no_limits) for p in info["ParametersInfo"]]
         self.np = len(self.params)
         self.Ts = float(info["FixedStepBaseSampleTime"])
+        if not (math.isfinite(self.Ts) and self.Ts > 0):
+            raise GenError("FixedStepBaseSampleTime is %r: the sampled block needs a finite sample time above zero"
+                           % info["FixedStepBaseSampleTime"])
         self.mode = int(info.get("EMT_RMS_Mode") or 0)
         self.simToolMode = {1: 1, 2: 2, 3: 1}.get(self.mode, 1)
         if opts.mode:
@@ -822,7 +837,7 @@ def gen_block(m):
                 parts.append(vector(p.name, p.width))
         if run:
             parts.append("{%s}" % ", ".join(run))
-        uexpr = "cat(1, %s)" % ", ".join(parts)
+        uexpr = "cat(1, %s)" % ", ".join(parts) if len(parts) > 1 else parts[0]
     yeq = ""
     for p in m.outputs:
         if p.width == 1:
@@ -1048,6 +1063,16 @@ def check_package(m, target, opts):
             for name in names:
                 found.add(name if rel == "." else rel + "/" + name)
     out = []
+    if opts.copy_library and not opts.single_file:
+        # the text is compared below; the copied library must be the file given
+        stem = os.path.splitext(m.library_file)[0]
+        for src in [m.library_file] + [stem + ext for ext in (".lib", ".dll.a") if os.path.exists(stem + ext)]:
+            rel = "Resources/Library/%s/%s" % (m.platform, os.path.basename(src))
+            dst = os.path.join(target, rel.replace("/", os.sep))
+            if not os.path.isfile(dst):
+                out.append("missing on disk: %s" % rel)
+            elif open(dst, "rb").read() != open(src, "rb").read():
+                out.append("differs: %s (not the file given)" % rel)
     for rel in sorted(set(expected) - found):
         out.append("missing on disk: %s" % rel)
     for rel in sorted(found - set(expected)):
