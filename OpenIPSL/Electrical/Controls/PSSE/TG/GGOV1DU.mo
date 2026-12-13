@@ -213,8 +213,8 @@ Finally, the variable <code>Dm</code> should also be set to a number greater tha
 </p>
 </blockquote>
 <p>
-The transport lag <code>Teng</code> of this model has been verified against PSS&reg;E, together with a limit of PSS&reg;E
-on long lags: see the section &quot;Transport lag Teng against PSS&reg;E&quot; of
+The transport lag <code>Teng</code> is part of the turbine model that GGOV1 and GGOV1DU share. It has been verified
+against PSS&reg;E in GGOV1, not separately in GGOV1DU, together with a limit of PSS&reg;E on long lags: see the section &quot;Transport lag Teng against PSS&reg;E&quot; of
 <a href=\"modelica://OpenIPSL.Electrical.Controls.PSSE.TG.GGOV1\">GGOV1</a>.
 </p>
 </html>", revisions="<html>

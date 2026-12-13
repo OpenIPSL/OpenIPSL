@@ -95,6 +95,7 @@ initial equation
   s90 = fsr0;
   fsr0 = (Pmech0 + Dm) / Kturb + Wfnl;
 equation
+  assert(Teng >= 0, "GGOV1: the transport lag Teng must not be negative (0 for no lag)");
   connect(s4.y, add5.u2) annotation (
     Line(points={{161,-40},{166,-40},{166,-6},{172,-6}}, color = {0, 0, 127}, smooth = Smooth.None));
   connect(product.y, add4.u1) annotation (
@@ -168,8 +169,9 @@ Turbine dynamic system for the general purpose Turbine/Governor models GGOV1 and
 </blockquote>
 <h5>Linearisation</h5>
 <p>
-If one wants to use this model in combination with linear analysis then the parameter <code>delay</code>
-needs to get changed to \"Pade Delay\".
+If one wants to use this model with <code>Teng</code> greater than 0 in combination with linear analysis then the
+parameter <code>delay</code> needs to get changed to \"Pade Delay\". With <code>Teng = 0</code> the model has no delay
+and either option can be linearised.
 The fixed delay, <code>delay(u, Teng)</code>, has no finite-dimensional linearisation: depending on the tool,
 linearisation fails or returns a state matrix that does not describe the delay.
 </p>
@@ -198,7 +200,7 @@ When <code>Teng = 0</code> the signal passes through without delay and no
 state is added, whichever <code>delay</code> is chosen: a delay of zero length has no Pade approximation, and some tools
 reject <code>delay(u, 0)</code>. Since <code>Teng</code> decides which of these blocks is present, it is a structural
 parameter: its value is fixed when the model is translated, and a new value of <code>Teng</code> needs a new
-translation.
+translation. A negative <code>Teng</code> stops the model with an error.
 </p>
 <p>
 The transport lag <code>Teng</code> of this model has been verified against PSS&reg;E, together with a limit of PSS&reg;E
