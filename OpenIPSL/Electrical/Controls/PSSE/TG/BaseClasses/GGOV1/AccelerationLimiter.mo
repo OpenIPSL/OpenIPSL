@@ -100,15 +100,16 @@ the derivative of <code>SPEED</code> filtered with the time constant <code>Ta</c
 <p>
 <code>FSR</code> is the output of the low value select before the limits <code>Vmin</code> and <code>Vmax</code>, and its value of the
 time step before is the output of the first-order lag <code>fsrLag</code> with the time constant <code>DELT</code>. While the limiter is
-the signal selected, <code>FSR = FSRA</code>, and the lag makes the fuel stroke move at the rate
+the signal selected, <code>FSR = FSRA</code>, and the output of the lag moves at the rate
 </p>
 <blockquote>
 <p>
-d<code>FSR</code>/dt = <code>Ka (ASET - a)</code>,
+d<code>fsrLag.y</code>/dt = <code>Ka (ASET - a)</code>,
 </p>
 </blockquote>
 <p>
-whatever the value of <code>DELT</code>: down when the acceleration is above <code>ASET</code>, up when it is below. The lag is needed: with
+whatever the value of <code>DELT</code>: down when the acceleration is above <code>ASET</code>, up when it is below. The fuel stroke
+<code>FSR</code> moves with it, ahead by <code>Ka DELT (ASET - a)</code> only. The lag is needed: with
 <code>FSR</code> of the same instant the equation of the selected limiter would be <code>FSR = FSR + Ka DELT (ASET - a)</code>, which has no
 solution when <code>a</code> differs from <code>ASET</code>.
 </p>
@@ -125,11 +126,11 @@ A smaller <code>DELT</code> gives a closer result: when the fuel stroke starts t
 </p>
 <table cellspacing=\"1\" cellpadding=\"2\" border=\"1\">
 <tr><th></th><th>0.1 ms</th><th>1 ms</th><th>2 ms</th><th>5 ms</th></tr>
-<tr><td>This model with <code>DELT</code> of</td><td>4.8e-5</td><td>4.3e-4</td><td>-</td><td>2.1e-3</td></tr>
-<tr><td>PSS&reg;E at a step of</td><td>-</td><td>8.8e-5</td><td>1.6e-4</td><td>4.1e-4</td></tr>
+<tr><td>This model with <code>DELT</code> of</td><td>2.8e-5</td><td>4.1e-4</td><td>-</td><td>2.1e-3</td></tr>
+<tr><td>PSS&reg;E at a step of</td><td>-</td><td>6.1e-5</td><td>1.4e-4</td><td>3.8e-4</td></tr>
 </table>
 <p>
-With the default of 1 ms the model is as close to this run as PSS&reg;E itself is at a step of 5 ms.
+With the default of 1 ms the model is about as close to this run as PSS&reg;E itself is at a step of 5 ms.
 </p>
 </html>", revisions="<html>
 <table cellspacing=\"1\" cellpadding=\"1\" border=\"1\"><tr>

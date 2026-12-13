@@ -223,7 +223,7 @@ The integrators of the speed governor and of the load limiter follow the output 
 <a href=\"modelica://OpenIPSL.Electrical.Controls.PSSE.TG.BaseClasses.GGOV1.TrackingIntegrator\">TrackingIntegrator</a>.
 They follow it after the limits <code>Vmin</code> and <code>Vmax</code>; the acceleration limiter and the droop feedback
 <code>Rselect</code> = -2 take it before these limits. While the acceleration limiter is selected, the fuel stroke moves at the rate
-<code>Ka</code> (<code>Aset</code> - acceleration), see
+<code>Ka</code> (<code>Aset</code> - acceleration), apart from a term proportional to <code>DELT</code>, see
 <a href=\"modelica://OpenIPSL.Electrical.Controls.PSSE.TG.BaseClasses.GGOV1.AccelerationLimiter\">AccelerationLimiter</a>.
 </p>
 <p>
