@@ -1,4 +1,4 @@
-within OpenIPSL.Examples.LinearizationWithDelays.Functions;
+within OpenIPSL.Examples.LinearizationWithDelays.Analysis;
 function LinearizeAndCompare "Dymola only: linearize PlantPadeDelay, print its modes, and simulate the linear model against the nonlinear plants"
   extends Modelica.Icons.Function;
   input String plantModel="OpenIPSL.Examples.LinearizationWithDelays.PlantPadeDelay" "Nonlinear plant to linearize";
@@ -23,7 +23,7 @@ protected
 algorithm
   Modelica.Utilities.Streams.print("Linearized " + plantModel + ": " + String(nx) + " states, "
     + String(nu) + " input(s), " + String(ny) + " output(s).");
-  (ev, nZero) := printModes(ss.A);
+  (ev, nZero) := Functions.printModes(ss.A);
   k := 0;
   for i in 1:nx loop
     for j in 1:nx loop
@@ -98,7 +98,7 @@ To run it, right-click on the function in the package browser, select <em>Call F
 or type in the command line:
 </p>
 <blockquote><pre>
-OpenIPSL.Examples.LinearizationWithDelays.Functions.LinearizeAndCompare();
+OpenIPSL.Examples.LinearizationWithDelays.Analysis.LinearizeAndCompare();
 </pre></blockquote>
 <p>
 Linearizing <a href=\"modelica://OpenIPSL.Examples.LinearizationWithDelays.PlantFixedDelay\">PlantFixedDelay</a> with

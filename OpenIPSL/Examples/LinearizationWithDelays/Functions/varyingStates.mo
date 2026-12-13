@@ -23,7 +23,7 @@ zero eigenvalue and changes no other. In
 states of the infinite bus (<code>gENCLS.delta</code>, <code>gENCLS.omega</code>, <code>gENCLS.eq</code>) and
 <code>gGOV1.gGOV1_Power.s1.x</code> and <code>gGOV1.gGOV1_Power.s7.y</code>. The analysis of Modelica_LinearSystems2 stops
 when the three of the infinite bus are kept (see
-<a href=\"modelica://OpenIPSL.Examples.LinearizationWithDelays.Functions.FullAnalysis\">FullAnalysis</a>). Uses only the
+<a href=\"modelica://OpenIPSL.Examples.LinearizationWithDelays.Analysis.FullAnalysis\">FullAnalysis</a>). Uses only the
 Modelica Standard Library.
 </p>
 </html>"));

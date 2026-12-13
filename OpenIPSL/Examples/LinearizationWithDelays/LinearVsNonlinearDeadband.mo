@@ -91,7 +91,7 @@ simulation of these four variables are one column of the table in the Readme:
 </ul>
 <p>
 Change <code>dPstep</code> to 0.1, 0.3, 0.5 and 1.0 pu for the other columns. The scripts of the three tools, and
-<a href=\"modelica://OpenIPSL.Examples.LinearizationWithDelays.Functions.DeadbandStudy\">Functions.DeadbandStudy</a> in Dymola,
+<a href=\"modelica://OpenIPSL.Examples.LinearizationWithDelays.Analysis.DeadbandStudy\">Analysis.DeadbandStudy</a> in Dymola,
 do this and print the table.
 </p>
 </html>"));

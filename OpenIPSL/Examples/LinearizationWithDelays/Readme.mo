@@ -40,10 +40,10 @@ OpenIPSL.Examples.LinearizationWithDelays.Functions.printModes(ABCD[1:21, 1:21])
 <p><strong>4. Compare the linear model with the nonlinear plants.</strong>
 Simulate <a href=\"modelica://OpenIPSL.Examples.LinearizationWithDelays.LinearVsNonlinear\">LinearVsNonlinear</a>, which uses
 the stored record, or let the function
-<a href=\"modelica://OpenIPSL.Examples.LinearizationWithDelays.Functions.LinearizeAndCompare\">Functions.LinearizeAndCompare</a>
+<a href=\"modelica://OpenIPSL.Examples.LinearizationWithDelays.Analysis.LinearizeAndCompare\">Analysis.LinearizeAndCompare</a>
 do steps 2 and 4 at once: in the package browser, right-click it and choose Call Function, or type</p>
 <blockquote><pre>
-OpenIPSL.Examples.LinearizationWithDelays.Functions.LinearizeAndCompare();
+OpenIPSL.Examples.LinearizationWithDelays.Analysis.LinearizeAndCompare();
 </pre></blockquote>
 <p>
 It linearizes the plant with <code>Modelica_LinearSystems2.ModelAnalysis.Linearize</code>, prints the modes, simulates
@@ -52,8 +52,8 @@ the simulation), and plots SPEED, PMECH and PELEC of the three models. Its input
 model, or the stored record.</p>
 
 <p><strong>5. The full analysis of Modelica_LinearSystems2.</strong> Call
-<a href=\"modelica://OpenIPSL.Examples.LinearizationWithDelays.Functions.FullAnalysis\">Functions.FullAnalysis</a> (Call
-Function..., or <code>OpenIPSL.Examples.LinearizationWithDelays.Functions.FullAnalysis();</code>). It writes an HTML report
+<a href=\"modelica://OpenIPSL.Examples.LinearizationWithDelays.Analysis.FullAnalysis\">Analysis.FullAnalysis</a> (Call
+Function..., or <code>OpenIPSL.Examples.LinearizationWithDelays.Analysis.FullAnalysis();</code>). It writes an HTML report
 in the working directory: each eigenvalue with its time constant or frequency and damping, whether it is controllable and
 observable, the states it involves most, the invariant zeros, and plots of the poles and zeros and of the step and
 frequency responses. It calls the analysis of Modelica_LinearSystems2 without the states whose rows of <code>A</code> and
@@ -73,10 +73,10 @@ holds the names), or write a new record that extends
 <code>linearData</code> of <code>LinearVsNonlinear</code> with it.</p>
 
 <p><strong>7. The deadband study.</strong> Call
-<a href=\"modelica://OpenIPSL.Examples.LinearizationWithDelays.Functions.DeadbandStudy\">Functions.DeadbandStudy</a> with Call
+<a href=\"modelica://OpenIPSL.Examples.LinearizationWithDelays.Analysis.DeadbandStudy\">Analysis.DeadbandStudy</a> with Call
 Function..., or type in the command window</p>
 <blockquote><pre>
-OpenIPSL.Examples.LinearizationWithDelays.Functions.DeadbandStudy();
+OpenIPSL.Examples.LinearizationWithDelays.Analysis.DeadbandStudy();
 </pre></blockquote>
 <p>
 It linearizes the plant without and with a deadband of 0.0006 pu and prints the modes of both, then
@@ -151,14 +151,17 @@ Modelica model, and <code>python</code> in place of <code>modelica</code> writes
 <h4>The application case in Wolfram System Modeler</h4>
 <p>
 Tested with System Modeler 15.0 and its Wolfram Language functions (<code>SystemModelSimulate</code>,
-<code>SystemModelLinearize</code>). The script <code>Resources/scripts/LinearizationWithDelays/SystemModeler/LinearizationWithDelays.wls</code>
-of the library carries the steps. Run it from a command prompt with</p>
+<code>SystemModelLinearize</code>). Two files in the folder <code>Resources/scripts/LinearizationWithDelays/SystemModeler</code>
+of the library carry the same steps; each takes about 7 minutes:</p>
+<ul>
+<li><code>LinearizationWithDelays.nb</code>, a Mathematica notebook with one section per step: open it, set the two paths of its
+first input cell (the <code>package.mo</code> of OpenIPSL and a work folder) and choose Evaluation &gt; Evaluate Notebook;</li>
+<li><code>LinearizationWithDelays.wls</code>, a script that runs them all from a command prompt:</li>
+</ul>
 <blockquote><pre>
 wolframscript -file LinearizationWithDelays.wls C:/path/to/OpenIPSL/package.mo C:/path/to/a/work/folder
 </pre></blockquote>
-<p>or evaluate it in a Mathematica notebook after setting <code>openipslPackage</code> and <code>workFolder</code>; the figures
-are shown in the notebook and written as PNG files to the work folder. The time simulations of step 1 run in the
-Simulation Center as well.</p>
+<p>Both write the figures as PNG files to the work folder. The time simulations of step 1 run in the Simulation Center as well.</p>
 <ol>
 <li><strong>Time simulation</strong> of
 <a href=\"modelica://OpenIPSL.Examples.LinearizationWithDelays.CompareDelayVariants\">CompareDelayVariants</a>.</li>
@@ -291,7 +294,7 @@ the plant with <code>db = 0</code>, for load steps of increasing size (the three
 </table>
 <p>
 To obtain this table, call
-<a href=\"modelica://OpenIPSL.Examples.LinearizationWithDelays.Functions.DeadbandStudy\">Functions.DeadbandStudy</a> in Dymola,
+<a href=\"modelica://OpenIPSL.Examples.LinearizationWithDelays.Analysis.DeadbandStudy\">Analysis.DeadbandStudy</a> in Dymola,
 or run the script of OpenModelica or System Modeler (the last step of each). In any tool, one column is a simulation of
 <a href=\"modelica://OpenIPSL.Examples.LinearizationWithDelays.LinearVsNonlinearDeadband\">LinearVsNonlinearDeadband</a> with
 that <code>dPstep</code>: the four rows are the last values of <code>largestSpeed</code>, <code>errorDeadband</code>,

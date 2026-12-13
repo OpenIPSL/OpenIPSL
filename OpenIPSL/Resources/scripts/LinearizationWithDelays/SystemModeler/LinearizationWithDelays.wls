@@ -6,8 +6,8 @@
 
    Run it from a command prompt with
      wolframscript -file LinearizationWithDelays.wls C:/path/to/OpenIPSL/package.mo C:/path/to/a/work/folder
-   or evaluate it in a Mathematica notebook after setting openipslPackage and workFolder below.
-   The figures are shown in a notebook and written as PNG files to the work folder. *)
+   The run takes about 7 minutes. The figures are written as PNG files to the work folder. The notebook
+   LinearizationWithDelays.nb of this folder has the same steps, one by one, and shows the figures. *)
 
 Needs["WSMLink`"];
 
@@ -16,11 +16,18 @@ If[Length[$ScriptCommandLine] >= 3,
   openipslPackage = $ScriptCommandLine[[2]]; workFolder = $ScriptCommandLine[[3]]];
 If[!StringQ[openipslPackage], openipslPackage = "C:/path/to/OpenIPSL/package.mo"];
 If[!StringQ[workFolder], workFolder = "C:/path/to/a/work/folder"];
+stopScript[] := If[Length[$ScriptCommandLine] >= 1, Exit[1], Abort[]];
+If[!FileExistsQ[openipslPackage], Print["Stopped: there is no file ", openipslPackage, "."]; stopScript[]];
+If[!DirectoryQ[workFolder], CreateDirectory[workFolder, CreateIntermediateDirectories -> True]];
 Import[ExpandFileName[openipslPackage]];
 pkg = "OpenIPSL.Examples.LinearizationWithDelays.";
 loadModel[name_String] := Module[{m = SystemModel[name]},
-  Do[If[StringQ[m["ModelName"]], Break[]]; Pause[1]; m = SystemModel[name], {60}]; m];
+  Do[If[StringQ[m["ModelName"]], Break[]]; Pause[1]; m = SystemModel[name], {60}];
+  If[!StringQ[m["ModelName"]], Print["Stopped: System Modeler did not load ", name, " (OpenIPSL: ", openipslPackage, ")."];
+    stopScript[]];
+  m];
 plotVars[sim_, vars_] := SystemModelPlot[sim, vars, PlotRange -> All, ImageSize -> 600];
+printTable[t_] := Print[If[$Notebooks, t, ToString[t, OutputForm, PageWidth -> Infinity]]];
 show[name_String, g_] := (If[$Notebooks, Print[g]];
   Export[FileNameJoin[{workFolder, name <> ".png"}], g]);
 modes[a_] := Module[{ev = SortBy[Select[Eigenvalues[N[a]], Abs[#] > 1*^-9 &], -Re[#] &]},
@@ -47,13 +54,13 @@ operatingPoint[plant_] := Module[{run, names},
    linear model without the delay loop: the delay has no linearization. *)
 linFixed = SystemModelLinearize[fixedPlant, operatingPoint[fixedPlant], Method -> "NumericDerivative"];
 Print["Fixed delay: ", Length[Normal[linFixed][[1]]], " states"];
-Print[TableForm[modes[Normal[linFixed][[1]]]]];
+printTable[TableForm[modes[Normal[linFixed][[1]]]]];
 
 (* 4. Linearization of the variant with the Pade approximation: input dP, outputs PELEC, PMECH and SPEED
    (System Modeler orders the outputs by name, as OpenModelica does). *)
 linPade = SystemModelLinearize[padePlant, operatingPoint[padePlant], Method -> "NumericDerivative"];
 Print["Pade approximation: ", Length[Normal[linPade][[1]]], " states"];
-Print[TableForm[modes[Normal[linPade][[1]]]]];
+printTable[TableForm[modes[Normal[linPade][[1]]]]];
 
 (* 5. The linear model as a record that extends Data.LinearModel, and LinearVsNonlinear with that record. *)
 mo[x_?NumericQ] := ToString[CForm[N[x]]];
@@ -84,7 +91,7 @@ Do[show["LinearVsNonlinear_" <> s[[1]], plotVars[linVsNonlin,
 (* 6. The largest differences over the run, sampled every 1 ms. *)
 times = Range[0., 20., 0.001];
 maxDiff[sim_, v1_, v2_] := Max[Abs[sim[v1, times] - sim[v2, times]]];
-Print[TableForm[Table[{s[[1]],
+printTable[TableForm[Table[{s[[1]],
       maxDiff[compare, "plantFixedDelay." <> s[[1]], "plantPadeDelay." <> s[[1]]],
       maxDiff[linVsNonlin, "plantPadeDelay." <> s[[1]], "yLinear[" <> ToString[s[[2]]] <> "].y"]},
     {s, {{"SPEED", 1}, {"PMECH", 2}, {"PELEC", 3}}}],
@@ -95,7 +102,7 @@ Print[TableForm[Table[{s[[1]],
 deadbandPlant = loadText["WSMPlantDeadband", "  extends " <> pkg <> "PlantPadeDelay(gGOV1(db=0.0006));\n"];
 linDeadband = SystemModelLinearize[deadbandPlant, operatingPoint[deadbandPlant], Method -> "NumericDerivative"];
 Print["Deadband of 0.0006 pu: ", Length[Normal[linDeadband][[1]]], " states"];
-Print[TableForm[modes[Normal[linDeadband][[1]]]]];
+printTable[TableForm[modes[Normal[linDeadband][[1]]]]];
 
 (* 8. The table of the Readme: the nonlinear plant with the deadband against the two linear models, for four load steps. *)
 deadbandModel = loadText["WSMDeadband", StringJoin[
@@ -104,7 +111,7 @@ deadbandModel = loadText["WSMDeadband", StringJoin[
   "    redeclare WSMPlantPadeDelayLinear dataNoDeadband);\n"]];
 steps = {0.1, 0.3, 0.5, 1.0};
 deadband = SystemModelSimulate[deadbandModel, 20, <|"ParameterValues" -> {"dPstep" -> #}|>] & /@ steps;
-Print[TableForm[MapThread[{#1, #2["largestSpeed", 20.], 100 #2["errorDeadband", 20.], 100 #2["errorNoDeadband", 20.],
+printTable[TableForm[MapThread[{#1, #2["largestSpeed", 20.], 100 #2["errorDeadband", 20.], 100 #2["errorNoDeadband", 20.],
       #2["ratioPMECH", 20.]} &, {steps, deadband}],
   TableHeadings -> {None, {"dPstep (pu)", "Largest speed deviation (pu)", "SPEED error, linear with deadband (%)",
     "SPEED error, linear without (%)", "PMECH swing / linear without deadband"}}]];

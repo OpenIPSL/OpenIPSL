@@ -1,4 +1,4 @@
-within OpenIPSL.Examples.LinearizationWithDelays.Functions;
+within OpenIPSL.Examples.LinearizationWithDelays.Analysis;
 function FullAnalysis "Dymola only: linearize a plant and write the full analysis of Modelica_LinearSystems2, without its constant states"
   extends Modelica.Icons.Function;
   input String plantModel="OpenIPSL.Examples.LinearizationWithDelays.PlantPadeDelay" "Nonlinear plant to linearize";
@@ -6,7 +6,7 @@ function FullAnalysis "Dymola only: linearize a plant and write the full analysi
   output String filePath "Full path of the report";
 protected
   Modelica_LinearSystems2.StateSpace ss=Modelica_LinearSystems2.ModelAnalysis.Linearize(plantModel) "Linear model of the plant";
-  Integer keep[:]=varyingStates(ss.A, ss.B) "States that are not constant";
+  Integer keep[:]=Functions.varyingStates(ss.A, ss.B) "States that are not constant";
   Modelica_LinearSystems2.StateSpace ssVarying=Modelica_LinearSystems2.StateSpace(
     A=ss.A[keep, keep],
     B=ss.B[keep, :],
@@ -47,7 +47,7 @@ To run it, right-click on the function in the package browser, select <em>Call F
 or type in the command line:
 </p>
 <blockquote><pre>
-OpenIPSL.Examples.LinearizationWithDelays.Functions.FullAnalysis();
+OpenIPSL.Examples.LinearizationWithDelays.Analysis.FullAnalysis();
 </pre></blockquote>
 <p>
 Use it on <a href=\"modelica://OpenIPSL.Examples.LinearizationWithDelays.PlantPadeDelay\">PlantPadeDelay</a> (the default)

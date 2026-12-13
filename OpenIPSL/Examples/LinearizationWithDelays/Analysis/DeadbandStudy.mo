@@ -1,4 +1,4 @@
-within OpenIPSL.Examples.LinearizationWithDelays.Functions;
+within OpenIPSL.Examples.LinearizationWithDelays.Analysis;
 function DeadbandStudy "Dymola only: linearize the plant with and without a governor deadband, and print how far each linear model holds"
   extends Modelica.Icons.Function;
   input Types.PerUnit dPsteps[:]={0.1, 0.3, 0.5, 1.0} "Load steps to simulate (pu, system base)";
@@ -24,11 +24,11 @@ protected
 algorithm
   assert(db > 0, "The deadband db must be greater than 0.");
   Modelica.Utilities.Streams.print("1. The plant without a deadband (db = 0)");
-  (ev, nZero) := printModes(ssNoDeadband.A);
+  (ev, nZero) := Functions.printModes(ssNoDeadband.A);
   Modelica.Utilities.Streams.print("Largest difference from the A matrix of the stored record: "
     + String(max(abs(ssNoDeadband.A - storedNoDeadband.A)), significantDigits=3));
   Modelica.Utilities.Streams.print("2. The plant with a deadband of " + String(db) + " pu");
-  (ev, nZero) := printModes(ssDeadband.A);
+  (ev, nZero) := Functions.printModes(ssDeadband.A);
   Modelica.Utilities.Streams.print("Largest difference from the A matrix of the stored record: "
     + String(max(abs(ssDeadband.A - storedDeadband.A)), significantDigits=3));
   Modelica.Utilities.Streams.print("3. The nonlinear plant with the deadband against the two linear models");
@@ -82,7 +82,7 @@ To run it, right-click on the function in the package browser, select <em>Call F
 or type in the command line:
 </p>
 <blockquote><pre>
-OpenIPSL.Examples.LinearizationWithDelays.Functions.DeadbandStudy();
+OpenIPSL.Examples.LinearizationWithDelays.Analysis.DeadbandStudy();
 </pre></blockquote>
 <p>
 The result files <code>DeadbandStudy_1.mat</code> and so on are written in the working directory.
