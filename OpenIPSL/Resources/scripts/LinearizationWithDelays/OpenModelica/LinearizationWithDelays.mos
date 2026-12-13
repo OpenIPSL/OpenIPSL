@@ -54,8 +54,7 @@ plot({plantFixedDelay.SPEED, plantPadeDelay.SPEED, yLinear[1].y}, fileName="OMLi
 plot({plantFixedDelay.PELEC, plantPadeDelay.PELEC, yLinear[3].y}, fileName="OMLinearVsNonlinear_res.mat"); getErrorString();
 
 // 5. The plant with a deadband of 0.0006 pu. The steady state is in the middle of the deadband, where its slope is zero:
-// the linear model has no governor response to the speed, and holds while the speed stays within the deadband. A load
-// step of 0.1 pu does not leave it; the step of 0.3 pu used here does, and the governor then moves PMECH.
+// the linear model has no governor response to the speed, and holds while the speed stays within the deadband.
 loadString("model OMPlantDeadband \"PlantPadeDelay with a deadband of 0.0006 pu\"
   extends OpenIPSL.Examples.LinearizationWithDelays.PlantPadeDelay(gGOV1(db=0.0006));
 end OMPlantDeadband;"); getErrorString();
@@ -72,11 +71,21 @@ end OMPlantDeadbandLinear;"); getErrorString();
 loadString("function linearDeadbandA output Real A[" + nx + "," + nx + "] = "
   + getParameterValue(linearized_model, "A") + "; end linearDeadbandA;"); getErrorString();
 OpenIPSL.Examples.LinearizationWithDelays.Functions.modes(linearDeadbandA()); getErrorString();
-loadString("model OMDeadband \"LinearVsNonlinear with a deadband of 0.0006 pu and a load step that leaves it\"
-  extends OpenIPSL.Examples.LinearizationWithDelays.LinearVsNonlinear(dPstep=0.3, plantFixedDelay(gGOV1(db=0.0006)),
-    plantPadeDelay(gGOV1(db=0.0006)), redeclare OMPlantDeadbandLinear linearData);
+loadString("model OMDeadband \"LinearVsNonlinearDeadband with the linear models obtained with OpenModelica\"
+  extends OpenIPSL.Examples.LinearizationWithDelays.LinearVsNonlinearDeadband(
+    redeclare OMPlantDeadbandLinear dataDeadband, redeclare OMPlantPadeDelayLinear dataNoDeadband);
   annotation (experiment(StopTime=20, Interval=0.001, Tolerance=1e-06));
 end OMDeadband;"); getErrorString();
-simulate(OMDeadband); getErrorString();
-plot({plantPadeDelay.PMECH, yLinear[2].y}, fileName="OMDeadband_res.mat"); getErrorString();
-plot({plantPadeDelay.SPEED, yLinear[1].y}, fileName="OMDeadband_res.mat"); getErrorString();
+// The table of the Readme, one row per load step: load step (pu), largest speed deviation (pu), SPEED error (% of its
+// swing) of the linear model with and of the one without the deadband, swing of PMECH relative to the latter.
+simulate(OMDeadband, simflags="-override=dPstep=0.1"); getErrorString();
+{val(dPstep, 0), val(largestSpeed, 20), 100*val(errorDeadband, 20), 100*val(errorNoDeadband, 20), val(ratioPMECH, 20)}; getErrorString();
+simulate(OMDeadband, simflags="-override=dPstep=0.5"); getErrorString();
+{val(dPstep, 0), val(largestSpeed, 20), 100*val(errorDeadband, 20), 100*val(errorNoDeadband, 20), val(ratioPMECH, 20)}; getErrorString();
+simulate(OMDeadband, simflags="-override=dPstep=1.0"); getErrorString();
+{val(dPstep, 0), val(largestSpeed, 20), 100*val(errorDeadband, 20), 100*val(errorNoDeadband, 20), val(ratioPMECH, 20)}; getErrorString();
+simulate(OMDeadband, simflags="-override=dPstep=0.3"); getErrorString();
+{val(dPstep, 0), val(largestSpeed, 20), 100*val(errorDeadband, 20), 100*val(errorNoDeadband, 20), val(ratioPMECH, 20)}; getErrorString();
+// The responses to the last step, 0.3 pu: SPEED, then PMECH.
+plot({yNonlinear[1], yDeadband.y[1], yNoDeadband.y[1]}, fileName="OMDeadband_res.mat"); getErrorString();
+plot({yNonlinear[2], yDeadband.y[2], yNoDeadband.y[2]}, fileName="OMDeadband_res.mat"); getErrorString();

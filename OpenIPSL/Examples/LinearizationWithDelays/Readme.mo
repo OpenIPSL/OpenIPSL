@@ -72,16 +72,21 @@ holds the names), or write a new record that extends
 <a href=\"modelica://OpenIPSL.Examples.LinearizationWithDelays.Data.LinearModel\">Data.LinearModel</a> and redeclare
 <code>linearData</code> of <code>LinearVsNonlinear</code> with it.</p>
 
-<p><strong>7. The plant with a deadband.</strong> The inputs of <code>LinearizeAndCompare</code> accept modifiers. This call
-linearizes the plant with a deadband of 0.0006 pu and compares it with the nonlinear plants after a load step of 0.3 pu, which
-leaves the deadband (a step of 0.1 pu does not); the results are in the section on the deadband of the
-<a href=\"modelica://OpenIPSL.Examples.LinearizationWithDelays.Readme\">Readme</a>:</p>
+<p><strong>7. The deadband study.</strong> Call
+<a href=\"modelica://OpenIPSL.Examples.LinearizationWithDelays.Functions.DeadbandStudy\">Functions.DeadbandStudy</a> with Call
+Function..., or type in the command window</p>
 <blockquote><pre>
-OpenIPSL.Examples.LinearizationWithDelays.Functions.LinearizeAndCompare(
-  plantModel=\"OpenIPSL.Examples.LinearizationWithDelays.PlantPadeDelay(gGOV1(db=0.0006))\",
-  comparisonModel=\"OpenIPSL.Examples.LinearizationWithDelays.LinearVsNonlinear(dPstep=0.3,
-    plantFixedDelay(gGOV1(db=0.0006)), plantPadeDelay(gGOV1(db=0.0006)))\");
+OpenIPSL.Examples.LinearizationWithDelays.Functions.DeadbandStudy();
 </pre></blockquote>
+<p>
+It linearizes the plant without and with a deadband of 0.0006 pu and prints the modes of both, then
+simulates
+<a href=\"modelica://OpenIPSL.Examples.LinearizationWithDelays.LinearVsNonlinearDeadband\">LinearVsNonlinearDeadband</a> for the
+four load steps, prints the table of the section on the deadband of the
+<a href=\"modelica://OpenIPSL.Examples.LinearizationWithDelays.Readme\">Readme</a>, and plots SPEED and PMECH for each
+step. Its inputs are the load steps, the deadband and the stop time. For one load step without the function, simulate
+<code>LinearVsNonlinearDeadband</code> with the value of <code>dPstep</code> wanted and read <code>largestSpeed</code>,
+<code>errorDeadband</code>, <code>errorNoDeadband</code> and <code>ratioPMECH</code> at the end of the simulation.</p>
 </html>"));
   end Dymola;
 
@@ -120,9 +125,11 @@ returns the eigenvalues with their frequency and damping ratio: the same as in D
 <li><strong>Linear against nonlinear.</strong> A model that extends
 <a href=\"modelica://OpenIPSL.Examples.LinearizationWithDelays.LinearVsNonlinear\">LinearVsNonlinear</a> and redeclares
 <code>linearData</code> with that record is simulated and plotted.</li>
-<li><strong>The plant with a deadband</strong> of 0.0006 pu: the model <code>OMPlantDeadband</code> is linearized, and
-<code>OMDeadband</code> compares the result with the nonlinear plants after a load step of 0.3 pu, which leaves the deadband
-(see the section on the deadband of the <a href=\"modelica://OpenIPSL.Examples.LinearizationWithDelays.Readme\">Readme</a>).</li>
+<li><strong>The deadband study.</strong> The plant with a deadband of 0.0006 pu (<code>OMPlantDeadband</code>) is linearized. The
+model <code>OMDeadband</code>, which extends
+<a href=\"modelica://OpenIPSL.Examples.LinearizationWithDelays.LinearVsNonlinearDeadband\">LinearVsNonlinearDeadband</a> with
+the two linear models obtained, is simulated for four load steps, and after each the script returns one row of the table of the
+section on the deadband of the <a href=\"modelica://OpenIPSL.Examples.LinearizationWithDelays.Readme\">Readme</a>.</li>
 </ol>
 <p>Two points that differ from Dymola:</p>
 <ul>
@@ -171,10 +178,12 @@ Dymola by at most 2.3e-6 (A), 5.2e-7 (B), 1.3e-7 (C and D). System Modeler order
 <a href=\"modelica://OpenIPSL.Examples.LinearizationWithDelays.Data.LinearModel\">Data.LinearModel</a> into a model that extends
 <a href=\"modelica://OpenIPSL.Examples.LinearizationWithDelays.LinearVsNonlinear\">LinearVsNonlinear</a>
 (<code>WSMLinearVsNonlinear.mo</code> in the work folder), simulates it, plots it, and prints the largest differences.</li>
-<li><strong>The plant with a deadband</strong> of 0.0006 pu, linearized and compared with the nonlinear plants after a load
-step of 0.3 pu, which leaves the deadband (see the section on the deadband of the
-<a href=\"modelica://OpenIPSL.Examples.LinearizationWithDelays.Readme\">Readme</a>). The steady state is here in the middle
-of the deadband, and the initial values give the same matrices as the speed moved by 1e-9 pu.</li>
+<li><strong>The deadband study.</strong> The plant with a deadband of 0.0006 pu is linearized; its steady state is in the middle
+of the deadband, and the initial values give the same matrices as the speed moved by 1e-9 pu. The model
+<code>WSMDeadband</code>, which extends
+<a href=\"modelica://OpenIPSL.Examples.LinearizationWithDelays.LinearVsNonlinearDeadband\">LinearVsNonlinearDeadband</a> with
+the two linear models obtained, is simulated for four load steps, and the script prints the table of the section on the deadband
+of the <a href=\"modelica://OpenIPSL.Examples.LinearizationWithDelays.Readme\">Readme</a>.</li>
 </ol>
 </html>"));
   end SystemModeler;
@@ -209,7 +218,9 @@ tool below;</li>
 <a href=\"modelica://OpenIPSL.Examples.LinearizationWithDelays.LinearVsNonlinear\">LinearVsNonlinear</a>, which uses a record
 (<a href=\"modelica://OpenIPSL.Examples.LinearizationWithDelays.Data.LinearModel\">Data.LinearModel</a>) and so runs in every
 tool;</li>
-<li>what a linear model says, and does not say, about a plant whose governor has a deadband (below).</li>
+<li>what a linear model says, and does not say, about a plant whose governor has a deadband:
+<a href=\"modelica://OpenIPSL.Examples.LinearizationWithDelays.LinearVsNonlinearDeadband\">LinearVsNonlinearDeadband</a> and
+the section on the deadband below.</li>
 </ol>
 <p>Instructions for each tool:</p>
 <ul>
@@ -266,18 +277,26 @@ the governor's response to the speed is now the right one, for disturbances that
 With <code>db = 0.0006</code> pu the three tools return the same linear model, with the electromechanical mode at 1.039 Hz and a
 damping ratio of 0.111 in place of 0.981 Hz and 0.128. This is the pair that is wrong for <code>db = 0</code>. The table
 compares the nonlinear plant with this deadband (Pade approximation) with two linear models, that of the same plant and that of
-the plant with <code>db = 0</code>, for load steps of increasing size (Dymola):
+the plant with <code>db = 0</code>, for load steps of increasing size (the three tools give the same values):
 </p>
 <table border=\"1\" cellspacing=\"0\" cellpadding=\"2\">
 <tr><th><code>dPstep</code> (pu)</th><th>0.1</th><th>0.3</th><th>0.5</th><th>1.0</th></tr>
 <tr><td>Largest speed deviation (pu)</td><td>0.00056</td><td>0.0017</td><td>0.0028</td><td>0.0057</td></tr>
-<tr><td>Largest SPEED difference / swing, linear model with <code>db = 0.0006</code></td><td>0.2 %</td><td>4.6 %</td>
+<tr><td>Largest SPEED difference / swing, linear model with <code>db = 0.0006</code></td><td>0.1 %</td><td>4.6 %</td>
 <td>7.7 %</td><td>16 %</td></tr>
 <tr><td>Largest SPEED difference / swing, linear model with <code>db = 0</code></td><td>8.8 %</td><td>5.5 %</td><td>2.8 %</td>
 <td>8.5 %</td></tr>
 <tr><td>Swing of PMECH / swing given by the linear model with <code>db = 0</code></td><td>0</td><td>0.52</td><td>0.69</td>
 <td>0.90</td></tr>
 </table>
+<p>
+To obtain this table, call
+<a href=\"modelica://OpenIPSL.Examples.LinearizationWithDelays.Functions.DeadbandStudy\">Functions.DeadbandStudy</a> in Dymola,
+or run the script of OpenModelica or System Modeler (the last step of each). In any tool, one column is a simulation of
+<a href=\"modelica://OpenIPSL.Examples.LinearizationWithDelays.LinearVsNonlinearDeadband\">LinearVsNonlinearDeadband</a> with
+that <code>dPstep</code>: the four rows are the last values of <code>largestSpeed</code>, <code>errorDeadband</code>,
+<code>errorNoDeadband</code> and <code>ratioPMECH</code>.
+</p>
 <p>
 The step of 0.1 pu stays within the deadband: PMECH does not move, and the linear model of the plant is right. Beyond the
 deadband the governor acts on a part of each swing that grows with the disturbance, and neither linear model holds: the one with

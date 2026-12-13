@@ -59,24 +59,24 @@ Print[TableForm[modes[Normal[linPade][[1]]]]];
 mo[x_?NumericQ] := ToString[CForm[N[x]]];
 mo[x_String] := "\"" <> x <> "\"";
 mo[x_List] := "{" <> StringRiffle[mo /@ x, ", "] <> "}";
-comparison[name_String, lin_, modifiers_String] := Module[{a, b, c, d, uNames, yNames, xNames, file},
+recordText[name_String, lin_] := Module[{a, b, c, d, uNames, yNames, xNames},
   {a, b, c, d} = Normal[lin][[1 ;; 4]];
   {uNames, yNames, xNames} = Map[ToString, Last[lin][[2]], {2}];
-  file = FileNameJoin[{workFolder, name <> ".mo"}];
-  Export[file, StringJoin[
-    "model ", name, " \"LinearVsNonlinear with a linear model obtained with System Modeler\"\n",
-    "  record WSMLinear \"Linear model obtained with System Modeler\"\n",
+  StringJoin[
+    "  record ", name, " \"Linear model obtained with System Modeler\"\n",
     "    extends ", pkg, "Data.LinearModel(nx=", ToString[Length[a]], ", nu=", ToString[Length[uNames]],
     ", ny=", ToString[Length[yNames]], ",\n",
     "      A=", mo[a], ",\n      B=", mo[b], ",\n      C=", mo[c], ",\n      D=", mo[d], ",\n",
     "      xNames=", mo[xNames], ", uNames=", mo[uNames], ", yNames=", mo[yNames], ");\n",
-    "  end WSMLinear;\n",
-    "  extends ", pkg, "LinearVsNonlinear(", modifiers, "redeclare WSMLinear linearData);\n",
-    "  annotation (experiment(StopTime=20, Interval=0.001, Tolerance=1e-06));\n",
-    "end ", name, ";\n"], "Text"];
+    "  end ", name, ";\n"]];
+loadText[name_String, body_String] := Module[{file = FileNameJoin[{workFolder, name <> ".mo"}]},
+  Export[file, StringJoin["model ", name, "\n", body,
+    "  annotation (experiment(StopTime=20, Interval=0.001, Tolerance=1e-06));\n", "end ", name, ";\n"], "Text"];
   Import[file];
-  SystemModelSimulate[loadModel[name]]];
-linVsNonlin = comparison["WSMLinearVsNonlinear", linPade, ""];
+  loadModel[name]];
+linVsNonlin = SystemModelSimulate[loadText["WSMLinearVsNonlinear", StringJoin[
+  recordText["WSMPlantPadeDelayLinear", linPade],
+  "  extends ", pkg, "LinearVsNonlinear(redeclare WSMPlantPadeDelayLinear linearData);\n"]]];
 Do[show["LinearVsNonlinear_" <> s[[1]], plotVars[linVsNonlin,
     {"plantFixedDelay." <> s[[1]], "plantPadeDelay." <> s[[1]], "yLinear[" <> ToString[s[[2]]] <> "].y"}]],
   {s, {{"SPEED", 1}, {"PMECH", 2}, {"PELEC", 3}}}];
@@ -91,19 +91,23 @@ Print[TableForm[Table[{s[[1]],
   TableHeadings -> {None, {"Output", "Max |fixed - Pade| (pu)", "Max |Pade - linear| (pu)"}}]];
 
 (* 7. The plant with a deadband of 0.0006 pu. The steady state is in the middle of the deadband, where its slope is zero:
-   the linear model has no governor response to the speed, and holds while the speed stays within the deadband. A load
-   step of 0.1 pu does not leave it; the step of 0.3 pu used here does, and the governor then moves PMECH. *)
-deadbandFile = FileNameJoin[{workFolder, "WSMPlantDeadband.mo"}];
-Export[deadbandFile, StringJoin[
-  "model WSMPlantDeadband \"PlantPadeDelay with a deadband of 0.0006 pu\"\n",
-  "  extends ", pkg, "PlantPadeDelay(gGOV1(db=0.0006));\n",
-  "end WSMPlantDeadband;\n"], "Text"];
-Import[deadbandFile];
-deadbandPlant = loadModel["WSMPlantDeadband"];
+   the linear model has no governor response to the speed, and holds while the speed stays within the deadband. *)
+deadbandPlant = loadText["WSMPlantDeadband", "  extends " <> pkg <> "PlantPadeDelay(gGOV1(db=0.0006));\n"];
 linDeadband = SystemModelLinearize[deadbandPlant, operatingPoint[deadbandPlant], Method -> "NumericDerivative"];
 Print["Deadband of 0.0006 pu: ", Length[Normal[linDeadband][[1]]], " states"];
 Print[TableForm[modes[Normal[linDeadband][[1]]]]];
-deadband = comparison["WSMDeadband", linDeadband,
-  "dPstep=0.3, plantFixedDelay(gGOV1(db=0.0006)), plantPadeDelay(gGOV1(db=0.0006)), "];
-Do[show["Deadband_" <> s[[1]], plotVars[deadband, {"plantPadeDelay." <> s[[1]], "yLinear[" <> ToString[s[[2]]] <> "].y"}]],
-  {s, {{"SPEED", 1}, {"PMECH", 2}}}];
+
+(* 8. The table of the Readme: the nonlinear plant with the deadband against the two linear models, for four load steps. *)
+deadbandModel = loadText["WSMDeadband", StringJoin[
+  recordText["WSMPlantDeadbandLinear", linDeadband], recordText["WSMPlantPadeDelayLinear", linPade],
+  "  extends ", pkg, "LinearVsNonlinearDeadband(redeclare WSMPlantDeadbandLinear dataDeadband,\n",
+  "    redeclare WSMPlantPadeDelayLinear dataNoDeadband);\n"]];
+steps = {0.1, 0.3, 0.5, 1.0};
+deadband = SystemModelSimulate[deadbandModel, 20, <|"ParameterValues" -> {"dPstep" -> #}|>] & /@ steps;
+Print[TableForm[MapThread[{#1, #2["largestSpeed", 20.], 100 #2["errorDeadband", 20.], 100 #2["errorNoDeadband", 20.],
+      #2["ratioPMECH", 20.]} &, {steps, deadband}],
+  TableHeadings -> {None, {"dPstep (pu)", "Largest speed deviation (pu)", "SPEED error, linear with deadband (%)",
+    "SPEED error, linear without (%)", "PMECH swing / linear without deadband"}}]];
+Do[show["Deadband_" <> s[[1]], plotVars[deadband[[2]],
+    {"yNonlinear[" <> s[[2]] <> "]", "yDeadband.y[" <> s[[2]] <> "]", "yNoDeadband.y[" <> s[[2]] <> "]"}]],
+  {s, {{"SPEED", "1"}, {"PMECH", "2"}}}];

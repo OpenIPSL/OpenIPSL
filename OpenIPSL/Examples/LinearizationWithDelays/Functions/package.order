@@ -4,4 +4,5 @@ indexOf
 countVarying
 varyingStates
 LinearizeAndCompare
+DeadbandStudy
 FullAnalysis

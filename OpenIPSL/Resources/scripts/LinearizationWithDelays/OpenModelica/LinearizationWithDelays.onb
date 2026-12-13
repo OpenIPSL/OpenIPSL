@@ -117,7 +117,7 @@ end OMLinearVsNonlinear;");</Input>
       <Text>&lt;html&gt;&lt;head&gt;&lt;meta name="qrichtext" content="1" /&gt;&lt;/head&gt;&lt;body&gt;&lt;p&gt;5. The plant with a deadband&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</Text>
     </TextCell>
     <TextCell style="Text">
-      <Text>&lt;html&gt;&lt;head&gt;&lt;meta name="qrichtext" content="1" /&gt;&lt;/head&gt;&lt;body&gt;&lt;p&gt;A deadband of 0.0006 pu in the governor. The steady state is in the middle of the deadband, where its slope is zero: the linear model has no governor response to the speed (1.039 Hz, damping ratio 0.111), and holds while the speed stays within the deadband. A load step of 0.1 pu does not leave it; the step of 0.3 pu used here does, and the governor then moves &lt;tt&gt;PMECH&lt;/tt&gt;.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</Text>
+      <Text>&lt;html&gt;&lt;head&gt;&lt;meta name="qrichtext" content="1" /&gt;&lt;/head&gt;&lt;body&gt;&lt;p&gt;A deadband of 0.0006 pu in the governor. The steady state is in the middle of the deadband, where its slope is zero: the linear model has no governor response to the speed (1.039 Hz, damping ratio 0.111), and holds while the speed stays within the deadband.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</Text>
     </TextCell>
     <GraphCell style="Graph" closed="false">
       <Input>loadString("model OMPlantDeadband \"PlantPadeDelay with a deadband of 0.0006 pu\"
@@ -148,23 +148,57 @@ OpenIPSL.Examples.LinearizationWithDelays.Functions.modes(linearDeadbandA());</I
       <Output></Output>
     </GraphCell>
     <GraphCell style="Graph" closed="false">
-      <Input>loadString("model OMDeadband \"LinearVsNonlinear with a deadband of 0.0006 pu and a load step that leaves it\"
-  extends OpenIPSL.Examples.LinearizationWithDelays.LinearVsNonlinear(dPstep=0.3, plantFixedDelay(gGOV1(db=0.0006)),
-    plantPadeDelay(gGOV1(db=0.0006)), redeclare OMPlantDeadbandLinear linearData);
+      <Input>loadString("model OMDeadband \"LinearVsNonlinearDeadband with the linear models obtained with OpenModelica\"
+  extends OpenIPSL.Examples.LinearizationWithDelays.LinearVsNonlinearDeadband(
+    redeclare OMPlantDeadbandLinear dataDeadband, redeclare OMPlantPadeDelayLinear dataNoDeadband);
   annotation (experiment(StopTime=20, Interval=0.001, Tolerance=1e-06));
 end OMDeadband;");</Input>
       <Output></Output>
     </GraphCell>
+    <TextCell style="Text">
+      <Text>&lt;html&gt;&lt;head&gt;&lt;meta name="qrichtext" content="1" /&gt;&lt;/head&gt;&lt;body&gt;&lt;p&gt;The table of the Readme, one row per load step: load step (pu), largest speed deviation (pu), SPEED error (% of its swing) of the linear model with and of the one without the deadband, swing of PMECH relative to the latter.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</Text>
+    </TextCell>
     <GraphCell style="Graph" closed="false">
-      <Input>simulate(OMDeadband);</Input>
+      <Input>simulate(OMDeadband, simflags="-override=dPstep=0.1");</Input>
       <Output></Output>
     </GraphCell>
     <GraphCell style="Graph" closed="false">
-      <Input>plot({plantPadeDelay.PMECH, yLinear[2].y}, fileName="OMDeadband_res.mat");</Input>
+      <Input>{val(dPstep, 0), val(largestSpeed, 20), 100*val(errorDeadband, 20), 100*val(errorNoDeadband, 20), val(ratioPMECH, 20)};</Input>
       <Output></Output>
     </GraphCell>
     <GraphCell style="Graph" closed="false">
-      <Input>plot({plantPadeDelay.SPEED, yLinear[1].y}, fileName="OMDeadband_res.mat");</Input>
+      <Input>simulate(OMDeadband, simflags="-override=dPstep=0.5");</Input>
+      <Output></Output>
+    </GraphCell>
+    <GraphCell style="Graph" closed="false">
+      <Input>{val(dPstep, 0), val(largestSpeed, 20), 100*val(errorDeadband, 20), 100*val(errorNoDeadband, 20), val(ratioPMECH, 20)};</Input>
+      <Output></Output>
+    </GraphCell>
+    <GraphCell style="Graph" closed="false">
+      <Input>simulate(OMDeadband, simflags="-override=dPstep=1.0");</Input>
+      <Output></Output>
+    </GraphCell>
+    <GraphCell style="Graph" closed="false">
+      <Input>{val(dPstep, 0), val(largestSpeed, 20), 100*val(errorDeadband, 20), 100*val(errorNoDeadband, 20), val(ratioPMECH, 20)};</Input>
+      <Output></Output>
+    </GraphCell>
+    <GraphCell style="Graph" closed="false">
+      <Input>simulate(OMDeadband, simflags="-override=dPstep=0.3");</Input>
+      <Output></Output>
+    </GraphCell>
+    <GraphCell style="Graph" closed="false">
+      <Input>{val(dPstep, 0), val(largestSpeed, 20), 100*val(errorDeadband, 20), 100*val(errorNoDeadband, 20), val(ratioPMECH, 20)};</Input>
+      <Output></Output>
+    </GraphCell>
+    <TextCell style="Text">
+      <Text>&lt;html&gt;&lt;head&gt;&lt;meta name="qrichtext" content="1" /&gt;&lt;/head&gt;&lt;body&gt;&lt;p&gt;The responses to the last step, 0.3 pu: SPEED, then PMECH.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</Text>
+    </TextCell>
+    <GraphCell style="Graph" closed="false">
+      <Input>plot({yNonlinear[1], yDeadband.y[1], yNoDeadband.y[1]}, fileName="OMDeadband_res.mat");</Input>
+      <Output></Output>
+    </GraphCell>
+    <GraphCell style="Graph" closed="false">
+      <Input>plot({yNonlinear[2], yDeadband.y[2], yNoDeadband.y[2]}, fileName="OMDeadband_res.mat");</Input>
       <Output></Output>
     </GraphCell>
   </GroupCell>

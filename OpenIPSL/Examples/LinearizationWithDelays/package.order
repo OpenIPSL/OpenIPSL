@@ -1,6 +1,7 @@
 Readme
 CompareDelayVariants
 LinearVsNonlinear
+LinearVsNonlinearDeadband
 PlantFixedDelay
 PlantPadeDelay
 Functions
