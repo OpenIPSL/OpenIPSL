@@ -20,6 +20,8 @@ ARM (for example a Raspberry Pi 4, 400 or 5 with a 64-bit operating system)</td>
 <code>libGFM_GFL_IBR.a</code> for macOS on Apple Silicon: static archives, the same files in both folders (System Modeler
 searches <code>aarch64-darwin</code>, OpenModelica <code>arm64-darwin</code>)</td></tr>
 <tr><td><code>Library/README.md</code></td><td>what the binaries are and how they were built</td></tr>
+<tr><td><code>utils/tb958mo/</code></td><td><code>tb958mo.py</code>, the generator of the Modelica wrapper package of an
+IEEE/CIGRE DLL, and its <code>README.md</code> (see &quot;Wrapping another IEEE/CIGRE DLL&quot; below)</td></tr>
 </table>
 <h4>Build platform of the shipped binaries</h4>
 <ul>
@@ -195,6 +197,49 @@ for a missing instance or a size mismatch. Every message of the DLL is written o
 the model name and the time (OpenModelica shows it among the simulation messages; Dymola does not copy the
 simulator's standard error into <code>dslog.txt</code> or its log, so run <code>dymosim.exe</code> from a command
 prompt in the working directory to see it), and the wrapper model stops with an assertion that names the DLL.
+</p>
+<h4>Wrapping another IEEE/CIGRE DLL</h4>
+<p>
+The Modelica side of a wrapper follows from the model information structure of the DLL, so it can be written by a
+program. <code>OpenIPSL/Resources/utils/tb958mo/tb958mo.py</code> (Python 3.8 or newer, standard library only) does
+that; its <code>README.md</code> has the options and the rules it applies. The steps for a model of your own:
+</p>
+<ol>
+<li>Build the model's C source together with <code>src/oipsl_cigre_adapter.c</code> and the definition
+<code>-DOIPSL_PREFIX=&lt;Name&gt;</code>, as the CMake project in <code>OpenIPSL/Resources/C-Sources/IEEE_CIGRE</code>
+does for the two shipped models (one line there: <code>oipsl_add_cigre_library(&lt;Name&gt; &lt;source&gt;.c)</code>).
+The result is <code>&lt;Name&gt;.dll</code> with <code>&lt;Name&gt;.lib</code>, <code>lib&lt;Name&gt;.so</code> or
+<code>lib&lt;Name&gt;.a</code>.</li>
+<li>Run the generator on the library:
+<pre>
+python OpenIPSL/Resources/utils/tb958mo/tb958mo.py &lt;Name&gt;.dll --out &lt;folder&gt; --copy-library
+</pre>
+It reads <code>Model_GetInfo()</code> (the model is not run) and writes the package <code>&lt;folder&gt;/&lt;Package&gt;</code>:
+the <code>Instance</code> external object, the functions <code>step</code>, <code>sampleTime</code> and
+<code>count</code>, a record with one parameter per DLL parameter and its default, a sampled block with one connector
+per port, and the example <code>Examples.OpenLoop</code>, which loads the library and steps it ten times. With
+<code>--within &lt;Library&gt;</code> the package is written as a part of an existing Modelica library instead.</li>
+<li>Write the application model around the generated block. The model information structure cannot tell: the inputs
+and outputs at time zero that <code>Model_Initialize</code> works from (<code>u_start</code>, <code>y_start</code>;
+the SCRX9 exciter derives them from the power flow), the conversion between the units of the circuit and those of the
+DLL, which signals feed which ports, the simulation-tool mode (EMT or RMS), and whether more than one instance may
+live in one process.</li>
+</ol>
+<p>
+<a href=\"modelica://OpenIPSL.Tests.Controls.IEEE_CIGRE.Generated\">OpenIPSL.Tests.Controls.IEEE_CIGRE.Generated</a>
+holds the packages the generator writes for the two shipped libraries, unedited; their <code>OpenLoop</code> examples
+are tests of the generator. <a href=\"modelica://OpenIPSL.Electrical.Controls.IEEE_CIGRE.SCRX9\">SCRX9</a> and
+<a href=\"modelica://OpenIPSL.Electrical.Controls.IEEE_CIGRE.GFM\">GFM</a> are the hand-written application models for
+the same libraries.
+</p>
+<p>
+A library is identified by its numbers of inputs, outputs, parameters and states and by the fingerprint of its model
+information structure that the generator prints, never by its model name and version: two different models may carry
+the same name and version. The model shipped here, <code>GFM-GFL-IBR-PWM-Model</code> 1.1.0.0, has 12 inputs, 12
+outputs, 41 parameters and 36 double states; EPRI's <code>GFL_GFM_IBR_PWM_Model</code> of 2023 is also 1.1.0.0 and has
+13, 15, 26 and 29. A generated block compares these four counts of the library it is linked to with its own at
+initialization and stops with a message when they differ; the hand-written models compare the numbers of inputs and
+outputs (<code>GFM_GFL_IBR</code> also the number of parameters).
 </p>
 <h4>References</h4>
 <ul>

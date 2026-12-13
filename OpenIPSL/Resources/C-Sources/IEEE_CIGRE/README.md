@@ -62,6 +62,10 @@ model it sets `LastErrorMessage` and `LastGeneralMessage` to an empty string, no
 in TB 958 Appendix E tests `instance->LastErrorMessage[0]` before setting it and crashed (access violation) with
 NULL pointers (measured 2026-10-28; with empty strings it gives the same outputs as the shipped SCRX9).
 
+The Modelica package for a library built this way (external object, external functions, parameter record, sampled
+block, smoke test) is written by `OpenIPSL/Resources/utils/tb958mo/tb958mo.py` from the library's `Model_GetInfo()`;
+see its `README.md` and the section "Wrapping another IEEE/CIGRE DLL" of `OpenIPSL.Electrical.Controls.IEEE_CIGRE.README`.
+
 ## Building
 
 Requirements: a C11 compiler and CMake 3.20 or newer (`ctest --test-dir` needs 3.20).
