@@ -87,8 +87,9 @@ The network, the fault and the data are those of
 of the REECA1 tests, as far as REECB1 has the parameters, so that the tests of the two controllers can be compared. The
 low voltage power logic of REGCA1 is off, its low voltage active current management starts below 0.3 pu and its high
 voltage reactive current management above 2 pu, so that the currents are limited by REECB1. The tests change
-<code>pqflag</code>, <code>Kqv</code>, <code>vref0</code>, <code>Vdip</code>, <code>Vup</code>, <code>Tiq</code> and
-<code>Xf</code>, and choose the control with <code>QFunctionality</code> and the gains of the two PI controllers.
+<code>pqflag</code>, <code>Kqv</code>, <code>Vdip</code>, <code>Vup</code> and <code>Xf</code>, and choose the control
+with <code>QFunctionality</code> and the gains of the two PI controllers. <code>vref0</code> and <code>Tiq</code> are
+parameters too, as in the base class of the REECA1 tests; no test changes them yet.
 </p>
 </html>"));
 end SMIBREECB1;
