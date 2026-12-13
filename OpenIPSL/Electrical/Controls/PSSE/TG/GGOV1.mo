@@ -118,7 +118,7 @@ initial equation
   Pe0 = PELEC;
   Pmech0 = PELEC;
   Pref = R*(if Rselect == 1 then Pe0 elseif Rselect == (-1) or Rselect == (-2) then fsr0 else 0)
-    "Droop times the initial value of the feedback signal, so that the speed error starts at zero";
+    "Droop times the initial value of the feedback signal, so that the speed error starts at zero when no limit is active";
   Pmwset = Pe0;
   fsr0 = Pmech0/Kturb + Wfnl;
 
@@ -204,8 +204,8 @@ The integrators of the speed governor and of the load limiter follow the output 
 <a href=\"modelica://OpenIPSL.Electrical.Controls.PSSE.TG.BaseClasses.GGOV1.TrackingIntegrator\">TrackingIntegrator</a>.
 </p>
 <p>
-The droop <code>R</code> acts on the signal that <code>Rselect</code> chooses. The load reference starts at <code>R</code> times the
-initial value of that signal, as in PSS&reg;E, so that the model starts in steady state with every choice:
+The droop <code>R</code> acts on the signal that <code>Rselect</code> chooses. The load reference starts at the value in this table,
+as in PSS&reg;E with <code>Trate</code> = 0 (the turbine rating <code>Trate</code> has no effect in this model):
 </p>
 <table cellspacing=\"1\" cellpadding=\"1\" border=\"1\">
 <tr><th>Rselect</th><th>Droop feedback</th><th>Initial load reference</th></tr>
@@ -214,6 +214,10 @@ initial value of that signal, as in PSS&reg;E, so that the model starts in stead
 <tr><td>-1</td><td>fuel valve stroke (true stroke), after the actuator <code>Tact</code></td><td><code>R*(Pe0/Kturb + Wfnl)</code></td></tr>
 <tr><td>-2</td><td>governor output (requested stroke): the low value select, before the actuator</td><td><code>R*(Pe0/Kturb + Wfnl)</code></td></tr>
 </table>
+<p>
+The model then starts in steady state with every choice, provided that no limit is active at the start: the initial fuel stroke
+<code>Pe0/Kturb + Wfnl</code> has to lie between <code>Vmin</code> and <code>Vmax</code> and below the output of the load limiter.
+</p>
 <h4>Transport lag Teng against PSS&reg;E</h4>
 <p>
 Verified against PSS&reg;E 36.2.1 (its built-in GGOV1) on the network of the test <a href=\"modelica://OpenIPSL.Tests.Controls.PSSE.TG.GGOV1\">Tests.Controls.PSSE.TG.GGOV1</a>, with the
