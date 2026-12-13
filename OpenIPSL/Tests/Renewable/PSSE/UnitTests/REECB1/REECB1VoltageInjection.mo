@@ -16,9 +16,10 @@ model REECB1VoltageInjection
       __Dymola_Algorithm="Dassl"), Documentation(info="<html>
 <p>
 The reactive current injection of <a href=\"modelica://OpenIPSL.Electrical.Renewables.PSSE.ElectricalController.REECB1\">REECB1</a>,
-<code>Iqinj = Kqv*(vref0 - Vt)</code>, added to the command of constant Q control (<code>QFunctionality = 1</code>). It
-acts at all times, also without a voltage dip (<code>Vdip = -99</code>, <code>Vup = 99</code>): with
-<code>vref0 = 1.05</code>, 0.05 pu above the initial voltage, and <code>Kqv = 0.5</code> it is 0.025 pu at the start.
+<code>Iqinj = Kqv*(vref0 - Vt_filt)</code>, with <code>Vt_filt</code> the terminal voltage behind the lag <code>Trv</code>,
+added to the command of constant Q control (<code>QFunctionality = 1</code>). It acts at all times, also without a voltage
+dip (<code>Vdip = -99</code>, <code>Vup = 99</code>): with <code>vref0 = 1.05</code>, 0.05 pu above the initial voltage, and
+<code>Kqv = 0.5</code> it is 0.025 pu at the start.
 </p>
 <p>
 The lag <code>Tiq</code> starts at the reactive current of the power flow, 0.0542 pu, and the injection comes on top, so
@@ -28,7 +29,8 @@ there until the fault, as in PSS/E 36.2. Before the fix of OpenIPSL issue #482 t
 rising at 6 s.
 </p>
 <p>
-The fault (<code>Xf = 0.25</code> pu) lasts from 2 to 2.15 s and takes the terminal voltage to 0.58 pu.
+The fault (<code>Xf = 0.25</code> pu) lasts from 2 to 2.15 s. The terminal voltage falls to 0.54 pu and is 0.58 pu before the
+fault is cleared.
 </p>
 <p>
 Simulate for 6 s and plot <code>pv.RenewableController.Iqcmd</code>, <code>pv.RenewableController.integrator2.y</code>,

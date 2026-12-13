@@ -368,7 +368,8 @@ an offset, between <code>Vmin</code> and <code>Vmax</code>, and the controller d
 <p>
 The injection <code>Iqinj</code> acts at all times, not only during a voltage dip. The initial values of the two reactive
 current paths assume no injection: when <code>vref0</code> differs from the initial voltage by more than the dead band and
-<code>Kqv</code> is not zero, the injection moves the unit from its power flow at the start, as in PSS&reg;E.
+<code>Kqv</code> is not zero, the injection moves the unit from its power flow at the start, as in PSS&reg;E. With
+<code>vref0 = 0</code> the reference is the initial voltage, and there is no injection at the start.
 </p>
 <p>The modelling of such devices is based, mainly, on the following references:</p>
 <ul>
