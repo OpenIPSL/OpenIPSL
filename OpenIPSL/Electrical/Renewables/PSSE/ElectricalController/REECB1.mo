@@ -64,7 +64,7 @@ model REECB1 "Electrical control model for large scale photovoltaic"
   BaseClasses.PIwithVariableLimiter pI_No_Windup(
     K_P=Kvp,
     K_I=Kvi,
-    y_start=-Iq0 - (-V0 + Vref0)*Kqv)
+    y_start=-Iq0)
     annotation (Placement(transformation(extent={{104,46},{144,86}})));
   Modelica.Blocks.Sources.RealExpression frzState1(y=if Voltage_dip == 1 then 0
          else 1) annotation (Placement(transformation(
@@ -94,8 +94,7 @@ model REECB1 "Electrical control model for large scale photovoltaic"
     annotation (Placement(transformation(extent={{284,94},{264,114}})));
   Modelica.Blocks.Math.Add add7(k2=-1)
     annotation (Placement(transformation(extent={{54,-86},{74,-66}})));
-  Modelica.Blocks.Continuous.Integrator integrator2(k=1/Tiq, y_start=-Iq0 - (-
-        V0 + Vref0)*Kqv)
+  Modelica.Blocks.Continuous.Integrator integrator2(k=1/Tiq, y_start=-Iq0)
     annotation (Placement(transformation(extent={{134,-80},{154,-60}})));
   Modelica.Blocks.Math.Product product4
     annotation (Placement(transformation(extent={{98,-80},{118,-60}})));
@@ -365,6 +364,11 @@ step of <code>Qext</code> by 0.02 raises the voltage reference by 0.02 pu. PSS&r
 which it starts at the initial voltage. The parameter <code>vref0</code> is the reference of the reactive current injection
 (<code>Kqv</code>) only. With <code>pfflag = true</code> the reference is the reactive power of the power factor control without
 an offset, between <code>Vmin</code> and <code>Vmax</code>, and the controller does not start in steady state, as in PSS&reg;E.
+</p>
+<p>
+The injection <code>Iqinj</code> acts at all times, not only during a voltage dip. The initial values of the two reactive
+current paths assume no injection: when <code>vref0</code> differs from the initial voltage by more than the dead band and
+<code>Kqv</code> is not zero, the injection moves the unit from its power flow at the start, as in PSS&reg;E.
 </p>
 <p>The modelling of such devices is based, mainly, on the following references:</p>
 <ul>
