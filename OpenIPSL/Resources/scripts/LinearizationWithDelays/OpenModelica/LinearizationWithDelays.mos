@@ -52,3 +52,31 @@ simulate(OMLinearVsNonlinear); getErrorString();
 plot({plantFixedDelay.PMECH, plantPadeDelay.PMECH, yLinear[2].y}, fileName="OMLinearVsNonlinear_res.mat"); getErrorString();
 plot({plantFixedDelay.SPEED, plantPadeDelay.SPEED, yLinear[1].y}, fileName="OMLinearVsNonlinear_res.mat"); getErrorString();
 plot({plantFixedDelay.PELEC, plantPadeDelay.PELEC, yLinear[3].y}, fileName="OMLinearVsNonlinear_res.mat"); getErrorString();
+
+// 5. The plant with a deadband of 0.0006 pu. The steady state is in the middle of the deadband, where its slope is zero:
+// the linear model has no governor response to the speed, and holds while the speed stays within the deadband. A load
+// step of 0.1 pu does not leave it; the step of 0.3 pu used here does, and the governor then moves PMECH.
+loadString("model OMPlantDeadband \"PlantPadeDelay with a deadband of 0.0006 pu\"
+  extends OpenIPSL.Examples.LinearizationWithDelays.PlantPadeDelay(gGOV1(db=0.0006));
+end OMPlantDeadband;"); getErrorString();
+linearize(OMPlantDeadband, stopTime=0); getErrorString();
+loadFile("linearized_model.mo"); getErrorString();
+loadString("record OMPlantDeadbandLinear \"Linear model of OMPlantDeadband obtained with OpenModelica\"
+  extends OpenIPSL.Examples.LinearizationWithDelays.Data.LinearModel(nx=" + nx + ", nu=1, ny=3,
+    A=" + getParameterValue(linearized_model, "A") + ",
+    B=" + getParameterValue(linearized_model, "B") + ",
+    C=" + getParameterValue(linearized_model, "C") + ",
+    D=" + getParameterValue(linearized_model, "D") + ",
+    xNames=fill(\"\", " + nx + "), uNames={\"dP\"}, yNames={\"PELEC\", \"PMECH\", \"SPEED\"});
+end OMPlantDeadbandLinear;"); getErrorString();
+loadString("function linearDeadbandA output Real A[" + nx + "," + nx + "] = "
+  + getParameterValue(linearized_model, "A") + "; end linearDeadbandA;"); getErrorString();
+OpenIPSL.Examples.LinearizationWithDelays.Functions.modes(linearDeadbandA()); getErrorString();
+loadString("model OMDeadband \"LinearVsNonlinear with a deadband of 0.0006 pu and a load step that leaves it\"
+  extends OpenIPSL.Examples.LinearizationWithDelays.LinearVsNonlinear(dPstep=0.3, plantFixedDelay(gGOV1(db=0.0006)),
+    plantPadeDelay(gGOV1(db=0.0006)), redeclare OMPlantDeadbandLinear linearData);
+  annotation (experiment(StopTime=20, Interval=0.001, Tolerance=1e-06));
+end OMDeadband;"); getErrorString();
+simulate(OMDeadband); getErrorString();
+plot({plantPadeDelay.PMECH, yLinear[2].y}, fileName="OMDeadband_res.mat"); getErrorString();
+plot({plantPadeDelay.SPEED, yLinear[1].y}, fileName="OMDeadband_res.mat"); getErrorString();

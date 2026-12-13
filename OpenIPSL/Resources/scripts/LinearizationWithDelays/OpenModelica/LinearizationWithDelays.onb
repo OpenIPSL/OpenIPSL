@@ -113,5 +113,59 @@ end OMLinearVsNonlinear;");</Input>
       <Input>plot({plantFixedDelay.PELEC, plantPadeDelay.PELEC, yLinear[3].y}, fileName="OMLinearVsNonlinear_res.mat");</Input>
       <Output></Output>
     </GraphCell>
+    <TextCell style="Section">
+      <Text>&lt;html&gt;&lt;head&gt;&lt;meta name="qrichtext" content="1" /&gt;&lt;/head&gt;&lt;body&gt;&lt;p&gt;5. The plant with a deadband&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</Text>
+    </TextCell>
+    <TextCell style="Text">
+      <Text>&lt;html&gt;&lt;head&gt;&lt;meta name="qrichtext" content="1" /&gt;&lt;/head&gt;&lt;body&gt;&lt;p&gt;A deadband of 0.0006 pu in the governor. The steady state is in the middle of the deadband, where its slope is zero: the linear model has no governor response to the speed (1.039 Hz, damping ratio 0.111), and holds while the speed stays within the deadband. A load step of 0.1 pu does not leave it; the step of 0.3 pu used here does, and the governor then moves &lt;tt&gt;PMECH&lt;/tt&gt;.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</Text>
+    </TextCell>
+    <GraphCell style="Graph" closed="false">
+      <Input>loadString("model OMPlantDeadband \"PlantPadeDelay with a deadband of 0.0006 pu\"
+  extends OpenIPSL.Examples.LinearizationWithDelays.PlantPadeDelay(gGOV1(db=0.0006));
+end OMPlantDeadband;");</Input>
+      <Output></Output>
+    </GraphCell>
+    <GraphCell style="Graph" closed="false">
+      <Input>linearize(OMPlantDeadband, stopTime=0);</Input>
+      <Output></Output>
+    </GraphCell>
+    <GraphCell style="Graph" closed="false">
+      <Input>loadFile("linearized_model.mo");
+loadString("record OMPlantDeadbandLinear \"Linear model of OMPlantDeadband obtained with OpenModelica\"
+  extends OpenIPSL.Examples.LinearizationWithDelays.Data.LinearModel(nx=" + nx + ", nu=1, ny=3,
+    A=" + getParameterValue(linearized_model, "A") + ",
+    B=" + getParameterValue(linearized_model, "B") + ",
+    C=" + getParameterValue(linearized_model, "C") + ",
+    D=" + getParameterValue(linearized_model, "D") + ",
+    xNames=fill(\"\", " + nx + "), uNames={\"dP\"}, yNames={\"PELEC\", \"PMECH\", \"SPEED\"});
+end OMPlantDeadbandLinear;");</Input>
+      <Output></Output>
+    </GraphCell>
+    <GraphCell style="Graph" closed="false">
+      <Input>loadString("function linearDeadbandA output Real A[" + nx + "," + nx + "] = "
+  + getParameterValue(linearized_model, "A") + "; end linearDeadbandA;");
+OpenIPSL.Examples.LinearizationWithDelays.Functions.modes(linearDeadbandA());</Input>
+      <Output></Output>
+    </GraphCell>
+    <GraphCell style="Graph" closed="false">
+      <Input>loadString("model OMDeadband \"LinearVsNonlinear with a deadband of 0.0006 pu and a load step that leaves it\"
+  extends OpenIPSL.Examples.LinearizationWithDelays.LinearVsNonlinear(dPstep=0.3, plantFixedDelay(gGOV1(db=0.0006)),
+    plantPadeDelay(gGOV1(db=0.0006)), redeclare OMPlantDeadbandLinear linearData);
+  annotation (experiment(StopTime=20, Interval=0.001, Tolerance=1e-06));
+end OMDeadband;");</Input>
+      <Output></Output>
+    </GraphCell>
+    <GraphCell style="Graph" closed="false">
+      <Input>simulate(OMDeadband);</Input>
+      <Output></Output>
+    </GraphCell>
+    <GraphCell style="Graph" closed="false">
+      <Input>plot({plantPadeDelay.PMECH, yLinear[2].y}, fileName="OMDeadband_res.mat");</Input>
+      <Output></Output>
+    </GraphCell>
+    <GraphCell style="Graph" closed="false">
+      <Input>plot({plantPadeDelay.SPEED, yLinear[1].y}, fileName="OMDeadband_res.mat");</Input>
+      <Output></Output>
+    </GraphCell>
   </GroupCell>
 </Notebook>

@@ -71,6 +71,17 @@ those of the new <code>dslin.mat</code> (<code>DataFiles.readMATmatrix</code> re
 holds the names), or write a new record that extends
 <a href=\"modelica://OpenIPSL.Examples.LinearizationWithDelays.Data.LinearModel\">Data.LinearModel</a> and redeclare
 <code>linearData</code> of <code>LinearVsNonlinear</code> with it.</p>
+
+<p><strong>7. The plant with a deadband.</strong> The inputs of <code>LinearizeAndCompare</code> accept modifiers. This call
+linearizes the plant with a deadband of 0.0006 pu and compares it with the nonlinear plants after a load step of 0.3 pu, which
+leaves the deadband (a step of 0.1 pu does not); the results are in the section on the deadband of the
+<a href=\"modelica://OpenIPSL.Examples.LinearizationWithDelays.Readme\">Readme</a>:</p>
+<blockquote><pre>
+OpenIPSL.Examples.LinearizationWithDelays.Functions.LinearizeAndCompare(
+  plantModel=\"OpenIPSL.Examples.LinearizationWithDelays.PlantPadeDelay(gGOV1(db=0.0006))\",
+  comparisonModel=\"OpenIPSL.Examples.LinearizationWithDelays.LinearVsNonlinear(dPstep=0.3,
+    plantFixedDelay(gGOV1(db=0.0006)), plantPadeDelay(gGOV1(db=0.0006)))\");
+</pre></blockquote>
 </html>"));
   end Dymola;
 
@@ -109,6 +120,9 @@ returns the eigenvalues with their frequency and damping ratio: the same as in D
 <li><strong>Linear against nonlinear.</strong> A model that extends
 <a href=\"modelica://OpenIPSL.Examples.LinearizationWithDelays.LinearVsNonlinear\">LinearVsNonlinear</a> and redeclares
 <code>linearData</code> with that record is simulated and plotted.</li>
+<li><strong>The plant with a deadband</strong> of 0.0006 pu: the model <code>OMPlantDeadband</code> is linearized, and
+<code>OMDeadband</code> compares the result with the nonlinear plants after a load step of 0.3 pu, which leaves the deadband
+(see the section on the deadband of the <a href=\"modelica://OpenIPSL.Examples.LinearizationWithDelays.Readme\">Readme</a>).</li>
 </ol>
 <p>Two points that differ from Dymola:</p>
 <ul>
@@ -157,6 +171,10 @@ Dymola by at most 2.3e-6 (A), 5.2e-7 (B), 1.3e-7 (C and D). System Modeler order
 <a href=\"modelica://OpenIPSL.Examples.LinearizationWithDelays.Data.LinearModel\">Data.LinearModel</a> into a model that extends
 <a href=\"modelica://OpenIPSL.Examples.LinearizationWithDelays.LinearVsNonlinear\">LinearVsNonlinear</a>
 (<code>WSMLinearVsNonlinear.mo</code> in the work folder), simulates it, plots it, and prints the largest differences.</li>
+<li><strong>The plant with a deadband</strong> of 0.0006 pu, linearized and compared with the nonlinear plants after a load
+step of 0.3 pu, which leaves the deadband (see the section on the deadband of the
+<a href=\"modelica://OpenIPSL.Examples.LinearizationWithDelays.Readme\">Readme</a>). The steady state is here in the middle
+of the deadband, and the initial values give the same matrices as the speed moved by 1e-9 pu.</li>
 </ol>
 </html>"));
   end SystemModeler;
@@ -178,7 +196,7 @@ This application case (OpenIPSL issue #292) uses the turbine governor
 fixed delay or its Pade approximation (parameter <code>delay</code>), on a machine connected to an infinite bus
 (<a href=\"modelica://OpenIPSL.Tests.BaseClasses.SMIB\">Tests.BaseClasses.SMIB</a>, with the data of
 <a href=\"modelica://OpenIPSL.Tests.Controls.PSSE.TG.GGOV1\">Tests.Controls.PSSE.TG.GGOV1</a> and <code>Teng = 0.5</code> s).
-It shows three things:
+It shows four things:
 </p>
 <ol>
 <li>how to compare the two variants in time simulation:
@@ -190,7 +208,8 @@ tool below;</li>
 <li>how to compare the linear model with the nonlinear ones:
 <a href=\"modelica://OpenIPSL.Examples.LinearizationWithDelays.LinearVsNonlinear\">LinearVsNonlinear</a>, which uses a record
 (<a href=\"modelica://OpenIPSL.Examples.LinearizationWithDelays.Data.LinearModel\">Data.LinearModel</a>) and so runs in every
-tool.</li>
+tool;</li>
+<li>what a linear model says, and does not say, about a plant whose governor has a deadband (below).</li>
 </ol>
 <p>Instructions for each tool:</p>
 <ul>
@@ -230,11 +249,51 @@ about a second later (Dymola). How the linear model departs from the plant for l
 <a href=\"modelica://OpenIPSL.Examples.LinearizationWithDelays.LinearVsNonlinear\">LinearVsNonlinear</a>.
 </p>
 
+<h4>The deadband of the governor</h4>
+<p>
+GGOV1 passes the speed error through a deadband
+(<a href=\"modelica://Modelica.Blocks.Nonlinear.DeadZone\">DeadZone</a>) of width <code>db</code>: its output is zero while the
+error is smaller than <code>db</code>, and the error minus <code>db</code> beyond it. Unlike the delay it has a slope, but the
+slope depends on where the operating point lies. In steady state the speed error is zero:
+</p>
+<ul>
+<li><code>db = 0</code>, the plant above: the deadband does nothing and its slope should be 1, but the operating point lies on
+its edge. Dymola and OpenModelica take the slope as 1, System Modeler as 0.</li>
+<li><code>db &gt; 0</code>: the operating point lies in the middle of the deadband, where the slope is 0. A linear model without
+the governor's response to the speed is now the right one, for disturbances that keep the speed within the deadband.</li>
+</ul>
+<p>
+With <code>db = 0.0006</code> pu the three tools return the same linear model, with the electromechanical mode at 1.039 Hz and a
+damping ratio of 0.111 in place of 0.981 Hz and 0.128. This is the pair that is wrong for <code>db = 0</code>. The table
+compares the nonlinear plant with this deadband (Pade approximation) with two linear models, that of the same plant and that of
+the plant with <code>db = 0</code>, for load steps of increasing size (Dymola):
+</p>
+<table border=\"1\" cellspacing=\"0\" cellpadding=\"2\">
+<tr><th><code>dPstep</code> (pu)</th><th>0.1</th><th>0.3</th><th>0.5</th><th>1.0</th></tr>
+<tr><td>Largest speed deviation (pu)</td><td>0.00056</td><td>0.0017</td><td>0.0028</td><td>0.0057</td></tr>
+<tr><td>Largest SPEED difference / swing, linear model with <code>db = 0.0006</code></td><td>0.2 %</td><td>4.6 %</td>
+<td>7.7 %</td><td>16 %</td></tr>
+<tr><td>Largest SPEED difference / swing, linear model with <code>db = 0</code></td><td>8.8 %</td><td>5.5 %</td><td>2.8 %</td>
+<td>8.5 %</td></tr>
+<tr><td>Swing of PMECH / swing given by the linear model with <code>db = 0</code></td><td>0</td><td>0.52</td><td>0.69</td>
+<td>0.90</td></tr>
+</table>
+<p>
+The step of 0.1 pu stays within the deadband: PMECH does not move, and the linear model of the plant is right. Beyond the
+deadband the governor acts on a part of each swing that grows with the disturbance, and neither linear model holds: the one with
+the deadband gives a PMECH that never moves, the one without it gives too much. (At 1.0 pu the other nonlinearities of the plant
+count as well: the linear model of the plant without a deadband is then 9 % off in PMECH, see
+<a href=\"modelica://OpenIPSL.Examples.LinearizationWithDelays.LinearVsNonlinear\">LinearVsNonlinear</a>.) As the oscillation
+decays the speed returns into the deadband, and the plant takes the mode of the linear model with the deadband: after the steps
+of 0.3 and 0.5 pu the damping ratio of SPEED goes from 0.12 to 0.11 within a few swings. A linear model of a plant with a deadband is therefore stated with the size of the disturbance it is meant for, and the governor with and
+without the deadband are two cases to study, not one.
+</p>
+
 <h4>Before trusting a linear model</h4>
 <p>
 Some of the linear models above are wrong and were returned without a message: those of the fixed delay, and that of the Pade
 plant in System Modeler at the edge of the deadband. They miss the governor's response to the speed. Three checks find such a
-model:
+model, and a fourth applies to one that is right:
 </p>
 <ul>
 <li>Look for what cannot be differentiated: <code>delay</code>, and blocks at the edge of a switch, such as a deadband of
@@ -242,6 +301,8 @@ width zero or a limiter at its limit. Use a differentiable variant, or an operat
 <li>Compare the linear model with the nonlinear one in time simulation, for a small disturbance, as
 <a href=\"modelica://OpenIPSL.Examples.LinearizationWithDelays.LinearVsNonlinear\">LinearVsNonlinear</a> does.</li>
 <li>Compare the eigenvalues given by two tools, and look for unstable ones that the time simulation does not show.</li>
+<li>Ask up to which disturbance the model holds: repeat the comparison in time simulation with a disturbance of the size of
+interest, above all when the operating point lies inside a deadband.</li>
 </ul>
 
 <h4>Reference</h4>
