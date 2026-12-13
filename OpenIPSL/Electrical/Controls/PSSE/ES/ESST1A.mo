@@ -263,7 +263,8 @@ solved in the same nonlinear block of initial equations as the network, the mach
 and Wolfram System Modeler 15.0 refuses a start value computed in the block of the variable it starts.
 <code>Efd0</code> is known before that block. The start value of <code>y</code> is only the first guess of the
 solver: the initial equation of <code>simpleLagLim</code>, <code>state = y_start</code> with
-<code>y_start = VA0</code>, still fixes the initial value, so the initial values and the results do not change.
+<code>y_start = VA0</code>, still fixes the initial value, so the solution of the model stays the same and the
+results of a tool can move only within the tolerance of its solver.
 With the field current below its limit <code>I_LR</code>, <code>VA0 = Efd0</code> and the guess is the value
 itself; above it, <code>VA0 = Efd0 + K_LR*(IFD0 - I_LR)</code>.</p></td>
 </tr>
