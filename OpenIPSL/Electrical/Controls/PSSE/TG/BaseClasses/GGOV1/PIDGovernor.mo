@@ -73,6 +73,13 @@ model PIDGovernor "GE GGOV1 General Governor Frequency Controller"
         origin={40,-120},extent={{-20, -20},{20, 20}},
         rotation=90)));
 
+  Modelica.Blocks.Interfaces.RealInput LVS
+    "Low value select output, before the valve position limits" annotation (Placement(transformation(
+        origin={0,-120},extent={{-20, -20},{20, 20}},
+        rotation=90),iconTransformation(
+        origin={0,-120},extent={{-20, -20},{20, 20}},
+        rotation=90)));
+
   Modelica.Blocks.Interfaces.RealOutput FSRN annotation (Placement(transformation(origin = {110, 0}, extent = {{-10, -10}, {10, 10}}), iconTransformation(origin = {110, 0}, extent = {{-10, -10}, {10, 10}})));
 protected
   parameter Types.PerUnit Pe0(fixed=false);
@@ -125,8 +132,8 @@ equation
     Line(points={{-71,-80},{-38,-80},{-38,-36},{-38,-36}}, color = {0, 0, 127}));
   connect(VSTROKE, rSELECT.ValveStroke) annotation (
     Line(points = {{-40, -120}, {-40, -120}, {-40, -90}, {-30, -90}, {-30, -36}, {-30, -36}}, color = {0, 0, 127}));
-  connect(GOVOUT1, rSELECT.GovernorOutput) annotation (
-    Line(points = {{40, -120}, {40, -120}, {40, -90}, {-22, -90}, {-22, -36}, {-22, -36}}, color = {0, 0, 127}));
+  connect(LVS, rSELECT.GovernorOutput) annotation (
+    Line(points = {{0, -120}, {0, -90}, {-22, -90}, {-22, -36}}, color = {0, 0, 127}));
   connect(limiterSerror.y, s2.e) annotation (
     Line(points={{61,70},{80,70},{80,50},{-4,50},{-4,-30},{20,-30}}, color = {0, 0, 127}));
   connect(KPGOV.u, limiterSerror.y) annotation (
@@ -164,7 +171,10 @@ equation
           textString="VSTROKE"), Text(
           textColor={28,108,200},
           extent={{20,-80},{60,-100}},
-          textString="GOVOUT1")}),
+          textString="GOVOUT1"), Text(
+          textColor={28,108,200},
+          extent={{-12,-84},{12,-96}},
+          textString="LVS")}),
     Documentation(info="<html>
 <p>The following documentation is adapted from
 <a href=\"modelica://OpenIPSL.UsersGuide.References\">[PSSE-Models], chapter 7.12</a>:</p>
@@ -179,6 +189,7 @@ If the turbine is set to be isochronous, it is necessary to set the permanent dr
 The integrator follows the low value select output <code>GOVOUT1</code>, so that the governor does not wind up while the
 load limiter or the acceleration limiter is active, see
 <a href=\"modelica://OpenIPSL.Electrical.Controls.PSSE.TG.BaseClasses.GGOV1.TrackingIntegrator\">TrackingIntegrator</a>.
+The droop feedback of the governor output (<code>Rselect</code> = -2) is the same signal before the valve position limits, <code>LVS</code>.
 </p>
 </html>", revisions="<html>
 <table cellspacing=\"1\" cellpadding=\"1\" border=\"1\"><tr>

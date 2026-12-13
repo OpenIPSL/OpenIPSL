@@ -37,8 +37,8 @@ model GGOV1 "GGOV1 - Variation of GE General Governor/Turbine Model [IEEE2013]"
   parameter Types.TimeAging Ropen=0.1 "Maximum valve opening rate";
   parameter Types.TimeAging Rclose=-0.1 "Maximum valve closing rate";
   parameter Types.TimeAging Kimw=0 "Power controller (reset) gain";
-  parameter Types.TimeAging Aset=0.1 "Acceleration limiter setpoint";
-  parameter Types.PerUnit Ka=10 "Acceleration limiter gain";
+  parameter Types.TimeAging Aset=0.1 "Acceleration limiter setpoint (0: no acceleration limiter)";
+  parameter Types.PerUnit Ka=10 "Acceleration limiter gain (0: no acceleration limiter)";
   parameter Types.Time Ta=0.1 "Acceleration limiter time constant";
   parameter Types.ActivePower Trate=0 "Turbine rating";
   parameter Types.PerUnit db=0 "Speed governor deadband";
@@ -46,7 +46,7 @@ model GGOV1 "GGOV1 - Variation of GE General Governor/Turbine Model [IEEE2013]"
   parameter Types.Time Tsb=5 "Temperature detection lag time constant";
   parameter Types.TimeAging Rup=99 "Maximum rate of load limit increase";
   parameter Types.TimeAging Rdown=-99 "Maximum rate of load limit decrease";
-  parameter Types.Time DELT=0.005 "Time step used in simulation";
+  parameter Types.Time DELT=0.001 "Time step used in simulation (greater than 0; only the acceleration limiter uses it)";
   Modelica.Blocks.Interfaces.RealInput SPEED
     "Machine speed deviation from nominal (pu)"
     annotation (Placement(transformation(origin = {-120, 60}, extent = {{-20, -20}, {20, 20}}), iconTransformation(extent = {{-100, 40}, {-60, 80}})));
@@ -90,7 +90,8 @@ model GGOV1 "GGOV1 - Variation of GE General Governor/Turbine Model [IEEE2013]"
   OpenIPSL.Electrical.Controls.PSSE.TG.BaseClasses.GGOV1.AccelerationLimiter gGOV1_Accel(
     Ka=Ka,
     Ta=Ta,
-    DELT=DELT) annotation (Placement(transformation(origin = {-30, 0}, extent = {{-10, -10}, {10, 10}})));
+    DELT=DELT,
+    fsr0=fsr0) annotation (Placement(transformation(origin = {-30, 0}, extent = {{-10, -10}, {10, 10}})));
   OpenIPSL.Electrical.Controls.PSSE.TG.BaseClasses.GGOV1.PIDGovernor gGOV1_Power(
     Rselect=Rselect,
     R=R,
@@ -157,8 +158,10 @@ equation
     Line(points = {{55, 0}, {58, 0}, {58, -74}, {-26, -74}, {-26, -64}}, color = {0, 0, 127}));
   connect(V.y, gGOV1_Temp.FSR) annotation (
     Line(points = {{55, 0}, {58, 0}, {58, 54}, {-48, 54}, {-48, 74}, {-42, 74}}, color = {0, 0, 127}));
-  connect(V.y, gGOV1_Accel.FSR) annotation (
-    Line(points = {{55, 0}, {58, 0}, {58, -32}, {-12, -32}, {-12, -4}, {-18, -4}}, color = {0, 0, 127}));
+  connect(min_select.yMin, gGOV1_Accel.FSR) annotation (
+    Line(points = {{25, 0}, {28, 0}, {28, -20}, {-14, -20}, {-14, -4}, {-18, -4}}, color = {0, 0, 127}));
+  connect(min_select.yMin, gGOV1_Power.LVS) annotation (
+    Line(points = {{25, 0}, {28, 0}, {28, -70}, {-30, -70}, {-30, -64}}, color = {0, 0, 127}));
   connect(gGOV1_Power.FSRN, min_select.u[1]) annotation (
     Line(points={{-19,-52},{-6,-52},{-6,-4},{4,-4},{4,4.66667}}, color = {0, 0, 127}));
   connect(gGOV1_Temp.FSRT, min_select.u[2]) annotation (
@@ -202,6 +205,10 @@ Finally, the variable <code>Dm</code> should also be set to a number greater tha
 <p>
 The integrators of the speed governor and of the load limiter follow the output of the low value select, as in PSS&reg;E, see
 <a href=\"modelica://OpenIPSL.Electrical.Controls.PSSE.TG.BaseClasses.GGOV1.TrackingIntegrator\">TrackingIntegrator</a>.
+They follow it after the limits <code>Vmin</code> and <code>Vmax</code>; the acceleration limiter and the droop feedback
+<code>Rselect</code> = -2 take it before these limits. While the acceleration limiter is selected, the fuel stroke moves at the rate
+<code>Ka</code> (<code>Aset</code> - acceleration), see
+<a href=\"modelica://OpenIPSL.Electrical.Controls.PSSE.TG.BaseClasses.GGOV1.AccelerationLimiter\">AccelerationLimiter</a>.
 </p>
 <p>
 The droop <code>R</code> acts on the signal that <code>Rselect</code> chooses. The load reference starts at <code>R</code> times the
@@ -212,7 +219,7 @@ initial value of that signal, as in PSS&reg;E, so that the model starts in stead
 <tr><td>1</td><td>electrical power, after the transducer <code>T_pelec</code></td><td><code>R*Pe0</code></td></tr>
 <tr><td>0</td><td>none (isochronous)</td><td>0</td></tr>
 <tr><td>-1</td><td>fuel valve stroke (true stroke), after the actuator <code>Tact</code></td><td><code>R*(Pe0/Kturb + Wfnl)</code></td></tr>
-<tr><td>-2</td><td>governor output (requested stroke): the low value select, before the actuator</td><td><code>R*(Pe0/Kturb + Wfnl)</code></td></tr>
+<tr><td>-2</td><td>governor output (requested stroke): the low value select, before the limits <code>Vmin</code> and <code>Vmax</code> and the actuator</td><td><code>R*(Pe0/Kturb + Wfnl)</code></td></tr>
 </table>
 <h4>Transport lag Teng against PSS&reg;E</h4>
 <p>
