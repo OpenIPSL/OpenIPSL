@@ -232,7 +232,7 @@ as in PSS&reg;E with <code>Trate</code> = 0 (the turbine rating <code>Trate</cod
 </table>
 <p>
 The model then starts in steady state with every choice, provided that no limit is active at the start: the initial fuel stroke
-<code>Pe0/Kturb + Wfnl</code> has to lie between <code>Vmin</code> and <code>Vmax</code> and below the output of the load limiter.
+<code>Pe0/Kturb + Wfnl</code> must not exceed <code>Vmax</code> or the output of the load limiter, nor be below <code>Vmin</code>.
 </p>
 <p>
 The transport lag <code>Teng</code> is part of the turbine model that GGOV1 and GGOV1DU share. It has been verified
