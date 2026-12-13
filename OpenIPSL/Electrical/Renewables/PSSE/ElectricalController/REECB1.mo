@@ -170,10 +170,10 @@ model REECB1 "Electrical control model for large scale photovoltaic"
         origin={-230,-130})));
   Modelica.Blocks.Math.Product product6
     annotation (Placement(transformation(extent={{-190,-176},{-170,-156}})));
-  Modelica.Blocks.Sources.RealExpression VReF0(y=Vref0) annotation (Placement(
-        transformation(
-        extent={{-10,10},{10,-10}},
-        origin={-44,-32})));
+  Modelica.Blocks.Sources.RealExpression VBIAS(y=Vbias0)
+    annotation (Placement(transformation(extent={{-100,-46},{-80,-26}})));
+  Modelica.Blocks.Math.Add add3 "Reference of the voltage PI with vflag = false"
+    annotation (Placement(transformation(extent={{-58,-52},{-38,-32}})));
 protected
   parameter Real pfaref = p00/sqrt(p00^2 +q00^2) "Power Factor of choice.";
   parameter OpenIPSL.Types.Angle pfangle = if q00 > 0 then acos(pfaref) else -acos(pfaref);
@@ -183,6 +183,8 @@ protected
   parameter OpenIPSL.Types.PerUnit p00(fixed=false);
   parameter OpenIPSL.Types.PerUnit q00(fixed=false);
   parameter OpenIPSL.Types.PerUnit Vref0 = if (vref0 > 0 or vref0 < 0) then vref0 else V0;
+  parameter OpenIPSL.Types.PerUnit Vbias0 = if pfflag then 0 else V0 - q00
+    "Added to the reactive power reference to make the voltage reference of vflag = false, which starts at V0";
 
 initial equation
 
@@ -325,8 +327,12 @@ equation
           {-212,-172},{-192,-172}}, color={0,0,127}));
   connect(product6.y, integrator3.u)
     annotation (Line(points={{-169,-166},{-154,-166}}, color={0,0,127}));
-  connect(VReF0.y, VFlag.u3)
-    annotation (Line(points={{-33,-32},{-4,-32},{-4,46}}, color={0,0,127}));
+  connect(VBIAS.y, add3.u1)
+    annotation (Line(points={{-79,-36},{-60,-36}}, color={0,0,127}));
+  connect(add3.u2, limiter1.u) annotation (Line(points={{-60,-48},{-170,-48},{
+          -170,66},{-164,66}}, color={0,0,127}));
+  connect(add3.y, VFlag.u3)
+    annotation (Line(points={{-37,-42},{-4,-42},{-4,46}}, color={0,0,127}));
   annotation (Documentation(info="<html>
 <p>
 The REECB1 component used to represent the electrical controls of photovoltaic generation. The electrical controller actuates on the active and reactive power
@@ -351,6 +357,14 @@ gains <code>Kqp</code> and <code>Kqi</code>) between <code>Vmin</code> and <code
 (<a href=\"modelica://OpenIPSL.Electrical.Renewables.PSSE.ElectricalController.BaseClasses.PIwithVariableLimiter\">PIwithVariableLimiter</a>,
 gains <code>Kvp</code> and <code>Kvi</code>) between <code>Iqmin</code> and <code>Iqmax</code> of the current limit logic.
 Both hold their integral states during a voltage dip.
+</p>
+<p>
+With local voltage control (<code>vflag = false</code>, <code>qflag = true</code>, <code>pfflag = false</code>) the reference
+of the voltage PI is the initial terminal voltage plus the change of <code>Qext</code> from its initial value <code>q0</code>: a
+step of <code>Qext</code> by 0.02 raises the voltage reference by 0.02 pu. PSS&reg;E holds the same reference as one quantity,
+which it starts at the initial voltage. The parameter <code>vref0</code> is the reference of the reactive current injection
+(<code>Kqv</code>) only. With <code>pfflag = true</code> the reference is the reactive power of the power factor control without
+an offset, between <code>Vmin</code> and <code>Vmax</code>, and the controller does not start in steady state, as in PSS&reg;E.
 </p>
 <p>The modelling of such devices is based, mainly, on the following references:</p>
 <ul>
