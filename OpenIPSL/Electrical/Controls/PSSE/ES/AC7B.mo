@@ -49,7 +49,8 @@ reactances";
                                      TransducerDelay(
     K=1,
     T=T_R,
-    y_start=ECOMP0)
+    y_start=ECOMP0,
+    y(start=1))
     annotation (Placement(transformation(extent={{-168,-10},{-148,10}})));
   Modelica.Blocks.Math.Add add1(k2=-1)
     annotation (Placement(transformation(extent={{20,100},{40,120}})));
@@ -81,8 +82,8 @@ reactances";
     S_EE_2=S_EE_2,
     Efd0=VE0,
     K_D=K_D,
-    EFD(start=VE0),
-    outMax(start=max_lim0))
+    EFD(start=Efd0),
+    outMax(start=VFE_MAX))
              annotation (Placement(transformation(extent={{52,-50},{82,-20}})));
   Modelica.Blocks.Sources.Constant lowLim(k=VE_MIN)
     annotation (Placement(transformation(extent={{116,-16},{96,4}})));
@@ -300,7 +301,23 @@ equation
 </tr>
 <tr>
 <td><p>Last update</p></td>
-<td><p>2024-10-05</p></td>
+<td><p>2026-12-12</p></td>
+</tr>
+<tr>
+<td><p>Revisions</p></td>
+<td><p>2026-12-12: three start values no longer come from parameters that are computed at initialization.
+The output <code>y</code> of <code>TransducerDelay</code> starts from 1 pu (before: <code>ECOMP0</code>),
+<code>EFD</code> of <code>rotatingExciterWithDemagnetizationVarLim</code> from the initial field voltage
+<code>Efd0</code> (before: <code>VE0</code>) and its <code>outMax</code> from the parameter
+<code>VFE_MAX</code> (before: <code>max_lim0</code>).
+<code>ECOMP0</code>, <code>VE0</code> and <code>max_lim0</code> are computed from the terminal voltage and the field
+current at t = 0, so they are solved in the same nonlinear block of initial equations as the network, the machine
+and these three variables, and Wolfram System Modeler 15.0 refuses a start value computed in the block of the
+variable it starts. The new values are known before that block. A start value is only the first guess of the
+solver and no equation changes: at t = 0 the output of <code>TransducerDelay</code> is still <code>ECOMP</code>, the
+integrator of the exciter is still set to <code>VE0</code> within its limits, and <code>outMax</code> is still
+computed from <code>VFE_MAX</code>. The solution of the model stays the same and the results of a tool can move only
+within the tolerance of its solver.</p></td>
 </tr>
 <tr>
 <td><p>Author</p></td>
