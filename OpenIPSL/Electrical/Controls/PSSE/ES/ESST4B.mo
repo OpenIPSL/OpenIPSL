@@ -55,7 +55,7 @@ model ESST4B "ST4B Excitation System [IEEE2005]"
     outMin=V_MMIN,
     k=K_IM,
     initType=Modelica.Blocks.Types.Init.InitialOutput,
-    y_start=VA0) "Integral part of the inner loop regulator, held at the limits of the regulator output"
+    y_start=VM0) "Integral part of the inner loop regulator, held at the limits of the regulator output"
     annotation (Placement(transformation(extent={{102,-30},{122,-10}})));
   Modelica.Blocks.Math.Gain Gain2(k=K_PM)
     annotation (Placement(transformation(extent={{102,10},{122,30}})));
@@ -92,6 +92,7 @@ protected
   parameter Real VA0(fixed=false);
   parameter Real VR0(fixed=false);
   parameter Real VE0(fixed=false);
+  parameter Real VM0(fixed=false) "Initial integral part of the inner loop regulator, zero when K_IM = 0";
 initial equation
   Ifd0 = XADIFD;
   VE0 = VE;
@@ -108,7 +109,8 @@ initial equation
     VB0 = VE0*0;
   end if;
   VA0 = Efd0/VB0;
-  VR0 = Efd0*K_G;
+  VM0 = if K_IM > 0 then VA0 else 0;
+  VR0 = if K_IM > 0 then Efd0*K_G else Efd0*K_G + VA0/K_PM "Without an inner integral part the regulator supplies the input of the inner loop";
   V_REF = ECOMP;
 equation
   VE = abs(K_P_comp*V_T + j*(K_I + K_P_comp*X_L)*I_T);
