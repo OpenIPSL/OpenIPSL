@@ -417,11 +417,12 @@ The lag Tiq of the reactive current command with constant Q control (qflag = fal
 Qext/max(Vt_filt, 0.01), holds its state during the dip, as the PI controllers of the reactive power and voltage loops do.
 </p>
 <p>
-With local voltage control (vflag = false, qflag = true) the reference of the voltage PI is the initial terminal voltage
-plus the change of the reactive power reference (Qext, or the power factor control with pfflag = true) from its initial
-value: with pfflag = false a step of Qext by 0.02 raises the voltage reference by 0.02 pu. PSS/E holds the same reference as one quantity,
-which it starts at the initial voltage less Vbias, so that Vbias has no effect. The parameter vref0 is the reference of the
-reactive current injection only.
+With local voltage control (vflag = false, qflag = true) the reference of the voltage PI is V0 + (Qref - q0), limited to
+Vmin and Vmax, where V0 is the initial terminal voltage, q0 the initial reactive power and Qref the reactive power
+reference (Qext, or the output of the power factor control with pfflag = true). It starts at V0 when Qref starts at q0 and
+V0 lies within the limits. With pfflag = false a step of Qext by 0.02 raises the reference by 0.02 pu. PSS/E holds the same
+reference as one quantity, which it starts at the initial voltage less Vbias, so that Vbias has no effect. The parameter
+vref0 is the reference of the reactive current injection only.
 </p>
 <p>
 The injection ends when the dip ends: the hold of Iqinj at Iqfrz for Thld seconds after a dip (Thld &gt; 0) is not

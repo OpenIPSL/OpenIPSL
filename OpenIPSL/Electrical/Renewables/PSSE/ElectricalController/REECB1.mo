@@ -359,11 +359,14 @@ Both hold their integral states during a voltage dip.
 </p>
 <p>
 With local voltage control (<code>vflag = false</code>, <code>qflag = true</code>, <code>pfflag = false</code>) the reference
-of the voltage PI is the initial terminal voltage plus the change of <code>Qext</code> from its initial value <code>q0</code>: a
-step of <code>Qext</code> by 0.02 raises the voltage reference by 0.02 pu. PSS&reg;E holds the same reference as one quantity,
+of the voltage PI is <code>V0 + (Qext - q0)</code>, limited to <code>Vmin</code> and <code>Vmax</code>, where <code>V0</code>
+is the initial terminal voltage and <code>q0</code> the initial reactive power. It starts at <code>V0</code> when
+<code>Qext</code> starts at <code>q0</code> and <code>V0</code> lies within the limits, and a step of <code>Qext</code> by 0.02
+raises it by 0.02 pu. PSS&reg;E holds the same reference as one quantity,
 which it starts at the initial voltage. The parameter <code>vref0</code> is the reference of the reactive current injection
 (<code>Kqv</code>) only. With <code>pfflag = true</code> the reference is the reactive power of the power factor control without
-an offset, between <code>Vmin</code> and <code>Vmax</code>, and the controller does not start in steady state, as in PSS&reg;E.
+an offset, limited to <code>Vmin</code> and <code>Vmax</code>. The controller then starts in steady state only if this limited
+value equals <code>V0</code>; otherwise the unit leaves its power flow, as in PSS&reg;E.
 </p>
 <p>
 The injection <code>Iqinj</code> acts at all times, not only during a voltage dip. The initial values of the two reactive
