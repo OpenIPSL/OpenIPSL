@@ -15,12 +15,14 @@ controllers follow the low value select output.
 <p>
 The transport lag <code>Teng</code> is 10 ms: PSS&reg;E limits it to 12 integration steps.
 </p>
-<p>Variables of interest:</p>
-<ul>
-<li><code>gGOV1.PMECH</code></li>
-<li><code>gGOV1.gGOV1_Power.s2.y</code></li>
-<li><code>gGOV1.gGOV1_Temp.s6.y</code></li>
-<li><code>gENROU.SPEED</code></li>
-</ul>
+<p>Plots to look at:</p>
+<ol>
+<li><code>gGOV1.gGOV1_Temp.FSRT</code> (load limiter) together with <code>gGOV1.gGOV1_Power.FSRN</code> (speed governor). The lower of
+the two controls the valve. The speed governor does so up to the fault at 2 s; after it the load limiter takes over twice, from about
+2.35 s to 2.73 s and from 3.35 s to 3.62 s.</li>
+<li>The integrators of the two controllers, <code>gGOV1.gGOV1_Temp.s6.y</code> and <code>gGOV1.gGOV1_Power.s2.y</code>. They stay close
+together, because both follow the low value select output; the integrator of the controller that is not selected does not wind up.</li>
+<li><code>gGOV1.PMECH</code> and <code>gENROU.SPEED</code>, the response of the turbine and the machine. Both are constant before the fault.</li>
+</ol>
 </html>"));
 end GGOV1LoadLimit;
