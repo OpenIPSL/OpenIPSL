@@ -1,6 +1,6 @@
 within OpenIPSL.Electrical.Controls.PSSE.TG.BaseClasses.GGOV1;
 block R_select "Selects the feedback signal used in GGOV1 and GGOV1DU frequency control systems"
-  // extends Modelica.Blocks.Icons.Block;
+  extends Modelica.Blocks.Icons.Block;
   parameter Integer Rselect=0 "Feedback signal for
                     governor droop" annotation (Evaluate=true, choices(
       choice=1 " 1 Electrical power",
@@ -25,15 +25,39 @@ equation
     Icon(coordinateSystem(
         preserveAspectRatio=true,
         extent={{-100,-100},{100,100}}), graphics={Text(
-          textColor={0,0,255},
-          extent={{-80,80},{80,-80}},
-          horizontalAlignment=TextAlignment.Left,
-          textString="Rselect
- 1 - electrical power
- 0 - isochronous
--1 - valve stroke
--2 - governor output
-"), Rectangle(lineColor = {0, 0, 255}, extent = {{-100, 100}, {100, -100}})}),
+          extent={{-94,100},{-34,60}},
+          textColor={0,0,127},
+          textString="1"),
+        Text(
+          extent={{-94,20},{-34,-20}},
+          textColor={0,0,127},
+          textString="-1"),
+        Text(
+          extent={{-94,-60},{-34,-100}},
+          textColor={0,0,127},
+          textString="-2"),
+        Ellipse(
+          extent={{-26,86},{-14,74}},
+          lineColor={0,0,127},
+          fillColor={0,0,127},
+          fillPattern=FillPattern.Solid),
+        Ellipse(
+          extent={{-26,6},{-14,-6}},
+          lineColor={0,0,127},
+          fillColor={0,0,127},
+          fillPattern=FillPattern.Solid),
+        Ellipse(
+          extent={{-26,-74},{-14,-86}},
+          lineColor={0,0,127},
+          fillColor={0,0,127},
+          fillPattern=FillPattern.Solid),
+        Ellipse(
+          extent={{44,6},{56,-6}},
+          lineColor={0,0,127},
+          fillColor={0,0,127},
+          fillPattern=FillPattern.Solid),
+        Line(points={{50,0},{100,0}}, color={0,0,127}),
+        Line(points={{50,0},{-14,44}}, color={0,0,127}, thickness=0.5)}),
     Documentation(info="<html>
 <p>The following documentation is adapted from
 <a href=\"modelica://OpenIPSL.UsersGuide.References\">[PSSE-Models], chapter 7.12</a>:</p>
@@ -43,6 +67,16 @@ This model allows the user to determine which feedback signal will be used in th
 Note that the permanent droop <code>r</code> should also be set to 0 if the isochronous mode is chosen (0 is selected).
 </p>
 </blockquote>
+<p>
+The icon shows at each input the value of <code>Rselect</code> that selects it:
+</p>
+<table cellspacing=\"1\" cellpadding=\"1\" border=\"1\">
+<tr><th>Rselect</th><th>Output <code>y</code></th><th>Input</th></tr>
+<tr><td>1</td><td>electrical power</td><td><code>Pelect</code></td></tr>
+<tr><td>0</td><td>zero: no feedback (isochronous governor)</td><td>none</td></tr>
+<tr><td>-1</td><td>fuel valve stroke (true stroke)</td><td><code>ValveStroke</code></td></tr>
+<tr><td>-2</td><td>governor output (requested stroke)</td><td><code>GovernorOutput</code></td></tr>
+</table>
 </html>", revisions="<html>
 <table cellspacing=\"1\" cellpadding=\"1\" border=\"1\"><tr>
 <td><p>Reference</p></td>
