@@ -8,8 +8,8 @@ with the transport lag <code>Teng</code> of the governor's turbine as a fixed de
 </p>
 <p>
 This variant is the reference in time simulation, but it cannot be linearized: a time delay has no finite-dimensional
-state-space form. Linearizing it fails in Dymola, and in OpenModelica it returns a state matrix that does not describe the
-delay (see <a href=\"modelica://OpenIPSL.Examples.LinearizationWithDelays.Readme\">Readme</a>).
+state-space form. Linearizing it fails in Dymola, and in OpenModelica and System Modeler it returns a state matrix that does not
+describe the delay (see <a href=\"modelica://OpenIPSL.Examples.LinearizationWithDelays.Readme\">Readme</a>).
 Linearize <a href=\"modelica://OpenIPSL.Examples.LinearizationWithDelays.PlantPadeDelay\">PlantPadeDelay</a> instead.
 </p>
 <p>

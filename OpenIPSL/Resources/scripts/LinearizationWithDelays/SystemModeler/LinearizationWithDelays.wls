@@ -32,24 +32,26 @@ compare = SystemModelSimulate[loadModel[pkg <> "CompareDelayVariants"]];
 show["CompareDelayVariants_PMECH", plotVars[compare, {"plantFixedDelay.PMECH", "plantPadeDelay.PMECH"}]];
 show["CompareDelayVariants_difference", plotVars[compare, {"dPMECH.y", "dSPEED.y"}]];
 
-(* 2. The operating point. The linearization uses the values at the end of a run of 20 s without a disturbance:
-   at the start of a run System Modeler returns a different linear model, because states of the temperature
-   limiter of GGOV1, which the low value gate does not select, are not at equilibrium there
-   (see the Readme). *)
+(* 2. The operating point: the initial values of each plant, with the machine speed moved by 1e-9 pu. At the initial
+   values themselves the speed error of the governor is exactly zero, at the edge of its deadband (db = 0), where
+   System Modeler takes the slope of the deadband as 0: the linear model would then miss the governor's response to
+   the speed (see the Readme). *)
 padePlant = loadModel[pkg <> "PlantPadeDelay"];
 fixedPlant = loadModel[pkg <> "PlantFixedDelay"];
-padeRun = SystemModelSimulate[padePlant, All, {0, 20}];
-fixedRun = SystemModelSimulate[fixedPlant, All, {0, 20}];
+operatingPoint[plant_] := Module[{run, names},
+  run = SystemModelSimulate[plant, All, {0, 1}];
+  names = plant["StateVariables"] /. QuantityVariable[v_, _] :> v;
+  {{#, run[#, 0.] + If[# === "gENROU.w", 1.*^-9, 0.]} & /@ names, {{"dP", 0.}}}];
 
 (* 3. Linearization of the variant with a fixed delay. The symbolic method fails; the numeric method returns a
    linear model without the delay loop: the delay has no linearization. *)
-linFixed = SystemModelLinearize[fixedPlant, {fixedRun, "StopTime"}, Method -> "NumericDerivative"];
+linFixed = SystemModelLinearize[fixedPlant, operatingPoint[fixedPlant], Method -> "NumericDerivative"];
 Print["Fixed delay: ", Length[Normal[linFixed][[1]]], " states"];
 Print[TableForm[modes[Normal[linFixed][[1]]]]];
 
 (* 4. Linearization of the variant with the Pade approximation: input dP, outputs PELEC, PMECH and SPEED
    (System Modeler orders the outputs by name, as OpenModelica does). *)
-linPade = SystemModelLinearize[padePlant, {padeRun, "StopTime"}, Method -> "NumericDerivative"];
+linPade = SystemModelLinearize[padePlant, operatingPoint[padePlant], Method -> "NumericDerivative"];
 {a, b, c, d} = Normal[linPade][[1 ;; 4]];
 {uNames, yNames, xNames} = Map[ToString, Last[linPade][[2]], {2}];
 Print["Pade approximation: ", Length[a], " states"];

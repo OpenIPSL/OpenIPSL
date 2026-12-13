@@ -97,8 +97,9 @@ script.</li>
 <li><strong>The plant with the fixed delay.</strong> <code>linearize(OpenIPSL.Examples.LinearizationWithDelays.PlantFixedDelay,
 stopTime=0)</code> returns a linear model with 19 states without an error, but its state matrix has an eigenvalue at
 +5.714 1/s, which the plant does not have, and its electromechanical pair (1.039 Hz, damping ratio 0.111) is that of
-neither the Pade model (0.981 Hz) nor the plant without a transport lag (1.075 Hz). The fixed delay has no linearization,
-and OpenModelica does not say so.</li>
+neither the Pade model (0.981 Hz) nor the plant without a transport lag (1.075 Hz): it is the pair of the machine without
+the governor's response to the speed, because the delayed signal does not vary in the linear model. The fixed delay has no
+linearization, and OpenModelica does not say so.</li>
 <li><strong>The plant with the Pade approximation.</strong> <code>linearize</code> writes <code>linearized_model.mo</code>,
 whose parameters <code>A</code>, <code>B</code>, <code>C</code> and <code>D</code> the script reads with
 <code>getParameterValue</code> and puts into a record that extends
@@ -140,25 +141,23 @@ Simulation Center as well.</p>
 <ol>
 <li><strong>Time simulation</strong> of
 <a href=\"modelica://OpenIPSL.Examples.LinearizationWithDelays.CompareDelayVariants\">CompareDelayVariants</a>.</li>
-<li><strong>The operating point.</strong> Each plant is simulated for 20 s without a disturbance and linearized at the end of
-that run (<code>{sim, &quot;StopTime&quot;}</code>). At the start of a run System Modeler returns a different linear model. In
-every tool, two states of the temperature limiter of GGOV1 (<code>gGOV1.gGOV1_Temp.s6.y</code> and
-<code>gGOV1.gGOV1_Turb.s5.state</code>) are not at equilibrium at the start: they move from 0.467 to 2.004 and to 0.913 within
-20 s, while the states of the machine change by less than 1e-10. Dymola linearizes at the start and obtains the same
-matrices as System Modeler at the end of the run, OpenModelica the same eigenvalues.</li>
-<li><strong>The plant with the fixed delay.</strong> The symbolic method (the default) fails on both plants: it cannot
-differentiate the saturation function of GENROU. The numeric method (<code>Method -&gt; &quot;NumericDerivative&quot;</code>)
-returns for the fixed delay a linear model with 19 states and the same electromechanical pair as OpenModelica (1.039 Hz,
-damping ratio 0.111), without a warning: the delay has no linearization.</li>
+<li><strong>The operating point.</strong> Each plant is linearized at its initial values, with the machine speed moved by
+1e-9 pu. At the initial values themselves the speed error of the governor is exactly zero. GGOV1 passes it through a
+deadband, <a href=\"modelica://Modelica.Blocks.Nonlinear.DeadZone\">DeadZone</a>, of width <code>db = 0</code> here, whose
+slope System Modeler takes as 0 at that point: <code>SystemModelLinearize</code> then returns, without a warning, a model
+without the governor's response to the speed (1.039 Hz, damping ratio 0.111). A speed 1e-12 pu away from nominal, on either
+side, is enough to obtain the right one. Dymola and OpenModelica take the slope as 1 and need no such step.</li>
+<li><strong>The plant with the fixed delay.</strong> The numeric method (<code>Method -&gt; &quot;NumericDerivative&quot;</code>)
+returns a linear model with 19 states and the same electromechanical pair as OpenModelica (1.039 Hz, damping ratio 0.111),
+without a warning: the delay has no linearization. The symbolic method (<code>&quot;SymbolicDerivative&quot;</code>) fails,
+for the plant with the Pade approximation as well.</li>
 <li><strong>The plant with the Pade approximation</strong>, numeric method: 21 states, and matrices that differ from those of
-Dymola by at most 2.2e-6 (A), 5.2e-7 (B), 1.3e-7 (C and D). System Modeler orders the outputs by name, as OpenModelica does.</li>
+Dymola by at most 2.3e-6 (A), 5.2e-7 (B), 1.3e-7 (C and D). System Modeler orders the outputs by name, as OpenModelica does.</li>
 <li><strong>Linear against nonlinear.</strong> The script writes the linear model as a record that extends
 <a href=\"modelica://OpenIPSL.Examples.LinearizationWithDelays.Data.LinearModel\">Data.LinearModel</a> into a model that extends
 <a href=\"modelica://OpenIPSL.Examples.LinearizationWithDelays.LinearVsNonlinear\">LinearVsNonlinear</a>
 (<code>WSMLinearVsNonlinear.mo</code> in the work folder), simulates it, plots it, and prints the largest differences.</li>
 </ol>
-<p>The message &quot;The given linearization point is not an equilibrium point&quot; appears at steps 3 and 4 and does not change the
-result: the matrices agree with those of the other tools as stated.</p>
 </html>"));
   end SystemModeler;
   annotation (DocumentationClass=true, Documentation(info="<html>
@@ -211,7 +210,7 @@ Wolfram Language script.</li>
 <tr><td>OpenModelica 1.27.1</td><td>19 states, no message; an unstable eigenvalue at +5.714 1/s that the plant does not have</td>
 <td>the same eigenvalues</td></tr>
 <tr><td>System Modeler 15.0</td><td>numeric method: 19 states, no message</td>
-<td>numeric method, at the end of a 20 s run: the same matrices</td></tr>
+<td>numeric method, at a speed 1e-9 pu off nominal: the same matrices</td></tr>
 </table>
 <p>
 For comparison, the plant without a transport lag (<code>Teng = 0</code>, 19 states) has its electromechanical mode at
@@ -230,6 +229,20 @@ differs most 0.74 s after the step, while the approximation responds and the del
 about a second later (Dymola). How the linear model departs from the plant for larger steps is shown in
 <a href=\"modelica://OpenIPSL.Examples.LinearizationWithDelays.LinearVsNonlinear\">LinearVsNonlinear</a>.
 </p>
+
+<h4>Before trusting a linear model</h4>
+<p>
+Some of the linear models above are wrong and were returned without a message: those of the fixed delay, and that of the Pade
+plant in System Modeler at the edge of the deadband. They miss the governor's response to the speed. Three checks find such a
+model:
+</p>
+<ul>
+<li>Look for what cannot be differentiated: <code>delay</code>, and blocks at the edge of a switch, such as a deadband of
+width zero or a limiter at its limit. Use a differentiable variant, or an operating point off the edge.</li>
+<li>Compare the linear model with the nonlinear one in time simulation, for a small disturbance, as
+<a href=\"modelica://OpenIPSL.Examples.LinearizationWithDelays.LinearVsNonlinear\">LinearVsNonlinear</a> does.</li>
+<li>Compare the eigenvalues given by two tools, and look for unstable ones that the time simulation does not show.</li>
+</ul>
 
 <h4>Reference</h4>
 <p>

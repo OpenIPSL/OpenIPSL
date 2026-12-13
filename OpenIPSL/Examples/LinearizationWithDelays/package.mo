@@ -27,7 +27,7 @@ nonlinear models. Start with the <a href=\"modelica://OpenIPSL.Examples.Lineariz
 </tr>
 <tr>
 <td><p>Last update</p></td>
-<td><p>2026-12-05</p></td>
+<td><p>2026-12-12</p></td>
 </tr>
 <tr>
 <td><p>Author</p></td>
