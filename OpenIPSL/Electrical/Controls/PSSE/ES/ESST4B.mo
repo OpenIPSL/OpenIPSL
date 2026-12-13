@@ -32,11 +32,11 @@ model ESST4B "ST4B Excitation System [IEEE2005]"
         extent={{-10,-10},{10,10}},
         origin={52,0})));
   Modelica.Blocks.Continuous.LimIntegrator VR1(
-    outMax=V_RMAX/K_PR,
-    outMin=V_RMIN/K_PR,
+    outMax=V_RMAX,
+    outMin=V_RMIN,
     k=K_IR,
     initType=Modelica.Blocks.Types.Init.InitialOutput,
-    y_start=VR0)
+    y_start=VR0) "Integral part of the voltage regulator, held at the limits of the regulator output"
     annotation (Placement(transformation(extent={{-48,-30},{-28,-10}})));
   Modelica.Blocks.Math.Gain Gain1(k=K_PR)
     annotation (Placement(transformation(extent={{-48,10},{-28,30}})));
@@ -51,11 +51,11 @@ model ESST4B "ST4B Excitation System [IEEE2005]"
         rotation=180,
         origin={112,60})));
   Modelica.Blocks.Continuous.LimIntegrator VM1(
-    outMax=V_MMAX/K_PM,
-    outMin=V_MMIN/K_PM,
+    outMax=V_MMAX,
+    outMin=V_MMIN,
     k=K_IM,
     initType=Modelica.Blocks.Types.Init.InitialOutput,
-    y_start=VA0)
+    y_start=VA0) "Integral part of the inner loop regulator, held at the limits of the regulator output"
     annotation (Placement(transformation(extent={{102,-30},{122,-10}})));
   Modelica.Blocks.Math.Gain Gain2(k=K_PM)
     annotation (Placement(transformation(extent={{102,10},{122,30}})));

@@ -1,0 +1,32 @@
+within OpenIPSL.Tests.Controls.PSSE.ES;
+model ESST4BLimits "ESST4B with the integrators of both PI regulators at their limits"
+  extends ESST4B(
+    eSST4B(
+      T_R=0.01,
+      K_IR=20,
+      V_RMIN=-0.3,
+      K_PM=2,
+      K_IM=20,
+      V_MMIN=-0.3));
+  annotation (
+experiment(StopTime=10),
+    Documentation(info="<html>
+<p><a href=\"modelica://OpenIPSL.Tests.Controls.PSSE.ES.ESST4B\">Tests.Controls.PSSE.ES.ESST4B</a> with exciter data that
+bring the integrators of both PI regulators to their upper and lower limits: a faster measurement (<code>T_R = 0.01</code>),
+larger integral gains (<code>K_IR = 20</code>, <code>K_IM = 20</code>), an inner proportional gain different from one
+(<code>K_PM = 2</code>) and lower limits closer to zero (<code>V_RMIN = -0.3</code>, <code>V_MMIN = -0.3</code>). The network, the
+machine and the fault are the same.</p>
+<h4>Why this test exists</h4>
+<p>PSS/E limits the integral part of each regulator at the limits of the regulator output: <code>V_RMAX</code> and
+<code>V_RMIN</code>, <code>V_MMAX</code> and <code>V_MMIN</code>. They are not divided by the proportional gain. With the data of
+<code>ESST4B</code> and its fault of 0.15 s no integrator reaches a limit. Here, after the fault, each of the two goes
+to its upper and then to its lower limit.</p>
+<p>The same case in PSS/E 36.2.1 (step 0.25 ms) holds the regulator's integral part at 1 and at -0.3, and the inner loop's at
+1 and at -0.3. With the fault at PSS/E's switching instants, Dymola, OpenModelica and System Modeler differ from it by at most
+2.3e-3 pu in the field voltage, which moves over 9.4 pu, and by 4.3e-5 pu in the terminal voltage, with 3 ms around each
+switching instant left out. With the limits divided by the proportional gains the differences are 4.7 pu and 0.11 pu.</p>
+<h4>What to plot</h4>
+<p>The integral parts <code>eSST4B.VR1.y</code> and <code>eSST4B.VM1.y</code>, the field voltage <code>eSST4B.EFD</code> and the
+terminal voltage <code>GEN1.v</code>.</p>
+</html>"));
+end ESST4BLimits;
