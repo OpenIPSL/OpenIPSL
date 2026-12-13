@@ -7,29 +7,29 @@ model OpenLoop "GFM_GFL_IBR_PWM_Model with every input at zero for ten base samp
     annotation (Placement(transformation(extent={{-80,-10},{-60,10}})));
 equation
   connect(zero[1].y, dll.Va)
-    annotation (Line(points={{-59,0},{-44,0},{-44,32},{-28,32}}, color={0,0,127}));
+    annotation (Line(points={{-59,0},{-44,0},{-44,32},{-22.8,32}}, color={0,0,127}));
   connect(zero[2].y, dll.Vb)
-    annotation (Line(points={{-59,0},{-44,0},{-44,26},{-28,26}}, color={0,0,127}));
+    annotation (Line(points={{-59,0},{-44,0},{-44,26},{-22.8,26}}, color={0,0,127}));
   connect(zero[3].y, dll.Vc)
-    annotation (Line(points={{-59,0},{-44,0},{-44,20.4},{-28,20.4}}, color={0,0,127}));
+    annotation (Line(points={{-59,0},{-44,0},{-44,20.4},{-22.8,20.4}}, color={0,0,127}));
   connect(zero[4].y, dll.Ia)
-    annotation (Line(points={{-59,0},{-44,0},{-44,14.4},{-28,14.4}}, color={0,0,127}));
+    annotation (Line(points={{-59,0},{-44,0},{-44,14.4},{-22.8,14.4}}, color={0,0,127}));
   connect(zero[5].y, dll.Ib)
-    annotation (Line(points={{-59,0},{-44,0},{-44,8.8},{-28,8.8}}, color={0,0,127}));
+    annotation (Line(points={{-59,0},{-44,0},{-44,8.8},{-22.8,8.8}}, color={0,0,127}));
   connect(zero[6].y, dll.Ic)
-    annotation (Line(points={{-59,0},{-44,0},{-44,2.8},{-28,2.8}}, color={0,0,127}));
+    annotation (Line(points={{-59,0},{-44,0},{-44,2.8},{-22.8,2.8}}, color={0,0,127}));
   connect(zero[7].y, dll.IaL1)
-    annotation (Line(points={{-59,0},{-44,0},{-44,-2.8},{-28,-2.8}}, color={0,0,127}));
+    annotation (Line(points={{-59,0},{-44,0},{-44,-2.8},{-22.8,-2.8}}, color={0,0,127}));
   connect(zero[8].y, dll.IbL1)
-    annotation (Line(points={{-59,0},{-44,0},{-44,-8.8},{-28,-8.8}}, color={0,0,127}));
+    annotation (Line(points={{-59,0},{-44,0},{-44,-8.8},{-22.8,-8.8}}, color={0,0,127}));
   connect(zero[9].y, dll.IcL1)
-    annotation (Line(points={{-59,0},{-44,0},{-44,-14.4},{-28,-14.4}}, color={0,0,127}));
+    annotation (Line(points={{-59,0},{-44,0},{-44,-14.4},{-22.8,-14.4}}, color={0,0,127}));
   connect(zero[10].y, dll.Pref)
-    annotation (Line(points={{-59,0},{-44,0},{-44,-20.4},{-28,-20.4}}, color={0,0,127}));
+    annotation (Line(points={{-59,0},{-44,0},{-44,-20.4},{-22.8,-20.4}}, color={0,0,127}));
   connect(zero[11].y, dll.Qref)
-    annotation (Line(points={{-59,0},{-44,0},{-44,-26},{-28,-26}}, color={0,0,127}));
+    annotation (Line(points={{-59,0},{-44,0},{-44,-26},{-22.8,-26}}, color={0,0,127}));
   connect(zero[12].y, dll.Vref)
-    annotation (Line(points={{-59,0},{-44,0},{-44,-32},{-28,-32}}, color={0,0,127}));
+    annotation (Line(points={{-59,0},{-44,0},{-44,-32},{-22.8,-32}}, color={0,0,127}));
   annotation (
     experiment(StopTime=0.0001, Interval=1e-05, Tolerance=1e-06),
     Documentation(info="<html>

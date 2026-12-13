@@ -7,19 +7,19 @@ model OpenLoop "SCRX9 with every input at zero for ten base samples: loads, init
     annotation (Placement(transformation(extent={{-80,-10},{-60,10}})));
 equation
   connect(zero[1].y, dll.VRef)
-    annotation (Line(points={{-59,0},{-44,0},{-44,32},{-28,32}}, color={0,0,127}));
+    annotation (Line(points={{-59,0},{-44,0},{-44,32},{-25.2,32}}, color={0,0,127}));
   connect(zero[2].y, dll.Ec)
-    annotation (Line(points={{-59,0},{-44,0},{-44,21.2},{-28,21.2}}, color={0,0,127}));
+    annotation (Line(points={{-59,0},{-44,0},{-44,21.2},{-25.2,21.2}}, color={0,0,127}));
   connect(zero[3].y, dll.Vs)
-    annotation (Line(points={{-59,0},{-44,0},{-44,10.8},{-28,10.8}}, color={0,0,127}));
+    annotation (Line(points={{-59,0},{-44,0},{-44,10.8},{-25.2,10.8}}, color={0,0,127}));
   connect(zero[4].y, dll.IFD)
-    annotation (Line(points={{-59,0},{-28,0}}, color={0,0,127}));
+    annotation (Line(points={{-59,0},{-25.2,0}}, color={0,0,127}));
   connect(zero[5].y, dll.VT)
-    annotation (Line(points={{-59,0},{-44,0},{-44,-10.8},{-28,-10.8}}, color={0,0,127}));
+    annotation (Line(points={{-59,0},{-44,0},{-44,-10.8},{-25.2,-10.8}}, color={0,0,127}));
   connect(zero[6].y, dll.VUEL)
-    annotation (Line(points={{-59,0},{-44,0},{-44,-21.2},{-28,-21.2}}, color={0,0,127}));
+    annotation (Line(points={{-59,0},{-44,0},{-44,-21.2},{-25.2,-21.2}}, color={0,0,127}));
   connect(zero[7].y, dll.VOEL)
-    annotation (Line(points={{-59,0},{-44,0},{-44,-32},{-28,-32}}, color={0,0,127}));
+    annotation (Line(points={{-59,0},{-44,0},{-44,-32},{-25.2,-32}}, color={0,0,127}));
   annotation (
     experiment(StopTime=0.05, Interval=0.005, Tolerance=1e-06),
     Documentation(info="<html>

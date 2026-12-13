@@ -700,7 +700,22 @@ def gen_parameters(m):
         "end Parameters;\n" % (m.np, html(m.name), "".join(param_decl(p) for p in m.params), rows, rn, doc_generated(m)))
 
 
-def connector_decl(p, y_edge, is_input):
+def port_edges(n):
+    """The y coordinates of n connectors spread over the edge of the icon, from 80 down to -80."""
+    if n <= 1:
+        return [0]
+    return [int(round(80 - 160.0 * k / (n - 1))) for k in range(n)]
+
+
+def port_half(n, largest):
+    """Half the height of a connector on the icon: the usual size, smaller when n connectors would overlap."""
+    e = port_edges(n)
+    if len(e) < 2:
+        return largest
+    return max(2, min(largest, min(a - b for a, b in zip(e, e[1:])) // 2))
+
+
+def connector_decl(p, y_edge, is_input, half):
     kind = "RealInput" if is_input else "RealOutput"
     dims = "[%d]" % p.width if p.width > 1 else ""
     attrs = ""
@@ -716,19 +731,16 @@ def connector_decl(p, y_edge, is_input):
     if p.name != p.dll:
         desc += " (DLL name %s)" % p.dll
     if is_input:
-        place = "Placement(transformation(extent={{-140,%d},{-100,%d}}))" % (y_edge - 20, y_edge + 20)
+        place = "Placement(transformation(extent={{%d,%d},{-100,%d}}))" % (-100 - 2 * half, y_edge - half, y_edge + half)
     else:
-        place = "Placement(transformation(extent={{100,%d},{120,%d}}))" % (y_edge - 10, y_edge + 10)
+        place = "Placement(transformation(extent={{100,%d},{%d,%d}}))" % (y_edge - half, 100 + 2 * half, y_edge + half)
     return '  Modelica.Blocks.Interfaces.%s %s%s%s "%s"\n    annotation (%s);\n' % (kind, p.name, dims, attrs, mstr(desc), place)
 
 
 def gen_block(m):
-    def edges(n):
-        if n == 1:
-            return [0]
-        return [int(round(80 - 160.0 * k / (n - 1))) for k in range(n)]
-    ins = "".join(connector_decl(p, e, True) for p, e in zip(m.inputs, edges(len(m.inputs))))
-    outs = "".join(connector_decl(p, e, False) for p, e in zip(m.outputs, edges(len(m.outputs))))
+    hin, hout = port_half(len(m.inputs), 20), port_half(len(m.outputs), 10)
+    ins = "".join(connector_decl(p, e, True, hin) for p, e in zip(m.inputs, port_edges(len(m.inputs))))
+    outs = "".join(connector_decl(p, e, False, hout) for p, e in zip(m.outputs, port_edges(len(m.outputs))))
     # the scalar input vector in the DLL's order. With unit attributes (the default) the vectors u and y_k carry one
     # unit per element (an array modifier of the attribute, specification 3.6 section 7.2.5), so that a unit checker
     # verifies every element against its connector. With --units-hidden every element passes instead through the
@@ -883,17 +895,18 @@ def gen_block(m):
 def gen_examples(m):
     # one array of Constant sources, one connect per port (a modifier binding on an input connector is flagged by
     # System Modeler 15.0 as non-standard and a future error)
-    # diagram: the sources at (-70, 0), the block in {{-20,-40},{60,40}} (0.4 of its icon), so that the input
-    # connector drawn at (-120, y) of the icon sits at (-28, 0.4 y); every connection gets its Line
+    # diagram: the sources at (-70, 0), the block in {{-20,-40},{60,40}} (0.4 of its icon), so that an input
+    # connector whose centre is at (-100 - half, y) of the icon sits at (20 - 0.4 (100 + half), 0.4 y); every
+    # connection gets its Line
     n = len(m.inputs)
-    edges = [0] if n == 1 else [int(round(80 - 160.0 * j / (n - 1))) for j in range(n)]
+    x = num(round(20 - 0.4 * (100 + port_half(n, 20)), 1))
     conns, k = [], 1
-    for p, e in zip(m.inputs, edges):
+    for p, e in zip(m.inputs, port_edges(n)):
         y = num(round(0.4 * e, 1))
         if y == "0":
-            line = "Line(points={{-59,0},{-28,0}}, color={0,0,127})"
+            line = "Line(points={{-59,0},{%s,0}}, color={0,0,127})" % x
         else:
-            line = "Line(points={{-59,0},{-44,0},{-44,%s},{-28,%s}}, color={0,0,127})" % (y, y)
+            line = "Line(points={{-59,0},{-44,0},{-44,%s},{%s,%s}}, color={0,0,127})" % (y, x, y)
         if p.width > 1:
             conns.append("  connect(zero[%d:%d].y, dll.%s)\n    annotation (%s);\n" % (k, k + p.width - 1, p.name, line))
         else:
