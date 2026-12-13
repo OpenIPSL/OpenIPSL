@@ -12,7 +12,8 @@ equation
   elseif u > 0 and u <= 0.433 then
     y = 1 - 0.577*u;
   elseif u > 0.433 and u < 0.75 then
-    y = sqrt(0.75 - u^2);
+    y = noEvent(if u^2 < 0.75 then sqrt(0.75 - u^2) else 0)
+      "Guarded: at an event u can jump beyond sqrt(0.75) while this branch is still the active one";
   elseif u >= 0.75 and u <= 1 then
     y = 1.732*(1 - u);
   else
