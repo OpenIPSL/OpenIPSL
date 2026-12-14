@@ -24,7 +24,7 @@ model REECA1 "Electrical control model for large scale wind"
   parameter Real Kqi = 0.1 "Reactive power regulator integral gain (No predefined range)";
   parameter Real Kvp = 0 "Voltage regulator proportional gain (No predefined range)";
   parameter Real Kvi = 120 "Voltage regulator integral gain (No predefined range)";
-  parameter OpenIPSL.Types.PerUnit Vbias = 0 "User-defined reference/bias on the inner-loop voltage control (no effect: the reference starts at the initial voltage whatever its value, as in PSS/E)";
+  parameter OpenIPSL.Types.PerUnit Vbias = 0 "User-defined reference/bias on the inner-loop voltage control (no effect, as in PSS/E: the offset of the voltage reference is V0 - q0 whatever its value)";
   parameter OpenIPSL.Types.Time Tiq = 0.02 "Time constant on lag delay (0.01 - 0.02)";
   parameter Real dPmax = 99 "Power reference maximum ramp rate (No predefined range)";
   parameter Real dPmin = -99 "Lower limits of input signals (No predefined range)";
@@ -420,7 +420,8 @@ Qext/max(Vt_filt, 0.01), holds its state during the dip, as the PI controllers o
 With local voltage control (vflag = false, qflag = true) the reference of the voltage PI is V0 + (Qref - q0), limited to
 Vmin and Vmax, where V0 is the initial terminal voltage, q0 the initial reactive power and Qref the reactive power
 reference (Qext, or the output of the power factor control with pfflag = true). It starts at V0 when Qref starts at q0 and
-V0 lies within the limits. With pfflag = false a step of Qext by 0.02 raises the reference by 0.02 pu. PSS/E holds the same
+V0 lies within the limits. With pfflag = false a step of Qext by 0.02 raises the reference by 0.02 pu, as long as the
+reference stays within the limits. PSS/E holds the same
 reference as one quantity, which it starts at the initial voltage less Vbias, so that Vbias has no effect. The parameter
 vref0 is the reference of the reactive current injection only.
 </p>
