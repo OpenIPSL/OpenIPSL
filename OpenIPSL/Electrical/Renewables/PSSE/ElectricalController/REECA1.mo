@@ -225,7 +225,7 @@ protected
   parameter OpenIPSL.Types.PerUnit q00(fixed=false);
   parameter OpenIPSL.Types.PerUnit Vref0 = if (vref0 > 0 or vref0 < 0) then vref0 else V0;
   parameter OpenIPSL.Types.PerUnit Vbias0 = V0 - q00
-    "Added to the reactive power reference to make the voltage reference of vflag = false, which starts at V0";
+    "Offset added to the reactive power reference to make the voltage reference of vflag = false";
 initial equation
 
   Ip0 = ip0;

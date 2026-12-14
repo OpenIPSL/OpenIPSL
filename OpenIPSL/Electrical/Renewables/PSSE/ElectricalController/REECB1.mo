@@ -366,8 +366,9 @@ is the initial terminal voltage and <code>q0</code> the initial reactive power. 
 raises it by 0.02 pu, as long as it stays within the limits. PSS&reg;E holds the same reference as one quantity,
 which it starts at the initial voltage. The parameter <code>vref0</code> is the reference of the reactive current injection
 (<code>Kqv</code>) only. With <code>pfflag = true</code> the reference is the reactive power of the power factor control without
-an offset, limited to <code>Vmin</code> and <code>Vmax</code>. The controller then starts in steady state only if this limited
-value equals <code>V0</code>; otherwise the unit leaves its power flow, as in PSS&reg;E.
+an offset, limited to <code>Vmin</code> and <code>Vmax</code>. When this limited value differs from
+<code>V0</code>, the voltage PI starts with an error: unless its gains are zero or a limit of the reactive current holds it
+back, it moves the unit from its power flow, as in PSS&reg;E.
 </p>
 <p>The modelling of such devices is based, mainly, on the following references:</p>
 <ul>
