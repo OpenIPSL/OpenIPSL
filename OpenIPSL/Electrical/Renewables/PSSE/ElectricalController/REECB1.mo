@@ -371,7 +371,8 @@ value equals <code>V0</code>; otherwise the unit leaves its power flow, as in PS
 <p>
 The injection <code>Iqinj</code> acts at all times, not only during a voltage dip. The initial values of the two reactive
 current paths assume no injection: when <code>vref0</code> differs from the initial voltage by more than the dead band and
-<code>Kqv</code> is not zero, the injection moves the unit from its power flow at the start, as in PSS&reg;E. With
+<code>Kqv</code> is not zero, the injection moves the unit from its power flow at the start, as in PSS&reg;E, unless a limit of the reactive
+current holds it back. With
 <code>vref0 = 0</code> the reference is the initial voltage, and there is no injection at the start.
 </p>
 <p>The modelling of such devices is based, mainly, on the following references:</p>
