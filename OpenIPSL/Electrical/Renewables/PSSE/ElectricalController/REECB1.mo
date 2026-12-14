@@ -4,8 +4,8 @@ model REECB1 "Electrical control model for large scale photovoltaic"
     OpenIPSL.Electrical.Renewables.PSSE.ElectricalController.BaseClasses.BaseREECB(
      Iqcmd, Ipcmd);
 
-  parameter OpenIPSL.Types.PerUnit Vdip = -99 "Low voltage threshold to activate reactive current injection logic (0.85 - 0.9)";
-  parameter OpenIPSL.Types.PerUnit Vup = 99 "Voltage above which reactive current injection logic is activated (>1.1)";
+  parameter OpenIPSL.Types.PerUnit Vdip = -99 "Low voltage threshold of a voltage dip, during which states are held (0.85 - 0.9)";
+  parameter OpenIPSL.Types.PerUnit Vup = 99 "High voltage threshold of a voltage dip, during which states are held (>1.1)";
   parameter OpenIPSL.Types.Time Trv = 0 "Filter time constant for voltage measurement (0.01 - 0.02)";
   parameter OpenIPSL.Types.PerUnit dbd1 = -0.05 "Voltage error dead band lower threshold (-0.1 - 0)";
   parameter OpenIPSL.Types.PerUnit dbd2 = 0.05 "Voltage error dead band upper threshold (0 - 0.1)";
