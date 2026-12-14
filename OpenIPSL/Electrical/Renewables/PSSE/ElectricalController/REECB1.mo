@@ -362,7 +362,7 @@ With local voltage control (<code>vflag = false</code>, <code>qflag = true</code
 of the voltage PI is <code>V0 + (Qext - q0)</code>, limited to <code>Vmin</code> and <code>Vmax</code>, where <code>V0</code>
 is the initial terminal voltage and <code>q0</code> the initial reactive power. It starts at <code>V0</code> when
 <code>Qext</code> starts at <code>q0</code> and <code>V0</code> lies within the limits, and a step of <code>Qext</code> by 0.02
-raises it by 0.02 pu. PSS&reg;E holds the same reference as one quantity,
+raises it by 0.02 pu, as long as it stays within the limits. PSS&reg;E holds the same reference as one quantity,
 which it starts at the initial voltage. The parameter <code>vref0</code> is the reference of the reactive current injection
 (<code>Kqv</code>) only. With <code>pfflag = true</code> the reference is the reactive power of the power factor control without
 an offset, limited to <code>Vmin</code> and <code>Vmax</code>. The controller then starts in steady state only if this limited
