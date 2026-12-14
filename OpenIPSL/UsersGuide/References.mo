@@ -142,7 +142,7 @@ G. Laera, L. Vanfretti, M. de Castro Fernandes, S.A. Dorado-Rojas, F. Fachini, C
 <td>Federico Milano:
         &quot;Power System Analysis Toolbox&quot;,
         Documentation for PSAT version 2.1.8, 6th January 2013,
-        (home page: faraday1.ucd.ie/psat.html).
+        (<a href=\"https://faraday1.ucd.ie/psat.html\">Home page</a>).
         The toolbox is described in [Milano2005].
 </td>
 </tr>
