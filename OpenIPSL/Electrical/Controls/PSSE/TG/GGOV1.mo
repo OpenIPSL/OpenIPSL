@@ -40,7 +40,8 @@ model GGOV1 "GGOV1 - Variation of GE General Governor/Turbine Model [IEEE2013]"
   parameter Types.TimeAging Aset=0.1 "Acceleration limiter setpoint";
   parameter Types.PerUnit Ka=10 "Acceleration limiter gain";
   parameter Types.Time Ta=0.1 "Acceleration limiter time constant";
-  parameter Types.ActivePower Trate=0 "Turbine rating";
+  parameter Types.ActivePower Trate=0 "Turbine rating, the base of the per unit parameters (0: they are on the machine base)";
+  parameter Types.ApparentPower M_b=0 "Machine base power, the M_b of the machine (required with Trate > 0)";
   parameter Types.PerUnit db=0 "Speed governor deadband";
   parameter Types.Time Tsa=4 "Temperature detection lead time constant";
   parameter Types.Time Tsb=5 "Temperature detection lag time constant";
@@ -51,7 +52,7 @@ model GGOV1 "GGOV1 - Variation of GE General Governor/Turbine Model [IEEE2013]"
     "Machine speed deviation from nominal (pu)"
     annotation (Placement(transformation(origin = {-120, 60}, extent = {{-20, -20}, {20, 20}}), iconTransformation(extent = {{-100, 40}, {-60, 80}})));
   Modelica.Blocks.Interfaces.RealInput PELEC
-    "Machine electrical power (pu)"
+    "Machine electrical power (pu on the machine base)"
     annotation (Placement(transformation(origin = {-120, -60}, extent = {{-20, -20}, {20, 20}}), iconTransformation(extent = {{-100, -80}, {-60, -40}})));
   Modelica.Blocks.Sources.Constant AccelerationSet(k=Aset) annotation (Placement(transformation(origin = {-64, 14}, extent = {{-10, -10}, {10, 10}})));
   Modelica.Blocks.Sources.Constant P_ref(k=Pref) annotation (Placement(transformation(origin = {-82, -26}, extent = {{-10, -10}, {10, 10}})));
@@ -59,8 +60,12 @@ model GGOV1 "GGOV1 - Variation of GE General Governor/Turbine Model [IEEE2013]"
     "Supervisory Load Controller Setpoint," annotation (Placement(transformation(origin={-60,-46}, extent = {{-10, -10}, {10, 10}})));
   Modelica.Blocks.Sources.Constant set(k=Ldref) "load reference" annotation (Placement(transformation(origin = {-62, 80}, extent = {{-10, -10}, {10, 10}})));
   OpenIPSL.Electrical.Controls.PSSE.TG.BaseClasses.GGOV1.Min_select min_select(frs0=fsr0, nu= 3) annotation (Placement(transformation(extent = {{4, -10}, {24, 10}})));
-  Modelica.Blocks.Interfaces.RealOutput PMECH "Turbine mechanical power (pu)" annotation (
-    Placement(transformation(origin = {110, 0}, extent = {{-10, -10}, {10, 10}}), iconTransformation(extent = {{100, -10}, {120, 10}})));
+  Modelica.Blocks.Interfaces.RealOutput PMECH "Turbine mechanical power (pu on the machine base)" annotation (
+    Placement(transformation(origin = {130, 0}, extent = {{-10, -10}, {10, 10}}), iconTransformation(extent = {{100, -10}, {120, 10}})));
+  Modelica.Blocks.Math.Gain toTrate(k=turbineBase) "Electrical power in per unit of the turbine rating"
+    annotation (Placement(transformation(origin = {-92, -60}, extent = {{-6, -6}, {6, 6}})));
+  Modelica.Blocks.Math.Gain toM_b(k=1/turbineBase) "Mechanical power in per unit of the machine base"
+    annotation (Placement(transformation(origin = {106, 0}, extent = {{-6, -6}, {6, 6}})));
   OpenIPSL.Electrical.Controls.PSSE.TG.BaseClasses.GGOV1.LoadLimiter gGOV1_Temp(
     Kturb=Kturb,
     Kpload=Kpload,
@@ -108,6 +113,8 @@ model GGOV1 "GGOV1 - Variation of GE General Governor/Turbine Model [IEEE2013]"
     Kturb=Kturb,
     Wfnl=Wfnl) annotation (Placement(transformation(origin = {-30, -52}, extent = {{-10, -10}, {10, 10}})));
 protected
+  parameter Real turbineBase=if Trate > 0 and M_b > 0 then M_b/Trate else 1
+    "Change from per unit on the machine base to per unit on the turbine rating";
   parameter Types.PerUnit Pe0(fixed=false);
   parameter Types.PerUnit Pmech0(fixed=false);
   parameter Types.PerUnit Pref(fixed=false);
@@ -115,16 +122,19 @@ protected
   parameter Types.PerUnit fsr0(fixed=false);
 
 initial equation
-  Pe0 = PELEC;
-  Pmech0 = PELEC;
+  Pe0 = toTrate.y;
+  Pmech0 = Pe0;
   Pref = R*(if Rselect == 1 then Pe0 elseif Rselect == (-1) or Rselect == (-2) then fsr0 else 0)
     "Droop times the initial value of the feedback signal, so that the speed error starts at zero when no limit is active";
   Pmwset = Pe0;
   fsr0 = Pmech0/Kturb + Wfnl;
 
 equation
-  connect(gGOV1_Turb.PMECH, PMECH) annotation (
-    Line(points = {{93, 0}, {110, 0}}, color = {0, 0, 127}));
+  assert(Trate <= 0 or M_b > 0, "GGOV1: a turbine rating Trate > 0 needs M_b, the base of the machine that the governor drives, for example M_b=gENROU.M_b");
+  connect(gGOV1_Turb.PMECH, toM_b.u) annotation (
+    Line(points = {{93, 0}, {98.8, 0}}, color = {0, 0, 127}));
+  connect(toM_b.y, PMECH) annotation (
+    Line(points = {{112.6, 0}, {130, 0}}, color = {0, 0, 127}));
   connect(set.y, gGOV1_Temp.LDREF) annotation (
     Line(points = {{-51, 80}, {-42, 80}}, color = {0, 0, 127}));
   connect(min_select.yMin, V.u) annotation (
@@ -139,20 +149,22 @@ equation
     Line(points = {{-120, 60}, {64, 60}, {64, 8}, {70, 8}}, color = {0, 0, 127}));
   connect(SPEED, gGOV1_Accel.SPEED) annotation (
     Line(points = {{-120, 60}, {-80, 60}, {-80, -4}, {-42, -4}}, color = {0, 0, 127}));
-  connect(PELEC, gGOV1_Power.PELEC) annotation (
-    Line(points = {{-120, -60}, {-44, -60}, {-44, -60}, {-42, -60}}, color = {0, 0, 127}));
+  connect(PELEC, toTrate.u) annotation (
+    Line(points = {{-120, -60}, {-99.2, -60}}, color = {0, 0, 127}));
+  connect(toTrate.y, gGOV1_Power.PELEC) annotation (
+    Line(points = {{-85.4, -60}, {-42, -60}}, color = {0, 0, 127}));
   connect(Pmw_set.y, gGOV1_Power.PMW_SET) annotation (
     Line(points={{-49,-46},{-46,-46},{-46,-52},{-42,-52}}, color = {0, 0, 127}));
   connect(P_ref.y, gGOV1_Power.P_REF) annotation (
     Line(points = {{-71, -26}, {-46, -26}, {-46, -44}, {-42, -44}}, color = {0, 0, 127}));
   connect(gGOV1_Power.SPEED, SPEED) annotation (
     Line(points = {{-30, -40}, {-30, -12}, {-80, -12}, {-80, 60}, {-120, 60}}, color = {0, 0, 127}));
-  connect(PELEC, gGOV1_Turb.PELEC) annotation (
-    Line(points = {{-120, -60}, {-80, -60}, {-80, -90}, {64, -90}, {64, -8}, {70, -8}, {70, -8}}, color = {0, 0, 127}));
+  connect(toTrate.y, gGOV1_Turb.PELEC) annotation (
+    Line(points = {{-85.4, -60}, {-80, -60}, {-80, -90}, {64, -90}, {64, -8}, {70, -8}}, color = {0, 0, 127}));
   connect(gGOV1_Turb.VSTROKE, gGOV1_Power.VSTROKE) annotation (
     Line(points={{93.2,-8},{96,-8},{96,-78},{-34,-78},{-34,-64},{-34,-64}}, color = {0, 0, 127}));
-  connect(PELEC, gGOV1_Temp.PELEC) annotation (
-    Line(points = {{-120, -60}, {-94, -60}, {-94, 48}, {-30, 48}, {-30, 68}}, color = {0, 0, 127}));
+  connect(toTrate.y, gGOV1_Temp.PELEC) annotation (
+    Line(points = {{-85.4, -60}, {-80, -60}, {-80, -44}, {-96, -44}, {-96, 48}, {-30, 48}, {-30, 68}}, color = {0, 0, 127}));
   connect(V.y, gGOV1_Power.GOVOUT1) annotation (
     Line(points = {{55, 0}, {58, 0}, {58, -74}, {-26, -74}, {-26, -64}}, color = {0, 0, 127}));
   connect(V.y, gGOV1_Temp.FSR) annotation (
@@ -205,7 +217,7 @@ The integrators of the speed governor and of the load limiter follow the output 
 </p>
 <p>
 The droop <code>R</code> acts on the signal that <code>Rselect</code> chooses. The load reference starts at the value in this table,
-as in PSS&reg;E with <code>Trate</code> = 0 (the turbine rating <code>Trate</code> has no effect in this model):
+as in PSS&reg;E, with <code>Pe0</code> the initial electrical power, in per unit of the turbine rating <code>Trate</code> when it is given:
 </p>
 <table cellspacing=\"1\" cellpadding=\"1\" border=\"1\">
 <tr><th>Rselect</th><th>Droop feedback</th><th>Initial load reference</th></tr>
@@ -217,6 +229,27 @@ as in PSS&reg;E with <code>Trate</code> = 0 (the turbine rating <code>Trate</cod
 <p>
 The model then starts in steady state with every choice, provided that no limit is active at the start: the initial fuel stroke
 <code>Pe0/Kturb + Wfnl</code> must not exceed <code>Vmax</code> or the output of the load limiter, nor be below <code>Vmin</code>.
+</p>
+<h4>Turbine rating Trate</h4>
+<p>
+With <code>Trate</code> = 0 the parameters are in per unit on the machine base <code>M_b</code>. With <code>Trate</code> &gt; 0 they are in per unit on
+the turbine rating, as in PSS&reg;E: the electrical power is converted when it enters the model and the mechanical power when it leaves it,
+and everything in between, the initial values included, is in per unit of <code>Trate</code>:
+</p>
+<blockquote>
+<p>electrical power = <code>PELEC*M_b/Trate</code></p>
+<p><code>PMECH</code> = (turbine power - <code>Dm*SPEED</code>)<code>*Trate/M_b</code></p>
+</blockquote>
+<p>
+This applies to the droop <code>R</code> with <code>Rselect</code> = 1, the turbine gain <code>Kturb</code>, the damping <code>Dm</code>, the load limit
+<code>Ldref</code> and the power controller <code>Kimw</code>. The fuel stroke, the fuel flow with <code>Wfnl</code>, the exhaust temperature and
+the valve limits and rates are in per unit of the full fuel stroke, and the speed and the acceleration limiter do not depend on the base.
+</p>
+<p>
+With <code>Trate</code> &gt; 0 give <code>M_b</code> the base of the machine that the governor drives, for example
+<code>gGOV1(Trate=80e6, M_b=gENROU.M_b)</code>: the governor does not know it, and without it the simulation stops with an error.
+<code>Trate</code> is in W, where PSS&reg;E has MW. The test
+<a href=\"modelica://OpenIPSL.Tests.Controls.PSSE.TG.GGOV1TurbineRating\">GGOV1TurbineRating</a> compares with PSS&reg;E 36.2.1.
 </p>
 <h4>Transport lag Teng against PSS&reg;E</h4>
 <p>
@@ -293,7 +326,7 @@ PSS&reg;E run to the model with 0.5 s (each tool) and with 12 DELT, log scale. P
 </tr>
 <tr>
 <td><p>Last update</p></td>
-<td><p>2026-12-12</p></td>
+<td><p>2026-12-13</p></td>
 </tr>
 <tr>
 <td><p>Author</p></td>
