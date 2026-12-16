@@ -57,13 +57,13 @@ protected
 initial equation
   V_REF = Efd0/K_A + ECOMP0;
 equation
-  if EFD > ECOMP*V_RMAX - K_C*XADIFD then
+  if EFD1 > ECOMP*V_RMAX - K_C*XADIFD then
     EFD = ECOMP*V_RMAX - K_C*XADIFD;
-  elseif EFD < ECOMP*V_RMIN - K_C*XADIFD then
+  elseif EFD1 < ECOMP*V_RMIN - K_C*XADIFD then
     EFD = ECOMP*V_RMIN - K_C*XADIFD;
   else
     EFD = EFD1;
-  end if;
+  end if "The limits act on EFD1, the signal before the limiter: compared with EFD, which the limiter sets, the conditions cannot hold at a limit";
   connect(imLeadLag.y, K_a.u)
     annotation (Line(points={{61,0},{70,0},{78,0}}, color={0,0,127}));
   connect(imLeadLag.u, limiter.y)
