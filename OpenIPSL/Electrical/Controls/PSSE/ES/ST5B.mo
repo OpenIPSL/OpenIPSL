@@ -19,34 +19,37 @@ model ST5B "ST5B Excitation System [IEEE2005]"
   parameter Types.Time T_OB1=1 "OEL regulator denominator (lag) time constant (first block)";
   parameter Types.Time T_OC2=1 "OEL regulator numerator (lead) time constant (second block)";
   parameter Types.Time T_OB2=1 "OEL regulator denominator (lag) time constant (second block)";
+  parameter Types.PerUnit hSelect=1e-6 "Hysteresis of the selection between the channels, in the voltage error"
+    annotation (Dialog(tab="Advanced"));
   Modelica.Blocks.Math.Add VERR1 annotation (Placement(transformation(
         extent={{-10,-10},{10,10}},
-        origin={-10,0})));
+        origin={-20,0})));
   NonElectrical.Logical.LV_GATE lV_Gate
-    annotation (Placement(transformation(extent={{-52,-10},{-32,10}})));
+    annotation (Placement(transformation(extent={{-60,-10},{-40,10}})));
   NonElectrical.Logical.HV_GATE hV_Gate
-    annotation (Placement(transformation(extent={{-86,-10},{-66,10}})));
+    annotation (Placement(transformation(extent={{-90,-10},{-70,10}})));
   NonElectrical.Continuous.LeadLagLim imLimitedLeadLag(
     K=1,
     outMax=V_RMAX/K_R,
     T1=T_C1,
     T2=T_B1,
     outMin=V_RMIN/K_R,
-    y_start=VR0/K_R)
-    annotation (Placement(transformation(extent={{20,-10},{40,10}})));
+    y_start=VR0/K_R) "First block of the voltage regulator channel"
+    annotation (Placement(transformation(extent={{0,-10},{20,10}})));
   NonElectrical.Continuous.LeadLagLim imLimitedLeadLag2(
     K=1,
     outMax=V_RMAX/K_R,
     T1=T_C2,
     T2=T_B2,
     outMin=V_RMIN/K_R,
-    y_start=VR0/K_R)
-    annotation (Placement(transformation(extent={{50,-10},{70,10}})));
+    y_start=VR0/K_R) "Second block of the voltage regulator channel"
+    annotation (Placement(transformation(extent={{28,-10},{48,10}})));
   Modelica.Blocks.Math.Gain K_r(k=K_R) annotation (Placement(transformation(
-        extent={{-10,-9.5},{10,9.5}},
-        origin={90,0.5})));
+        extent={{-10,-10},{10,10}},
+        rotation=90,
+        origin={106,-40})));
   Modelica.Blocks.Nonlinear.Limiter limiter(uMax=V_RMAX, uMin=V_RMIN)
-    annotation (Placement(transformation(extent={{108,-10},{128,10}})));
+    annotation (Placement(transformation(extent={{114,-10},{134,10}})));
   Modelica.Blocks.Math.Add VERR2(k1=-1, k2=1) annotation (Placement(
         transformation(
         extent={{-10,10},{10,-10}},
@@ -54,39 +57,65 @@ model ST5B "ST5B Excitation System [IEEE2005]"
   Modelica.Blocks.Math.Gain K_c(k=K_C) annotation (Placement(transformation(
         extent={{-10,-10},{10,10}},
         rotation=90,
-        origin={130,-92})));
+        origin={136,-92})));
   NonElectrical.Continuous.LeadLagLim imLimitedLeadLag1(
     K=1,
     T1=T_UC1,
     T2=T_UB1,
     outMin=V_RMIN/K_R,
     y_start=VR0/K_R,
-    outMax=V_RMAX/K_R)
-    annotation (Placement(transformation(extent={{20,-60},{40,-40}})));
+    outMax=V_RMAX/K_R) "First block of the underexcitation channel"
+    annotation (Placement(transformation(extent={{0,-60},{20,-40}})));
   NonElectrical.Continuous.LeadLagLim imLimitedLeadLag3(
     K=1,
     outMax=V_RMAX/K_R,
-    T1=T_UC1,
-    T2=T_UB1,
+    T1=T_UC2,
+    T2=T_UB2,
     outMin=V_RMIN/K_R,
-    y_start=VR0/K_R)
-    annotation (Placement(transformation(extent={{50,-60},{70,-40}})));
+    y_start=VR0/K_R) "Second block of the underexcitation channel"
+    annotation (Placement(transformation(extent={{28,-60},{48,-40}})));
   NonElectrical.Continuous.LeadLagLim imLimitedLeadLag4(
     K=1,
     outMax=V_RMAX/K_R,
     T1=T_OC1,
     T2=T_OB1,
     outMin=V_RMIN/K_R,
-    y_start=VR0/K_R)
-    annotation (Placement(transformation(extent={{20,-100},{40,-80}})));
+    y_start=VR0/K_R) "First block of the overexcitation channel"
+    annotation (Placement(transformation(extent={{0,-110},{20,-90}})));
   NonElectrical.Continuous.LeadLagLim imLimitedLeadLag5(
     K=1,
     outMax=V_RMAX/K_R,
-    T1=T_OC1,
-    T2=T_OB1,
+    T1=T_OC2,
+    T2=T_OB2,
     outMin=V_RMIN/K_R,
-    y_start=VR0/K_R)
-    annotation (Placement(transformation(extent={{50,-100},{70,-80}})));
+    y_start=VR0/K_R) "Second block of the overexcitation channel"
+    annotation (Placement(transformation(extent={{28,-110},{48,-90}})));
+  Modelica.Blocks.Sources.RealExpression uelMargin(y=VUEL - DiffV.y)
+    "VUEL, the underexcitation limiter signal, less the voltage error: the two inputs of the high value gate"
+    annotation (Placement(transformation(extent={{2,-31},{30,-19}})));
+  Modelica.Blocks.Logical.Hysteresis uelActive(
+    uLow=-hSelect,
+    uHigh=hSelect,
+    pre_y_start=false) "True while the high value gate passes VUEL"
+    annotation (Placement(transformation(extent={{36,-31},{48,-19}})));
+  Modelica.Blocks.Logical.Switch selectUEL
+    "The underexcitation channel while VUEL is active, otherwise the voltage regulator channel"
+    annotation (Placement(transformation(
+        extent={{-10,10},{10,-10}},
+        origin={66,-25})));
+  Modelica.Blocks.Sources.RealExpression oelMargin(y=hV_Gate.y - VOEL)
+    "The output of the high value gate less VOEL, the overexcitation limiter signal: the two inputs of the low value gate"
+    annotation (Placement(transformation(extent={{28,-81},{56,-69}})));
+  Modelica.Blocks.Logical.Hysteresis oelActive(
+    uLow=-hSelect,
+    uHigh=hSelect,
+    pre_y_start=false) "True while the low value gate passes VOEL"
+    annotation (Placement(transformation(extent={{62,-81},{74,-69}})));
+  Modelica.Blocks.Logical.Switch selectOEL
+    "The overexcitation channel while VOEL is active, otherwise the channel selected before it"
+    annotation (Placement(transformation(
+        extent={{-10,10},{10,-10}},
+        origin={92,-75})));
   NonElectrical.Continuous.SimpleLagLimVar simpleLagLimVar(
     K=1,
     T=T_1,
@@ -94,10 +123,10 @@ model ST5B "ST5B Excitation System [IEEE2005]"
     annotation (Placement(transformation(extent={{174,-10},{194,10}})));
   Modelica.Blocks.Math.Gain high(k=V_RMAX) annotation (Placement(transformation(
         extent={{-10,-10},{10,10}},
-        origin={106,-30})));
+        origin={150,62})));
   Modelica.Blocks.Math.Gain low(k=V_RMIN) annotation (Placement(transformation(
         extent={{-10,-10},{10,10}},
-        origin={104,-70})));
+        origin={150,26})));
   NonElectrical.Continuous.SimpleLag TransducerDelay(
     K=1,
     T=T_R,
@@ -108,33 +137,39 @@ initial equation
   VR0 = Efd0 + K_C*XADIFD;
   V_REF = VR0/K_R + ECOMP;
 equation
-  connect(VERR1.y, imLimitedLeadLag.u) annotation (Line(points={{1,0},{1,0},{18,0}}, color={0,0,127}));
-  connect(imLimitedLeadLag.y, imLimitedLeadLag2.u) annotation (Line(points={{41,0},{41,0},{48,0}}, color={0,0,127}));
-  connect(imLimitedLeadLag1.u, imLimitedLeadLag.u) annotation (Line(points={{18,-50},{8,-50},{8,0},{18,0}}, color={0,0,127}));
-  connect(imLimitedLeadLag1.y, imLimitedLeadLag3.u) annotation (Line(points={{41,-50},{41,-50},{48,-50}}, color={0,0,127}));
-  connect(imLimitedLeadLag4.u, imLimitedLeadLag.u) annotation (Line(points={{18,-90},{8,-90},{8,0},{18,0}}, color={0,0,127}));
-  connect(VERR2.y, simpleLagLimVar.u) annotation (Line(points={{161,0},{161,0},{172,0}}, color={0,0,127}));
-  connect(low.y, simpleLagLimVar.outMin) annotation (Line(points={{115,-70},{176,-70},{176,-14}}, color={0,0,127}));
-  connect(high.y, simpleLagLimVar.outMax) annotation (Line(points={{117,-30},{168,-30},{168,32},{192,32},{192,14}}, color={0,0,127}));
-  connect(K_c.y, VERR2.u1) annotation (Line(points={{130,-81},{130,-81},{130,-6},{138,-6}}, color={0,0,127}));
-  connect(imLimitedLeadLag4.y, imLimitedLeadLag5.u) annotation (Line(points={{41,-90},{41,-90},{48,-90}}, color={0,0,127}));
-  connect(imLimitedLeadLag2.y, K_r.u) annotation (Line(points={{71,0},{78,0},{78,0.5}}, color={0,0,127}));
-  connect(lV_Gate.y, VERR1.u2) annotation (Line(points={{-31,0},{-28,0},{-28,-6},{-22,-6}},
-                                                                              color={0,0,127}));
-  connect(K_r.y, limiter.u) annotation (Line(points={{101,0.5},{104.5,0.5},{104.5,0},{106,0}}, color={0,0,127}));
-  connect(limiter.y, VERR2.u2) annotation (Line(points={{129,0},{132,0},{132,6},{138,6}}, color={0,0,127}));
-  connect(simpleLagLimVar.y, EFD) annotation (Line(points={{195,0},{210,0},{210,0}}, color={0,0,127}));
-  connect(ECOMP, TransducerDelay.u) annotation (Line(points={{-200,0},{-172,0},{-172,0}}, color={0,0,127}));
+  connect(VERR1.y, imLimitedLeadLag.u) annotation (Line(points={{-9,0},{-2,0}}, color={0,0,127}));
+  connect(imLimitedLeadLag.y, imLimitedLeadLag2.u) annotation (Line(points={{21,0},{26,0}}, color={0,0,127}));
+  connect(imLimitedLeadLag1.u, imLimitedLeadLag.u) annotation (Line(points={{-2,-50},{-4,-50},{-4,0},{-2,0}}, color={0,0,127}));
+  connect(imLimitedLeadLag1.y, imLimitedLeadLag3.u) annotation (Line(points={{21,-50},{26,-50}}, color={0,0,127}));
+  connect(imLimitedLeadLag4.u, imLimitedLeadLag.u) annotation (Line(points={{-2,-100},{-4,-100},{-4,0},{-2,0}}, color={0,0,127}));
+  connect(imLimitedLeadLag4.y, imLimitedLeadLag5.u) annotation (Line(points={{21,-100},{26,-100}}, color={0,0,127}));
+  connect(imLimitedLeadLag2.y, selectUEL.u3) annotation (Line(points={{49,0},{52,0},{52,-17},{54,-17}}, color={0,0,127}));
+  connect(imLimitedLeadLag3.y, selectUEL.u1) annotation (Line(points={{49,-50},{52,-50},{52,-33},{54,-33}}, color={0,0,127}));
+  connect(uelMargin.y, uelActive.u) annotation (Line(points={{31.4,-25},{34.8,-25}}, color={0,0,127}));
+  connect(uelActive.y, selectUEL.u2) annotation (Line(points={{48.6,-25},{54,-25}}, color={255,0,255}));
+  connect(selectUEL.y, selectOEL.u3) annotation (Line(points={{77,-25},{78,-25},{78,-67},{80,-67}}, color={0,0,127}));
+  connect(imLimitedLeadLag5.y, selectOEL.u1) annotation (Line(points={{49,-100},{78,-100},{78,-83},{80,-83}}, color={0,0,127}));
+  connect(oelMargin.y, oelActive.u) annotation (Line(points={{57.4,-75},{60.8,-75}}, color={0,0,127}));
+  connect(oelActive.y, selectOEL.u2) annotation (Line(points={{74.6,-75},{80,-75}}, color={255,0,255}));
+  connect(selectOEL.y, K_r.u) annotation (Line(points={{103,-75},{106,-75},{106,-52}}, color={0,0,127}));
+  connect(K_r.y, limiter.u) annotation (Line(points={{106,-29},{106,0},{112,0}}, color={0,0,127}));
+  connect(limiter.y, VERR2.u2) annotation (Line(points={{135,0},{136,0},{136,6},{138,6}}, color={0,0,127}));
+  connect(K_c.y, VERR2.u1) annotation (Line(points={{136,-81},{136,-6},{138,-6}}, color={0,0,127}));
+  connect(XADIFD, K_c.u) annotation (Line(points={{80,-200},{80,-120},{136,-120},{136,-104}}, color={0,0,127}));
+  connect(VERR2.y, simpleLagLimVar.u) annotation (Line(points={{161,0},{172,0}}, color={0,0,127}));
+  connect(simpleLagLimVar.y, EFD) annotation (Line(points={{195,0},{210,0}}, color={0,0,127}));
+  connect(high.y, simpleLagLimVar.outMax) annotation (Line(points={{161,62},{192,62},{192,14}}, color={0,0,127}));
+  connect(low.y, simpleLagLimVar.outMin) annotation (Line(points={{161,26},{168,26},{168,-24},{176,-24},{176,-14}}, color={0,0,127}));
+  connect(high.u, TransducerDelay.u) annotation (Line(points={{138,62},{130,62},{130,120},{-178,120},{-178,0},{-172,0}}, color={0,0,127}));
+  connect(low.u, TransducerDelay.u) annotation (Line(points={{138,26},{130,26},{130,120},{-178,120},{-178,0},{-172,0}}, color={0,0,127}));
+  connect(ECOMP, TransducerDelay.u) annotation (Line(points={{-200,0},{-172,0}}, color={0,0,127}));
   connect(TransducerDelay.y, DiffV.u2) annotation (Line(points={{-149,0},{-132,0},{-132,-6},{-122,-6}}, color={0,0,127}));
-  connect(high.u, TransducerDelay.u) annotation (Line(points={{94,-30},{-178,-30},{-178,0},{-172,0}}, color={0,0,127}));
-  connect(low.u, TransducerDelay.u) annotation (Line(points={{92,-70},{80,-70},{80,-30},{-178,-30},{-178,0},{-172,0}}, color={0,0,127}));
-  connect(VOTHSG, VERR1.u1) annotation (Line(points={{-200,90},{-28,90},{-28,6},{-22,6}}, color={0,0,127}));
-  connect(XADIFD, K_c.u) annotation (Line(points={{80,-200},{80,-200},{80,-124},
-          {80,-120},{130,-120},{130,-104}}, color={0,0,127}));
-  connect(hV_Gate.y, lV_Gate.u1) annotation (Line(points={{-65,0},{-60,0},{-60,6},{-54,6}}, color={0,0,127}));
-  connect(lV_Gate.u2, VOEL) annotation (Line(points={{-54,-6},{-60,-6},{-60,-100},{-70,-100},{-70,-200}}, color={0,0,127}));
-  connect(hV_Gate.u2, VUEL) annotation (Line(points={{-88,-6},{-94,-6},{-94,-100},{-130,-100},{-130,-200}}, color={0,0,127}));
-  connect(DiffV.y, hV_Gate.u1) annotation (Line(points={{-99,0},{-94,0},{-94,6},{-88,6}}, color={0,0,127}));
+  connect(DiffV.y, hV_Gate.u1) annotation (Line(points={{-99,0},{-96,0},{-96,6},{-92,6}}, color={0,0,127}));
+  connect(hV_Gate.u2, VUEL) annotation (Line(points={{-92,-6},{-96,-6},{-96,-100},{-130,-100},{-130,-200}}, color={0,0,127}));
+  connect(hV_Gate.y, lV_Gate.u1) annotation (Line(points={{-69,0},{-66,0},{-66,6},{-62,6}}, color={0,0,127}));
+  connect(lV_Gate.u2, VOEL) annotation (Line(points={{-62,-6},{-66,-6},{-66,-100},{-70,-100},{-70,-200}}, color={0,0,127}));
+  connect(lV_Gate.y, VERR1.u2) annotation (Line(points={{-39,0},{-36,0},{-36,-6},{-32,-6}}, color={0,0,127}));
+  connect(VOTHSG, VERR1.u1) annotation (Line(points={{-200,90},{-36,90},{-36,6},{-32,6}}, color={0,0,127}));
   annotation (
     Diagram(coordinateSystem(
         preserveAspectRatio=true,
@@ -147,7 +182,35 @@ equation
           extent={{-100,160},{100,100}},
           textColor={28,108,200},
           textString="ST5B")}),
-    Documentation(revisions="<html>
+    Documentation(info="<html>
+<p>Static excitation system of type ST5B of [IEEE2005].</p>
+<p>The voltage error passes a high value gate with the underexcitation limiter signal <code>VUEL</code>
+and then a low value gate with the overexcitation limiter signal <code>VOEL</code>. The result, with the
+stabilizer signal <code>VOTHSG</code> added, is the input of three channels of two limited lead-lag blocks each:</p>
+<ul>
+<li>the voltage regulator channel, with <code>T_C1</code>, <code>T_B1</code>, <code>T_C2</code> and <code>T_B2</code>;</li>
+<li>the underexcitation channel, with <code>T_UC1</code>, <code>T_UB1</code>, <code>T_UC2</code> and <code>T_UB2</code>;</li>
+<li>the overexcitation channel, with <code>T_OC1</code>, <code>T_OB1</code>, <code>T_OC2</code> and <code>T_OB2</code>.</li>
+</ul>
+<p>The regulator gain <code>K_R</code> takes the output of the channel that belongs to the signal the gates pass:</p>
+<ul>
+<li>the overexcitation channel while <code>VOEL</code> is below the output of the high value gate (<code>oelActive.y</code>);</li>
+<li>otherwise the underexcitation channel while <code>VUEL</code> is above the voltage error (<code>uelActive.y</code>);</li>
+<li>otherwise the voltage regulator channel.</li>
+</ul>
+<p>All three channels follow their common input at all times. In steady state their outputs are equal, and a
+change of the selected channel then leaves the output where it is; during a transient the output steps to the
+value of the channel that takes over.</p>
+<p>The two conditions have a hysteresis: a limiter channel is selected once its signal has passed the other
+input of its gate by <code>hSelect</code>, and is left once it has fallen back by <code>hSelect</code> on the
+other side. Without it, a voltage error that stays at a limiter signal while the outputs of the two channels
+differ makes the selection change back and forth without end, and a variable step solver does not get past
+that instant. With it the selection then alternates at a finite rate while the voltage error stays near the
+limiter signal. <code>hSelect</code> has to be greater than zero.</p>
+<p>When no limiter is used, <code>VUEL</code> is connected to a large negative constant and <code>VOEL</code>
+to a large positive one, and the voltage regulator channel stays selected. The initialization assumes that
+the voltage regulator channel is selected.</p>
+</html>", revisions="<html>
 <table cellspacing=\"1\" cellpadding=\"1\" border=\"1\">
 <tr>
 <td><p>Reference</p></td>
