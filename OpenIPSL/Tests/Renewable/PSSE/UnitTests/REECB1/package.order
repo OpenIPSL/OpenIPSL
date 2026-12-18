@@ -3,3 +3,5 @@ REECB1VoltageControl
 REECB1VoltageControlP
 REECB1VoltageQControl
 REECB1VoltageReference
+REECB1VoltageInjection
+REECB1VoltageControlInjection

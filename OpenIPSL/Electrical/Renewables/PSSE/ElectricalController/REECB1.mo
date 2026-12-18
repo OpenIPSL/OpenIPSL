@@ -4,8 +4,8 @@ model REECB1 "Electrical control model for large scale photovoltaic"
     OpenIPSL.Electrical.Renewables.PSSE.ElectricalController.BaseClasses.BaseREECB(
      Iqcmd, Ipcmd);
 
-  parameter OpenIPSL.Types.PerUnit Vdip = -99 "Low voltage threshold to activate reactive current injection logic (0.85 - 0.9)";
-  parameter OpenIPSL.Types.PerUnit Vup = 99 "Voltage above which reactive current injection logic is activated (>1.1)";
+  parameter OpenIPSL.Types.PerUnit Vdip = -99 "Low voltage threshold of a voltage dip, during which states are held (0.85 - 0.9)";
+  parameter OpenIPSL.Types.PerUnit Vup = 99 "High voltage threshold of a voltage dip, during which states are held (>1.1)";
   parameter OpenIPSL.Types.Time Trv = 0 "Filter time constant for voltage measurement (0.01 - 0.02)";
   parameter OpenIPSL.Types.PerUnit dbd1 = -0.05 "Voltage error dead band lower threshold (-0.1 - 0)";
   parameter OpenIPSL.Types.PerUnit dbd2 = 0.05 "Voltage error dead band upper threshold (0 - 0.1)";
@@ -64,7 +64,7 @@ model REECB1 "Electrical control model for large scale photovoltaic"
   BaseClasses.PIwithVariableLimiter pI_No_Windup(
     K_P=Kvp,
     K_I=Kvi,
-    y_start=-Iq0 - (-V0 + Vref0)*Kqv)
+    y_start=-Iq0)
     annotation (Placement(transformation(extent={{104,46},{144,86}})));
   Modelica.Blocks.Sources.RealExpression frzState1(y=if Voltage_dip == 1 then 0
          else 1) annotation (Placement(transformation(
@@ -94,8 +94,7 @@ model REECB1 "Electrical control model for large scale photovoltaic"
     annotation (Placement(transformation(extent={{284,94},{264,114}})));
   Modelica.Blocks.Math.Add add7(k2=-1)
     annotation (Placement(transformation(extent={{54,-86},{74,-66}})));
-  Modelica.Blocks.Continuous.Integrator integrator2(k=1/Tiq, y_start=-Iq0 - (-
-        V0 + Vref0)*Kqv)
+  Modelica.Blocks.Continuous.Integrator integrator2(k=1/Tiq, y_start=-Iq0)
     annotation (Placement(transformation(extent={{134,-80},{154,-60}})));
   Modelica.Blocks.Math.Product product4
     annotation (Placement(transformation(extent={{98,-80},{118,-60}})));
@@ -369,6 +368,13 @@ which it starts at the initial voltage. The parameter <code>vref0</code> is the 
 an offset, limited to <code>Vmin</code> and <code>Vmax</code>. When this limited value differs from
 <code>V0</code>, the voltage PI starts with an error: unless its gains are zero or a limit of the reactive current holds it
 back, it moves the unit from its power flow, as in PSS&reg;E.
+</p>
+<p>
+The injection <code>Iqinj</code> acts at all times, not only during a voltage dip. The initial values of the two reactive
+current paths assume no injection: when <code>vref0</code> differs from the initial voltage by more than the dead band and
+<code>Kqv</code> is not zero, the injection moves the unit from its power flow at the start, as in PSS&reg;E, unless a limit of the reactive
+current holds it back. With
+<code>vref0 = 0</code> the reference is the initial voltage, and there is no injection at the start.
 </p>
 <p>The modelling of such devices is based, mainly, on the following references:</p>
 <ul>
