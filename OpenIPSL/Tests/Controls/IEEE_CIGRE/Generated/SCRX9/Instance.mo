@@ -2,17 +2,28 @@ within OpenIPSL.Tests.Controls.IEEE_CIGRE.Generated.SCRX9;
 class Instance "Handle to one instance of the IEEE/CIGRE DLL model SCRX9"
   extends ExternalObject;
 
-  function constructor "Create one DLL instance: write parameters, initial inputs and initial outputs, run Model_CheckParameters and Model_Initialize"
+  function constructor "Create one DLL instance: write parameters, initial inputs and initial outputs, run Model_CheckParameters and Model_Initialize, optionally write the DLL states of an earlier run"
     input Real parameters[8] "The 8 DLL parameters in the order of ParametersInfo (see Parameters)";
     input Real initialInputs[7] "The 7 scalar inputs at time zero in the DLL's order and units: VRef (pu), Ec (pu), Vs (pu), IFD (pu), VT (pu), VUEL (pu), VOEL (pu)";
     input Real initialOutputs[1] "The 1 scalar outputs at time zero in the DLL's order and units: EFD (pu)";
     input Integer simToolMode "SimTool_EMT_RMS_Mode of the standard: 1 for EMT, 2 for RMS";
+    input Real initialStates[:] "DLL states to continue from (6 values: double, then float, then int states, as Functions.getStates returns them), written after Model_Initialize; empty: start from Model_Initialize";
+    input Integer nParameters = size(parameters, 1) "Number of parameters, passed to C as int (leave the default)";
+    input Integer nInputs = size(initialInputs, 1) "Number of initial inputs, passed to C as int (leave the default)";
+    input Integer nOutputs = size(initialOutputs, 1) "Number of initial outputs, passed to C as int (leave the default)";
+    input Integer nStates = size(initialStates, 1) "Number of initial states, passed to C as int (leave the default)";
     output Instance dll "Opaque handle; NULL when the DLL refuses the data, the reason is written to the standard error stream";
-    external "C" dll = SCRX9_oipsl_create(parameters, size(parameters, 1), initialInputs, size(initialInputs, 1), initialOutputs, size(initialOutputs, 1), simToolMode)
+    external "C" dll = SCRX9_oipsl_createWithStates(parameters, nParameters, initialInputs, nInputs, initialOutputs, nOutputs, simToolMode, initialStates, nStates)
       annotation (Library="SCRX9", LibraryDirectory="modelica://OpenIPSL/Resources/Library");
     annotation (Documentation(info="<html>
 <p>
-Calls <code>SCRX9_oipsl_create</code> of the OpenIPSL adapter compiled into the library. The adapter allocates the instance and its signal blocks laid out from <code>Model_GetInfo()</code>, converts the parameters to the data types of <code>ParametersInfo</code>, writes the initial inputs and outputs, sets <code>SimTool_EMT_RMS_Mode</code> and calls <code>Model_CheckParameters</code> and <code>Model_Initialize</code> of the IEEE/CIGRE model.
+Calls <code>SCRX9_oipsl_createWithStates</code> of the OpenIPSL adapter compiled into the library. The adapter allocates the instance and its signal blocks laid out from <code>Model_GetInfo()</code>, converts the parameters to the data types of <code>ParametersInfo</code>, writes the initial inputs and outputs, sets <code>SimTool_EMT_RMS_Mode</code> and calls <code>Model_CheckParameters</code> and <code>Model_Initialize</code> of the IEEE/CIGRE model.
+</p>
+<p>
+If <code>initialStates</code> is not empty, the adapter then writes it into the state arrays, before the first <code>Model_Outputs</code>, so that the instance continues an earlier run instead of starting from <code>Model_Initialize</code> (a state snapshot, see the block). A vector of another length than the 6 states makes the adapter refuse the instance: it returns NULL and writes the reason to the standard error stream.
+</p>
+<p>
+The four counts are <code>Integer</code> inputs whose defaults are the sizes of the arrays. The Modelica Language Specification 3.6, section 12.9.1.1, passes an <code>Integer</code> to C as <code>int</code>, the type the adapter declares for them, while an argument written as <code>size(&hellip;)</code> would be passed as <code>size_t</code>. System Modeler 15.0 passes the <code>size(&hellip;)</code> of an array declared with a fixed size as <code>int</code> instead; on Windows x64 the later of the nine arguments are 8-byte stack slots, and a <code>size_t</code> count would read an undefined upper half. <code>Integer</code> counts are <code>int</code> in every tool.
 </p>
 </html>"));
   end constructor;
@@ -51,7 +62,7 @@ External object holding one instance of the IEEE/CIGRE DLL model <strong>SCRX9</
 The standard's own entry points (<code>Model_GetInfo</code>, <code>Model_Outputs</code>, ...) are never called from Modelica, because every IEEE/CIGRE DLL exports the same names; the library also exports the OpenIPSL adapter with the prefix <code>SCRX9_oipsl_</code>, which drives the model through the standard API. The standard has no Model_Info field that says whether a DLL may be instantiated more than once in one process; the adapter creates one independent instance per <code>Instance</code> as long as the model keeps its state in the TB 958 state arrays of the instance. This model declares 0 int, 0 float and 6 double states in those arrays. Its GeneralInformation text says nothing about instances.
 </p>
 <p>
-Generated by <code>tb958mo.py</code> 0.4.0 (2026-12-12) from <code>Model_GetInfo()</code> of the library <code>SCRX9</code> (Model_Info fingerprint <code>237ccfb540abc83edee37955fc7708fd6e98f9cc6c7cbf0620acbfad45b1c2c6</code>). Regenerate rather than edit.
+Generated by <code>tb958mo.py</code> 0.5.0 (2026-12-18) from <code>Model_GetInfo()</code> of the library <code>SCRX9</code> (Model_Info fingerprint <code>237ccfb540abc83edee37955fc7708fd6e98f9cc6c7cbf0620acbfad45b1c2c6</code>). Regenerate rather than edit.
 </p>
 </html>"));
 end Instance;

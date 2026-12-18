@@ -231,7 +231,8 @@ generator <code>OpenIPSL/Resources/utils/tb958mo/tb958mo.py</code> writes for th
 the DLL ten times; they run in a moment with any solver and need no setting beyond the experiment annotation. A run
 without an assertion means that the library was found and that its numbers of inputs, outputs, parameters and double
 states are those of the package; <code>dll.status</code> stays 0. OpenModelica 1.27.1 prints unit warnings on the GFM
-block (the package documentation explains them).
+block (the package documentation explains them). Both blocks have the state snapshot (<code>x_start</code>,
+<code>statesOutput</code>); the examples leave it at its defaults.
 </p>
 <h4>References</h4>
 <ul>
