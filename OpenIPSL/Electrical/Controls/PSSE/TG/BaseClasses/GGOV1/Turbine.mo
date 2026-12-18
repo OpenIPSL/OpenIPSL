@@ -63,10 +63,6 @@ model Turbine "GE General GGOV1 and GGOV1DU Turbine Model"
     Placement(transformation( origin = {-220, -80},extent = {{-20, -20}, {20, 20}}), iconTransformation(extent = {{-140, -100}, {-100, -60}})));
   Modelica.Blocks.Sources.Constant const(k = Wfnl) annotation (
     Placement(transformation(extent = {{0, -70}, {20, -50}})));
-  Modelica.Blocks.Math.Add Dw2w annotation (
-    Placement(transformation(extent = {{-120, 10}, {-100, 30}})));
-  Modelica.Blocks.Sources.Constant const1(k = 1) annotation (
-    Placement(transformation(extent = {{-160, 0}, {-140, 20}})));
   Modelica.Blocks.Nonlinear.Limiter limiter(uMax=Vmax, uMin=Vmin) annotation (Placement(transformation(extent={{-48,-50},{-28,-30}})));
   Modelica.Blocks.Nonlinear.FixedDelay fixedDelay(delayTime=Teng)
     if delay == Types.DelayType.FixedDelay and Teng > 0 "Use fixed delay model"
@@ -93,7 +89,7 @@ initial equation
   s40 = Pmech0;
   s50 = s90;
   s90 = fsr0;
-  fsr0 = (Pmech0 + Dm) / Kturb + Wfnl;
+  fsr0 = Pmech0 / Kturb + Wfnl;
 equation
   assert(Teng >= 0, "GGOV1: the transport lag Teng must not be negative (0 for no lag)");
   connect(s4.y, add5.u2) annotation (
@@ -102,8 +98,8 @@ equation
     Line(points = {{21, -34}, {36, -34}}, color = {0, 0, 127}, smooth = Smooth.None));
   connect(gain2.y, add5.u1) annotation (
     Line(points={{101,6},{172,6}}, color = {0, 0, 127}, smooth = Smooth.None));
-  connect(dm_select.y, gain2.u) annotation (
-    Line(points = {{-19, 40}, {20, 40}, {20, 6}, {78, 6}}, color = {0, 0, 127}, smooth = Smooth.None));
+  connect(dm_select.yDm, gain2.u) annotation (
+    Line(points = {{-19, 34}, {10, 34}, {10, 6}, {78, 6}}, color = {0, 0, 127}, smooth = Smooth.None));
   connect(V1.y, s3.u) annotation (
     Line(points = {{-89, -40}, {-82, -40}}, color = {0, 0, 127}));
   connect(Tactgain.y, V1.u) annotation (
@@ -114,8 +110,8 @@ equation
     Line(points={{195,0},{210,0}}, color = {0, 0, 127}));
   connect(s5.u, s9.y) annotation (
     Line(points = {{108, 60}, {101, 60}}, color = {0, 0, 127}, smooth = Smooth.None));
-  connect(product1.u2, gain2.u) annotation (
-    Line(points = {{48, 66}, {20, 66}, {20, 6}, {78, 6}}, color = {0, 0, 127}, smooth = Smooth.None));
+  connect(product1.u2, dm_select.y) annotation (
+    Line(points = {{48, 66}, {20, 66}, {20, 40}, {-19, 40}}, color = {0, 0, 127}, smooth = Smooth.None));
   connect(product1.u1, add4.u1) annotation (
     Line(points = {{48, 54}, {30, 54}, {30, -34}, {36, -34}}, color = {0, 0, 127}, smooth = Smooth.None));
   connect(s9.u, product1.y) annotation (
@@ -124,8 +120,8 @@ equation
     Line(points = {{131, 60}, {160, 60}, {160, 80}, {0, 80}, {0, 110}}, color = {0, 0, 127}));
   connect(const.y, add4.u2) annotation (
     Line(points = {{21, -60}, {28, -60}, {28, -46}, {36, -46}}, color = {0, 0, 127}));
-  connect(Dw2w.y, dm_select.speed) annotation (
-    Line(points = {{-99, 20}, {-80, 20}, {-80, 40}, {-42, 40}}, color = {0, 0, 127}));
+  connect(SPEED, dm_select.speed) annotation (
+    Line(points = {{-220, 80}, {-80, 80}, {-80, 40}, {-42, 40}}, color = {0, 0, 127}));
   connect(flag10.speed, dm_select.speed) annotation (
     Line(points = {{-42, 0}, {-80, 0}, {-80, 40}, {-42, 40}}, color = {0, 0, 127}));
   connect(add4.y, gain1.u) annotation (
@@ -140,10 +136,6 @@ equation
     Line(points = {{-172, -46}, {-180, -46}, {-180, -80}, {-20, -80}, {-20, -40}, {-27, -40}}, color = {0, 0, 127}));
   connect(s3.y, limiter.u) annotation (
     Line(points = {{-59, -40}, {-50, -40}}, color = {0, 0, 127}));
-  connect(const1.y, Dw2w.u2) annotation (
-    Line(points = {{-139, 10}, {-130, 10}, {-130, 14}, {-122, 14}}, color = {0, 0, 127}));
-  connect(SPEED, Dw2w.u1) annotation (
-    Line(points = {{-220, 80}, {-130, 80}, {-130, 26}, {-122, 26}}, color = {0, 0, 127}));
   connect(FSR, add8.u1) annotation (
     Line(points = {{-220, 0}, {-180, 0}, {-180, -34}, {-172, -34}, {-172, -34}}, color = {0, 0, 127}));
   connect(fixedDelay.y, s4.u) annotation (Line(points={{120.6,-26},{130,-26},{130,-40},{138,-40}}, color={0,0,127}));
@@ -214,7 +206,7 @@ on long lags: see the section &quot;Transport lag Teng against PSS&reg;E&quot; o
 </tr>
 <tr>
 <td><p>Last update</p></td>
-<td><p>2022-05-11</p></td>
+<td><p>2026-12-12</p></td>
 </tr>
 <tr>
 <td><p>Author</p></td>

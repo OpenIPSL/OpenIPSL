@@ -67,7 +67,6 @@ model GGOV1DU "GGOV1DU - Variation of GE General Governor/Turbine Model [IEEE201
     Kiload=Kiload,
     Vmax= Vmax,
     Vmin=Vmin,
-    Dm=Dm,
     Wfnl=Wfnl) annotation (Placement(transformation(origin = {-30, 80}, extent = {{-10, -10}, {10, 10}})));
   Modelica.Blocks.Nonlinear.Limiter V(uMax=Vmax, uMin=Vmin) annotation (Placement(transformation(origin = {44, 0}, extent = {{-10, -10}, {10, 10}})));
   OpenIPSL.Electrical.Controls.PSSE.TG.BaseClasses.GGOV1.Turbine gGOV1_Turb(
@@ -102,7 +101,8 @@ model GGOV1DU "GGOV1DU - Variation of GE General Governor/Turbine Model [IEEE201
     Kigov=Kigov,
     Kdgov=Kdgov,
     Tdgov=Tdgov,
-    Dm=Dm,
+    Vmax=Vmax,
+    Vmin=Vmin,
     Kimw=Kimw,
     db=db,
     Kturb=Kturb,
@@ -119,7 +119,7 @@ initial equation
   Pmech0 = PELEC;
   Pref = R*Pe0;
   Pmwset = Pe0;
-  fsr0 = (Pmech0 + Dm)/Kturb + Wfnl;
+  fsr0 = Pmech0/Kturb + Wfnl;
 
 equation
   connect(gGOV1_Turb.PMECH, PMECH) annotation (
@@ -154,6 +154,8 @@ equation
     Line(points = {{-120, -60}, {-94, -60}, {-94, 48}, {-30, 48}, {-30, 68}}, color = {0, 0, 127}));
   connect(V.y, gGOV1_Power.GOVOUT1) annotation (
     Line(points = {{55, 0}, {58, 0}, {58, -74}, {-26, -74}, {-26, -64}}, color = {0, 0, 127}));
+  connect(V.y, gGOV1_Temp.FSR) annotation (
+    Line(points = {{55, 0}, {58, 0}, {58, 54}, {-48, 54}, {-48, 74}, {-42, 74}}, color = {0, 0, 127}));
   connect(V.y, gGOV1_Accel.FSR) annotation (
     Line(points = {{55, 0}, {58, 0}, {58, -32}, {-12, -32}, {-12, -4}, {-18, -4}}, color = {0, 0, 127}));
   connect(gGOV1_Power.FSRN, min_select.u[1]) annotation (
@@ -213,9 +215,14 @@ Finally, the variable <code>Dm</code> should also be set to a number greater tha
 </p>
 </blockquote>
 <p>
+The integrators of the speed governor and of the load limiter follow the output of the low value select, as in PSS&reg;E, see
+<a href=\"modelica://OpenIPSL.Electrical.Controls.PSSE.TG.BaseClasses.GGOV1.TrackingIntegrator\">TrackingIntegrator</a>.
+</p>
+<p>
 The transport lag <code>Teng</code> is part of the turbine model that GGOV1 and GGOV1DU share. It has been verified
-against PSS&reg;E in GGOV1, not separately in GGOV1DU, together with a limit of PSS&reg;E on long lags: see the section &quot;Transport lag Teng against PSS&reg;E&quot; of
-<a href=\"modelica://OpenIPSL.Electrical.Controls.PSSE.TG.GGOV1\">GGOV1</a>.
+against PSS&reg;E in GGOV1, together with a limit of PSS&reg;E on long lags: see the section &quot;Transport lag Teng against PSS&reg;E&quot; of
+<a href=\"modelica://OpenIPSL.Electrical.Controls.PSSE.TG.GGOV1\">GGOV1</a>. In GGOV1DU it has been compared with PSS&reg;E at one value, 10 ms, in the test
+<a href=\"modelica://OpenIPSL.Tests.Controls.PSSE.TG.GGOV1DULoadLimit\">GGOV1DULoadLimit</a>.
 </p>
 </html>", revisions="<html>
 <table cellspacing=\"1\" cellpadding=\"1\" border=\"1\"><tr>
@@ -224,7 +231,7 @@ against PSS&reg;E in GGOV1, not separately in GGOV1DU, together with a limit of 
 </tr>
 <tr>
 <td><p>Last update</p></td>
-<td><p>2020-11-22</p></td>
+<td><p>2026-12-12</p></td>
 </tr>
 <tr>
 <td><p>Author</p></td>
