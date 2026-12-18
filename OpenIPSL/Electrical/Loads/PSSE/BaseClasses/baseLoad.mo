@@ -48,7 +48,9 @@ protected
       S_b "[pu]";
 protected
   constant Types.PerUnit vMin=0.01
-    "Characteristic 1: voltage below which the constant current part is drawn as a constant admittance";
+    "Smallest threshold of the characteristics; with characteristic 1 the constant current part is a constant admittance below it";
+  parameter Types.PerUnit vt=max(PQBRAK, vMin)
+    "PQBRAK, at least vMin, so that the constant power part stays a finite admittance at zero voltage";
   Real kP(start=1) "Fraction of the constant power part that is drawn at the voltage v";
   Real kI(start=1) "Fraction of the constant current part that is drawn at the voltage v";
   Real kPv "Admittance per unit of the constant power part, kP/v^2, finite at zero voltage";
@@ -61,11 +63,11 @@ equation
   kP = kPv*v^2;
   kI = kIv*v;
   if characteristic == 1 then
-    kPv = smooth(1, noEvent(if v < PQBRAK/2 then 2/PQBRAK^2 elseif v < PQBRAK then (1 - 2*((v - PQBRAK)/PQBRAK)^2)/v^2 else 1/v^2));
+    kPv = smooth(1, noEvent(if v < vt/2 then 2/vt^2 elseif v < vt then (1 - 2*((v - vt)/vt)^2)/v^2 else 1/v^2));
     kIv = noEvent(1/max(v, vMin));
   else
-    kPv = smooth(1, noEvent(if v < PQBRAK then ((4 + 6*PQBRAK) - (3 + 4*PQBRAK)*v/PQBRAK)/(PQBRAK^2*(PQBRAK + sqrt(
-      PQBRAK^2 + (4 + 6*PQBRAK)*v/PQBRAK - (3 + 4*PQBRAK)*(v/PQBRAK)^2))) else 1/v^2)) "PSS/E's function CNSTPQ divided by v^2";
+    kPv = smooth(1, noEvent(if v < vt then ((4 + 6*vt) - (3 + 4*vt)*v/vt)/(vt^2*(vt + sqrt(
+      vt^2 + (4 + 6*vt)*v/vt - (3 + 4*vt)*(v/vt)^2))) else 1/v^2)) "PSS/E's function CNSTPQ divided by v^2";
     kIv = smooth(1, noEvent(if v < 0.5 then 12*(1 - v)/(1 + sqrt(1 + 12*v*(1 - v))) else 1/v)) "PSS/E's function CNSTCR divided by v";
   end if;
   annotation (Icon(coordinateSystem(
@@ -91,7 +93,7 @@ Written for the power instead (<code>P = vr*ir + vi*ii</code>), the equations ho
 a simulation can stay there after a fault at the load bus is cleared.</p>
 <h4>Low voltage characteristic</h4>
 <p>At low voltage only the fraction <code>kP</code> of the constant power part and <code>kI</code> of the constant
-current part is drawn. With <code>vt = PQBRAK</code> and <code>u = v/vt</code>:</p>
+current part is drawn. With <code>vt = max(PQBRAK, 0.01)</code> and <code>u = v/vt</code>:</p>
 <ul>
 <li><code>characteristic = 2</code>, as in PSS&reg;E:
 <br><code>kP = u*(sqrt(vt^2 + (4 + 6*vt)*u - (3 + 4*vt)*u^2) - vt)</code> for <code>v &lt; vt</code>,
@@ -102,8 +104,11 @@ that the functions <code>CNSTPQ</code> and <code>CNSTCR</code> of PSS&reg;E 36.2
 for <code>vt</code> from 0.05 to 1.</li>
 <li><code>characteristic = 1</code>, the default, is not the one of PSS&reg;E:
 <br><code>kP = 2*u^2</code> for <code>v &lt; vt/2</code> and <code>kP = 1 - 2*(u - 1)^2</code> up to <code>vt</code>; the
-constant current part is not reduced, and is a constant admittance below 0.01 pu.</li>
+constant current part is not reduced, and is a constant admittance below 0.01 pu. Unlike the earlier version,
+<code>kP</code> is continuous at <code>v = vt/2</code>, where it was 1.</li>
 </ul>
+<p>A <code>PQBRAK</code> below 0.01 pu is taken as 0.01 pu, so that the current of the constant power part stays finite
+at zero voltage, also when the load is switched off or has no constant power part.</p>
 <p>Use <code>characteristic = 2</code> to compare with PSS&reg;E. The default is 1 so that existing models keep their
 results.</p>
 <h4>References</h4>

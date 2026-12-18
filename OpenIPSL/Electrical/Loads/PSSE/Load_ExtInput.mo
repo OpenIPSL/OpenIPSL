@@ -23,7 +23,10 @@ equation
     Documentation(info="<html>
 <p>The PSS&reg;E load with an input <code>u</code>, an active power in pu on the system base that is added to the constant
 power part and follows its characteristic at low voltage. The constant power part is also raised by <code>d_P</code> from
-<code>t1</code> for <code>d_t</code> seconds, with the reactive power in proportion.</p>
+<code>t1</code> for <code>d_t</code> seconds. Its reactive power is raised by
+<code>d_P*q0/p0</code>, with <code>p0</code> and <code>q0</code> the initial active and reactive power of the load; when
+<code>q0</code> is zero or negative, it is raised by <code>p0 + d_P - q0</code> instead, so that the reactive power drawn
+at 1 pu equals the raised active power.</p>
 <p>The equations and the characteristic at low voltage are described in
 <a href=\"modelica://OpenIPSL.Electrical.Loads.PSSE.BaseClasses.baseLoad\">BaseClasses.baseLoad</a>.</p>
 </html>", revisions="<html>

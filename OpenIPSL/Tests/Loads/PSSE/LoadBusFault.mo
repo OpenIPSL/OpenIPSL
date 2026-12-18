@@ -40,6 +40,7 @@ equation
   connect(gENROU.p, GEN1.p)
     annotation (Line(points={{-48,0},{-30,0}}, color={0,0,255}));
   connect(loadFault.p, LOAD.p) annotation (Line(points={{-28,-50.3333},{-28,-40},{0,-40},{0,0}}, color={0,0,255}));
+  assert(time < 5 or LOAD.v > 0.9, "The voltage of the load bus has not recovered from the fault");
   annotation (
     experiment(
       StopTime=10,
@@ -56,7 +57,8 @@ reactive power to constant admittance.</p>
 <p>A load that is written for its power, <code>P = vr*ir + vi*ii</code>, has equations that hold for any current
 at zero voltage. After the fault the simulation could then stay at zero voltage with no message. With
 <code>LoadBusFaultConstantPower</code> the run stopped at the fault instead. PSS&reg;E 36.2.1 recovers in both
-cases.</p>
+cases. From 5 s on, an assertion stops the run with an error when the voltage of the load bus is not above 0.9 pu,
+so that this test and those that extend it fail when the load does not recover.</p>
 <h4>What to plot</h4>
 <ul>
 <li><code>LOAD.v</code>: zero during the fault, back to about 0.99 pu after it.</li>
