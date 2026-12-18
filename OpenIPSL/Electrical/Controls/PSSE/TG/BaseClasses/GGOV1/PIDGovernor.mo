@@ -32,7 +32,10 @@ model PIDGovernor "GE GGOV1 General Governor Frequency Controller"
     y_start=0,
     initType=Modelica.Blocks.Types.Init.InitialOutput) annotation (Placement(transformation(extent = {{20, 20}, {40, 40}})));
   Modelica.Blocks.Math.Add3 GovernorPID annotation (Placement(transformation(origin = {84, 1.77636e-15}, extent = {{-10, -10}, {10, 10}})));
-  Modelica.Blocks.Nonlinear.DeadZone deadZone(uMax=db) annotation (Placement(transformation(extent={{10,60},{30,80}})));
+  Modelica.Blocks.Nonlinear.DeadZone deadZone(uMax=db) if db > 0 annotation (Placement(transformation(extent={{10,60},{30,80}})));
+  Modelica.Blocks.Routing.RealPassThrough noDeadband if not db > 0
+    "db = 0: no deadband, the speed error passes through"
+    annotation (Placement(transformation(extent={{14,86},{26,98}})));
   Modelica.Blocks.Nonlinear.Limiter limiterSerror(uMax=maxerr, uMin=minerr) annotation (Placement(transformation(extent = {{40, 60}, {60, 80}})));
   Modelica.Blocks.Math.Add3 add3_2(k1=-1, k3=-1) annotation (Placement(transformation(extent = {{-20, 60}, {0, 80}})));
   Modelica.Blocks.Math.Gain r(k=R) "Permanent droop" annotation (Placement(transformation(origin = {-30, 10}, extent = {{-10, -10}, {10, 10}}, rotation = 90)));
@@ -91,10 +94,15 @@ initial equation
   fsr0 = Pmech0/Kturb + Wfnl;
 
 equation
+  assert(db >= 0, "GGOV1: the speed deadband db must not be negative (0 for no deadband)");
   connect(deadZone.y, limiterSerror.u) annotation (
     Line(points = {{31, 70}, {38, 70}}, color = {0, 0, 127}));
   connect(add3_2.y, deadZone.u) annotation (
     Line(points = {{1, 70}, {8, 70}}, color = {0, 0, 127}));
+  connect(add3_2.y, noDeadband.u) annotation (
+    Line(points = {{1, 70}, {5, 70}, {5, 92}, {12.8, 92}}, color = {0, 0, 127}));
+  connect(noDeadband.y, limiterSerror.u) annotation (
+    Line(points = {{26.6, 92}, {34, 92}, {34, 70}, {38, 70}}, color = {0, 0, 127}));
   connect(add2.y, add3_2.u2) annotation (
     Line(points = {{-33, 70}, {-22, 70}}, color = {0, 0, 127}));
   connect(KPGOV.y, GovernorPID.u2) annotation (
