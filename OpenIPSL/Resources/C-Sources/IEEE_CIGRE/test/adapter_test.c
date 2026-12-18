@@ -11,9 +11,9 @@ per model with -DOIPSL_PREFIX=<Name> -DIEEE_CIGRE_IMPORT and -DOIPSL_TEST_SCRX9 
     Model_Initialize works back from, 2000 steps with constant inputs, outputs finite and settled,
   - model-specific behaviour that depends on the parameter layout and on the initialisation,
   - the error paths (size mismatches, rejected parameters, simToolMode other than 1 or 2, NULL objects),
-  - that every count argument is read as an int: a negative count is refused, and on 64-bit platforms create
-    and step called with counts whose upper 32 bits are set (as a host may leave them) behave as with the plain
-    counts.
+  - that every count argument is read as an int: a negative count is refused (create returns NULL, step returns
+    -2 and writes no output when nOutputs is negative), and on 64-bit platforms create and step called with counts
+    whose upper 32 bits are set (as a host may leave them) give the outputs of the plain calls bit for bit.
 Messages printed by the library on stderr during the error-path checks are expected.
 Exit code: number of failed checks (0 = pass).
 
@@ -146,14 +146,20 @@ static void commonChecks(int nIn, int nOut, int nPar, int nDouble, double Ts, in
     check(1, "free(NULL) is a no-op");
 }
 
-/* Largest difference between two vectors (0 only if equal bit for bit, NaN aside) */
+/* Largest difference between two vectors, for the messages; a NaN against anything but the same bits counts as
+   an infinite difference. Whether two vectors are equal bit for bit is decided with memcmp. */
 static double maxDifference(const double* a, const double* b, int n)
 {
     double d = 0.0;
+    double e;
     int i;
     for (i = 0; i < n; i++) {
-        if (fabs(a[i] - b[i]) > d) {
-            d = fabs(a[i] - b[i]);
+        e = fabs(a[i] - b[i]);
+        if (e != e) {
+            e = (memcmp(&a[i], &b[i], sizeof(double)) == 0) ? 0.0 : HUGE_VAL;
+        }
+        if (e > d) {
+            d = e;
         }
     }
     return d;
@@ -163,11 +169,39 @@ static double maxDifference(const double* a, const double* b, int n)
    whose upper 32 bits are undefined (System Modeler 15.0 on Windows did, while the counts were size_t). Called
    through prototypes with 64-bit counts whose upper halves are set, create and step must behave exactly as with
    the plain counts: instance A is created and stepped with the plain calls, B with the wide ones, both with the
-   inputs u for 50 steps. A negative count is a size mismatch. */
+   inputs u for 50 steps, and their outputs must be equal bit for bit (memcmp) at every step. A negative count is a
+   size mismatch: create returns NULL, and step returns -2, zeroes the outputs when only nInputs is wrong, and
+   writes nothing when nOutputs is negative. */
 static void countChecks(const double* p, int nPar, const double* u0, const double* u, int nIn, const double* y0,
                         int nOut, int mode)
 {
-    check(create_(p, -1, u0, nIn, y0, nOut, mode) == NULL, "create with a negative count returns NULL");
+    double yS[OIPSL_TEST_MAX_VALUES];
+    void* obj;
+    int j;
+    int untouched = 1;
+    int zeroed = 1;
+    check(create_(p, -1, u0, nIn, y0, nOut, mode) == NULL, "create with nParameters = -1 returns NULL");
+    check(create_(p, nPar, u0, -1, y0, nOut, mode) == NULL, "create with nInputs = -1 returns NULL");
+    check(create_(p, nPar, u0, nIn, y0, -1, mode) == NULL, "create with nOutputs = -1 returns NULL");
+    obj = create_(p, nPar, u0, nIn, y0, nOut, mode);
+    check(obj != NULL, "create for the negative-count checks of step");
+    if (obj != NULL) {
+        for (j = 0; j < nOut; j++) {
+            yS[j] = 12345.0;
+        }
+        checkInt(step_(obj, 0.0, u, -1, yS, nOut), OIPSL_STATUS_SIZE_MISMATCH, "step with nInputs = -1 returns -2");
+        for (j = 0; j < nOut; j++) {
+            zeroed = zeroed && (yS[j] == 0.0);
+            yS[j] = 12345.0;
+        }
+        check(zeroed, "and sets the outputs to zero");
+        checkInt(step_(obj, 0.0, u, nIn, yS, -1), OIPSL_STATUS_SIZE_MISMATCH, "step with nOutputs = -1 returns -2");
+        for (j = 0; j < nOut; j++) {
+            untouched = untouched && (yS[j] == 12345.0);
+        }
+        check(untouched, "and writes no output");
+        free_(obj);
+    }
 #if UINTPTR_MAX > 0xFFFFFFFFu
     {
         typedef void*(IEEE_CIGRE_CALL * WideCreate)(const double*, long long, const double*, long long,
@@ -181,6 +215,7 @@ static void countChecks(const double* p, int nPar, const double* u0, const doubl
         double Ts = sampleTime_();
         double d = 0.0;
         int rcWide = OIPSL_STATUS_OK;
+        int same = 1;
         int k;
         char text[256];
         void* objA = create_(p, nPar, u0, nIn, y0, nOut, mode);
@@ -190,6 +225,7 @@ static void countChecks(const double* p, int nPar, const double* u0, const doubl
             for (k = 0; k < 50; k++) {
                 (void)step_(objA, k * Ts, u, nIn, yA, nOut);
                 rcWide |= wideStep(objB, k * Ts, u, high | nIn, yB, high | nOut);
+                same = same && (memcmp(yA, yB, (size_t)nOut * sizeof(double)) == 0);
                 if (maxDifference(yA, yB, nOut) > d) {
                     d = maxDifference(yA, yB, nOut);
                 }
@@ -197,7 +233,7 @@ static void countChecks(const double* p, int nPar, const double* u0, const doubl
             checkInt(rcWide, OIPSL_STATUS_OK, "step with the upper 32 bits of both counts set returns 0");
             snprintf(text, sizeof(text), "and gives the outputs of the plain calls bit for bit over 50 steps (max "
                      "|yA - yB| = %.3g)", d);
-            check(d == 0.0, text);
+            check(same, text);
         }
         free_(objA);
         free_(objB);

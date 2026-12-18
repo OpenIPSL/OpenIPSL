@@ -54,7 +54,7 @@ itself.</li>
 </ul>
 <p>
 Each shipped binary is reproduced bit for bit by a rebuild of the same sources with the same tool chain (checked by
-building twice in two build folders: win64 and linux64 on 2026-10-28, the ARM libraries on 2026-11-01); another
+building twice in two build folders on each of the four build machines, 2026-12-18); another
 compiler or SDK version gives files that differ in a few bytes or more. The Library <code>README.md</code> lists
 the size and SHA-256 of every file.
 </p>

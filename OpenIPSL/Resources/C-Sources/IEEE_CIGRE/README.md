@@ -55,11 +55,12 @@ and were not affected). `test/two_libraries_test.c` checks this on every platfor
 Every count argument is an `int`, the C type of a Modelica `Integer` and of `size(a, 1)` in an external call
 (Modelica Language Specification 3.6, section 12.9.1.1); a negative count is a size mismatch. Until 2026-12-18 the
 counts were `size_t`. On 64-bit platforms a host may pass an `int` in a 64-bit register or stack slot whose upper
-32 bits are undefined (on Windows x64, every argument from the fifth on is on the stack: `nOutputs` of `create`
-and of `step`). Dymola and OpenModelica left them zero; System Modeler 15.0 on Windows did not for an adapter
-function with more arguments in a development build, which then refused every instance as a size mismatch.
-`test/adapter_test.c` calls `create` and `step` with the upper 32 bits of every count set; with the `size_t` counts
-that check fails.
+32 bits are undefined: none of the Windows x64, System V x86-64 and AArch64 calling conventions defines them. On
+Windows x64 every argument from the fifth on is on the stack: `nOutputs` of `create` and of `step`. Dymola and
+OpenModelica left them zero; System Modeler 15.0 on Windows did not for an adapter function with more arguments in
+a development build, which then refused every instance as a size mismatch. `test/adapter_test.c` calls `create`
+and `step` with the upper 32 bits of every count set, and `step` with `nOutputs = -1`; with the `size_t` counts the
+first check fails, and the second writes past the output buffer (-1 is read as 4294967295 outputs to zero).
 
 The adapter reports only through return codes and the standard error stream (one line per distinct message,
 with the library name, the model name and the time): `LastErrorMessage`, `LastGeneralMessage`, size
@@ -185,8 +186,10 @@ GFM_GFL_IBR at rest: outputs 4-12 constant, Freq_pll = 60 Hz, Ea/Eb/Ec a balance
 0.2 Vdcbase/2), then model-specific behaviour (SCRX9: a VT step changes EFD only with CSwitch = 0, IFD < 0 gives
 EFD = -IFD RCdRFD; GFM_GFL_IBR: initial Pout/Qout seed Idref/Iqref; droop mode) and the error paths (size
 mismatches, rejected parameters, `simToolMode` other than 1 or 2, NULL objects), and that every count is read as
-an `int`: a negative count is refused, and on 64-bit platforms `create` and `step`, called through prototypes with
-64-bit counts whose upper halves are set, behave bit for bit as the plain calls.
+an `int`: a negative count is refused (`create` returns NULL for each of its three counts; `step` returns -2,
+zeroes the outputs when only `nInputs` is wrong and writes nothing when `nOutputs` is negative), and on 64-bit
+platforms `create` and `step`, called through prototypes with 64-bit counts whose upper halves are set, give the
+outputs of the plain calls bit for bit (`memcmp`) at each of 50 steps.
 
 `test/layout_test.c` compiles the model source itself (entry points renamed, nothing exported) and compares
 `offsetof`/`sizeof` of the model's private structures `MyModelParameters`, `MyModelInputs` and `MyModelOutputs`
@@ -203,7 +206,7 @@ Results on 2026-10-25 (after the review fixes): `ctest` 6 of 6 passed with MSVC,
 Raspberry Pi OS); 8 of 8 with Apple clang 21.0.0 on macOS 27.2 (Apple M2 Pro), the six plus
 `two_archives_test` (the two static archives in one program, both link orders, 14 checks each). On 2026-12-18,
 with the `int` counts: 6 of 6 with MSVC 19.52 (Windows), gcc 15.2.0 (Ubuntu 26.04 under WSL2) and gcc 14.2.0
-(Raspberry Pi 400), 8 of 8 with Apple clang 21.0.0 (macOS 27.3); `adapter_test` 59 (SCRX9) and 64
+(Raspberry Pi 400), 8 of 8 with Apple clang 21.0.0 (macOS 27.3); `adapter_test` 66 (SCRX9) and 71
 (GFM_GFL_IBR) checks, the others as before.
 
 ## Shipped binaries

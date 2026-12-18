@@ -93,7 +93,7 @@ adapter interface and the licences). The Modelica wrappers call only adapter fun
   archives.
 
 `ctest` ran six tests against these libraries on each of the three Windows and Linux machines (2026-12-18), all
-passed: `adapter_test_SCRX9` (59 checks), `adapter_test_GFM_GFL_IBR` (64), `layout_test_SCRX9` (27),
+passed: `adapter_test_SCRX9` (66 checks), `adapter_test_GFM_GFL_IBR` (71), `layout_test_SCRX9` (27),
 `layout_test_GFM_GFL_IBR` (76) and `two_libraries_test` linked in both orders (14 each); on the Mac eight, the
 same plus `two_archives_test` in both orders (14 each). The sources also build and pass the six tests with
 OpenModelica's MinGW-w64 gcc 16.1.0 (not shipped; checked with the sources of 2026-10-25).
