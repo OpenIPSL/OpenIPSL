@@ -30,6 +30,11 @@ runs (the same two failures of master's native SCRX as on x86-64) and OpenModeli
 Mac, 15 of 15, both with the same events as on x86-64 and the Windows results to 4.6e-9 relative. Dymola is not
 available for macOS.</li>
 </ul>
+<p>
+The runs on Linux and macOS quoted above used the libraries of 2026-10-28 and 2026-11-01. The present ones were
+rebuilt on 2026-12-19 for the state snapshots; on each platform a C program stepping the former and the new library
+with the same inputs gets the same outputs, every bit at every step, so those results stand.
+</p>
 <h4>Building the libraries</h4>
 <p>
 Requirements: CMake 3.20 or newer and a C compiler. On Windows: Visual Studio 2022 or later with the C++ workload and
@@ -137,7 +142,7 @@ System Modeler.</li>
 The tests of the grid-forming / grid-following inverter model
 (<a href=\"modelica://OpenIPSL.Tests.Controls.IEEE_CIGRE.GFM\">Tests.Controls.IEEE_CIGRE.GFM</a>) run with explicit
 Euler at the DLL's step of 1e-5 s and an output interval of 1e-4 s, as their experiment annotations say. All converter
-tests start the converter from rest (no current, power states zero): the first second is the start-up of the
+tests but <code>GFL_FaultRestart</code> start the converter from rest (no current, power states zero): the first second is the start-up of the
 controller and the phase-locked loop, and the scenario begins at 2.000005 s (2 s in the papers, see above). Unless
 the table says otherwise the converter uses the default parameter record (6.5 kV, 10 MVA, droop frequency control,
 Q control, P priority); <code>P</code> is <code>gFM_GFL_IBR.out[11]</code> (MW), <code>Q</code> is
@@ -150,6 +155,10 @@ waveforms are <code>gFM_GFL_IBR.grid_sensor_a.voltage</code> ... <code>grid_sens
 <td>ideal 6.5 kV source at the terminals; Pref 0.5 to 0.7 pu at 2.000005 s; source dip to 0.8 pu from 5.000005 s to
 5.100005 s</td>
 <td>P, Q at 4.95-5.6 s; waveforms at 4.98-5.2 s</td><td>none</td></tr>
+<tr><td><a href=\"modelica://OpenIPSL.Tests.Controls.IEEE_CIGRE.GFM.GFL_FaultRestart\">GFM.GFL_FaultRestart</a></td><td>1.5 s to 5.8 s</td>
+<td><code>GFL_Fault</code> started at 1.5 s from a state snapshot of its own run (the DLL states and the filter
+inductor currents), without the start-up from rest</td>
+<td>P, Q and the waveforms against <code>GFL_Fault</code> from 1.5 s on</td><td>none</td></tr>
 <tr><td><a href=\"modelica://OpenIPSL.Tests.Controls.IEEE_CIGRE.GFM.GFL_POCFault\">GFM.GFL_POCFault</a></td><td>4 s</td>
 <td>wye-delta transformer and 230 kV grid; Pref 0.5 to 0.7 pu at 2.000005 s; three-phase fault through 5 Ohm at the
 point of connection at 3.000005 s, cleared from 3.100005 s at the current zeros; Qref 0.07 pu</td>
@@ -207,7 +216,8 @@ How to run them:
 Euler, whose step is the output interval, so from a script use
 <code>simulate(OpenIPSL.Tests.Controls.IEEE_CIGRE.GFM.GFL_PowerRamp, stopTime=3.6, numberOfIntervals=360000,
 method=&quot;euler&quot;)</code> (<code>numberOfIntervals = stopTime/1e-5</code>) and a <code>variableFilter</code> with the
-signals to plot; the full result of a 1e-5 s run is several hundred megabytes. Simulating with the annotation alone
+signals to plot; the full result of a 1e-5 s run is several hundred megabytes. <code>GFL_FaultRestart</code> starts
+at 1.5 s: <code>startTime=1.5, stopTime=5.8, numberOfIntervals=430000</code>. Simulating with the annotation alone
 also runs, because the 1e-5 s sample events cut the 1e-4 s steps.</li>
 <li><strong>Wolfram System Modeler</strong>: confirm the trust question once, then pick the Euler method with step
 size 1e-5 s in the experiment settings.</li>
