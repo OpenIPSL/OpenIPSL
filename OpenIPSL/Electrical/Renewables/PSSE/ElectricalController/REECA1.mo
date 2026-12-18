@@ -1,5 +1,6 @@
 within OpenIPSL.Electrical.Renewables.PSSE.ElectricalController;
 model REECA1 "Electrical control model for large scale wind"
+  extends OpenIPSL.Icons.VerifiedModel300;
   extends
     OpenIPSL.Electrical.Renewables.PSSE.ElectricalController.BaseClasses.BaseREECA(
      Iqcmd, Ipcmd);

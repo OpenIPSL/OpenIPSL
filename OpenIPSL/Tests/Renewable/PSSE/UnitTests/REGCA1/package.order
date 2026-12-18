@@ -2,3 +2,5 @@ BaseClasses
 REGCA1HighVoltage
 REGCA1HighVoltageInactive
 REGCA1RampLimit
+REGCA1IqRateLimit
+REGCA1IqRateLimitNeg

@@ -104,6 +104,7 @@ model ESST1A "ST1A Excitation System [IEEE2005]"
     K=K_A,
     T=T_A,
     y_start=VA0,
+    y(start=Efd0),
     outMax=V_AMAX,
     outMin=V_AMIN)
     annotation (Placement(transformation(extent={{48,-10},{68,10}})));
@@ -250,7 +251,23 @@ equation
 </tr>
 <tr>
 <td><p>Last update</p></td>
-<td><p>2020-09</p></td>
+<td><p>2026-12-12</p></td>
+</tr>
+<tr>
+<td><p>Revisions</p></td>
+<td><p>2026-12-12: the output <code>y</code> of <code>simpleLagLim</code> takes the initial field voltage
+<code>Efd0</code> as its start value (<code>y(start=Efd0)</code>); before, it took <code>y_start = VA0</code>
+from the block's default <code>y(start=y_start)</code>.
+<code>VA0</code> is computed at initialization from <code>IFD0</code>, the field current at t = 0, so it is
+solved in the same nonlinear block of initial equations as the network, the machine and <code>y</code> itself,
+and Wolfram System Modeler 15.0 refuses a start value computed in the block of the variable it starts.
+<code>Efd0</code> is known before that block. The start value of <code>y</code> is only the first guess of the
+solver and no equation changes. With <code>T_A &gt; 0</code> the initial value of <code>y</code> is the state of
+the lag, which the initial equation <code>state = y_start</code> sets to <code>VA0</code>; with <code>T_A = 0</code>
+it is <code>K_A</code> times the input, both within the limits of the block. The solution of the model stays the
+same and the results of a tool can move only within the tolerance of its solver.
+With the field current below its limit <code>I_LR</code>, <code>VA0 = Efd0</code> and the guess is the value
+itself; above it, <code>VA0 = Efd0 + K_LR*(IFD0 - I_LR)</code>.</p></td>
 </tr>
 <tr>
 <td><p>Author</p></td>

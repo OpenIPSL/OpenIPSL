@@ -3,8 +3,8 @@ model PIDGovernor "GE GGOV1 General Governor Frequency Controller"
   parameter Integer Rselect=1 "Feedback signal for governor droop" annotation (Evaluate=true, choices(
       choice=1 "Electrical power",
       choice=0 "None (isochronous governor)",
-      choice=-1 "Governor output (requested stroke)",
-      choice=-2 "Fuel valve stroke (true stoke)"));
+      choice=-1 "Fuel valve stroke (true stroke)",
+      choice=-2 "Governor output (requested stroke)"));
   parameter Types.PerUnit R=0.04 "Permanent droop";
   parameter Types.Time T_pelec=1 "Electrical power transducer time constant";
   parameter Types.PerUnit maxerr=0.05 "Maximum value for speed error signal";
@@ -17,19 +17,25 @@ model PIDGovernor "GE GGOV1 General Governor Frequency Controller"
   parameter Types.TimeAging Kimw=0 "Power controller (reset) gain";
   parameter Types.PerUnit db=0 "Speed governor deadband";
   parameter Types.PerUnit Wfnl=0.2 "No load fuel flow";
-  parameter Types.PerUnit Dm=0 "Mechanical damping coefficient";
+  parameter Types.PerUnit Vmax=1 "Maximum valve position limit";
+  parameter Types.PerUnit Vmin=0.15 "Minimum valve position limit";
   Modelica.Blocks.Math.Gain KPGOV(k=Kpgov) annotation (Placement(transformation(origin = {30, 0}, extent = {{-10, -10}, {10, 10}})));
-  Modelica.Blocks.Continuous.Integrator s2(
-    k=1,
-    initType=Modelica.Blocks.Types.Init.InitialOutput,
-    y_start=s20) annotation (Placement(transformation(origin = {42, -30}, extent = {{10, 10}, {-10, -10}}, rotation = 180)));
+  TrackingIntegrator s2(
+    Kp=Kpgov,
+    Ki=Kigov,
+    Vmax=Vmax,
+    Vmin=Vmin,
+    y_start=s20) annotation (Placement(transformation(origin = {32, -36}, extent = {{-10, -10}, {10, 10}})));
   Modelica.Blocks.Continuous.Derivative s1(
     k=Kdgov,
     T=Tdgov,
     y_start=0,
     initType=Modelica.Blocks.Types.Init.InitialOutput) annotation (Placement(transformation(extent = {{20, 20}, {40, 40}})));
   Modelica.Blocks.Math.Add3 GovernorPID annotation (Placement(transformation(origin = {84, 1.77636e-15}, extent = {{-10, -10}, {10, 10}})));
-  Modelica.Blocks.Nonlinear.DeadZone deadZone(uMax=db) annotation (Placement(transformation(extent={{10,60},{30,80}})));
+  Modelica.Blocks.Nonlinear.DeadZone deadZone(uMax=db) if db > 0 annotation (Placement(transformation(extent={{10,60},{30,80}})));
+  Modelica.Blocks.Routing.RealPassThrough noDeadband if not db > 0
+    "db = 0: no deadband, the speed error passes through"
+    annotation (Placement(transformation(extent={{14,86},{26,98}})));
   Modelica.Blocks.Nonlinear.Limiter limiterSerror(uMax=maxerr, uMin=minerr) annotation (Placement(transformation(extent = {{40, 60}, {60, 80}})));
   Modelica.Blocks.Math.Add3 add3_2(k1=-1, k3=-1) annotation (Placement(transformation(extent = {{-20, 60}, {0, 80}})));
   Modelica.Blocks.Math.Gain r(k=R) "Permanent droop" annotation (Placement(transformation(origin = {-30, 10}, extent = {{-10, -10}, {10, 10}}, rotation = 90)));
@@ -44,7 +50,6 @@ model PIDGovernor "GE GGOV1 General Governor Frequency Controller"
     T=T_pelec,
     y_start=s00,
     K=1) annotation (Placement(transformation(origin = {-82, -80}, extent = {{-10, -10}, {10, 10}})));
-  Modelica.Blocks.Math.Gain KPGOV1(k=Kigov) annotation (Placement(transformation(origin = {14, -30}, extent = {{10, -10}, {-10, 10}}, rotation = 180)));
   OpenIPSL.Electrical.Controls.PSSE.TG.BaseClasses.GGOV1.R_select rSELECT(Rselect=Rselect)
     annotation (Placement(transformation(origin = {-30, -24}, extent = {{-10, -10}, {10, 10}}, rotation = 90)));
   Modelica.Blocks.Interfaces.RealInput PELEC
@@ -65,7 +70,7 @@ model PIDGovernor "GE GGOV1 General Governor Frequency Controller"
         rotation=90)));
 
   Modelica.Blocks.Interfaces.RealInput GOVOUT1
-    "Governor Output before Limiter" annotation (Placement(transformation(
+    "Low value select output, after the valve position limits" annotation (Placement(transformation(
         origin={40,-120},extent={{-20, -20},{20, 20}},
         rotation=90),iconTransformation(
         origin={40,-120},extent={{-20, -20},{20, 20}},
@@ -86,13 +91,18 @@ initial equation
   s20 = fsr0;
   s70 = 0;
   //assume s70=0
-  fsr0 = (Pmech0 + Dm)/Kturb + Wfnl;
+  fsr0 = Pmech0/Kturb + Wfnl;
 
 equation
+  assert(db >= 0, "GGOV1: the speed deadband db must not be negative (0 for no deadband)");
   connect(deadZone.y, limiterSerror.u) annotation (
     Line(points = {{31, 70}, {38, 70}}, color = {0, 0, 127}));
   connect(add3_2.y, deadZone.u) annotation (
     Line(points = {{1, 70}, {8, 70}}, color = {0, 0, 127}));
+  connect(add3_2.y, noDeadband.u) annotation (
+    Line(points = {{1, 70}, {5, 70}, {5, 92}, {12.8, 92}}, color = {0, 0, 127}));
+  connect(noDeadband.y, limiterSerror.u) annotation (
+    Line(points = {{26.6, 92}, {34, 92}, {34, 70}, {38, 70}}, color = {0, 0, 127}));
   connect(add2.y, add3_2.u2) annotation (
     Line(points = {{-33, 70}, {-22, 70}}, color = {0, 0, 127}));
   connect(KPGOV.y, GovernorPID.u2) annotation (
@@ -101,10 +111,10 @@ equation
     Line(points = {{-120, -80}, {-94, -80}}, color = {0, 0, 127}));
   connect(FSRN, GovernorPID.y) annotation (
     Line(points = {{110, 0}, {95, 0}}, color = {0, 0, 127}));
-  connect(KPGOV1.y, s2.u) annotation (
-    Line(points = {{25, -30}, {30, -30}}, color = {0, 0, 127}));
+  connect(GOVOUT1, s2.fsr) annotation (
+    Line(points = {{40, -120}, {40, -90}, {6, -90}, {6, -42}, {20, -42}}, color = {0, 0, 127}));
   connect(s2.y, GovernorPID.u3) annotation (
-    Line(points = {{53, -30}, {60, -30}, {60, -8}, {72, -8}}, color = {0, 0, 127}));
+    Line(points = {{43, -36}, {60, -36}, {60, -8}, {72, -8}}, color = {0, 0, 127}));
   connect(s1.y, GovernorPID.u1) annotation (
     Line(points = {{41, 30}, {60, 30}, {60, 8}, {72, 8}}, color = {0, 0, 127}));
   connect(P_REF, add2.u1) annotation (
@@ -125,8 +135,8 @@ equation
     Line(points = {{-40, -120}, {-40, -120}, {-40, -90}, {-30, -90}, {-30, -36}, {-30, -36}}, color = {0, 0, 127}));
   connect(GOVOUT1, rSELECT.GovernorOutput) annotation (
     Line(points = {{40, -120}, {40, -120}, {40, -90}, {-22, -90}, {-22, -36}, {-22, -36}}, color = {0, 0, 127}));
-  connect(limiterSerror.y, KPGOV1.u) annotation (
-    Line(points={{61,70},{80,70},{80,50},{-4,50},{-4,-30},{2,-30}}, color = {0, 0, 127}));
+  connect(limiterSerror.y, s2.e) annotation (
+    Line(points={{61,70},{80,70},{80,50},{-4,50},{-4,-30},{20,-30}}, color = {0, 0, 127}));
   connect(KPGOV.u, limiterSerror.y) annotation (
     Line(points={{18,0},{-4,0},{-4,50},{80,50},{80,70},{61,70}}, color = {0, 0, 127}));
   connect(s1.u, limiterSerror.y) annotation (
@@ -173,6 +183,11 @@ Note that four feedback variables can be chosen for the droop control.
 If the turbine is set to be isochronous, it is necessary to set the permanent droop to zero.
 </p>
 </blockquote>
+<p>
+The integrator follows the low value select output <code>GOVOUT1</code>, so that the governor does not wind up while the
+load limiter or the acceleration limiter is active, see
+<a href=\"modelica://OpenIPSL.Electrical.Controls.PSSE.TG.BaseClasses.GGOV1.TrackingIntegrator\">TrackingIntegrator</a>.
+</p>
 </html>", revisions="<html>
 <table cellspacing=\"1\" cellpadding=\"1\" border=\"1\"><tr>
 <td><p>Reference</p></td>
@@ -180,7 +195,7 @@ If the turbine is set to be isochronous, it is necessary to set the permanent dr
 </tr>
 <tr>
 <td><p>Last update</p></td>
-<td><p>2020-11-22</p></td>
+<td><p>2026-12-12</p></td>
 </tr>
 <tr>
 <td><p>Author</p></td>

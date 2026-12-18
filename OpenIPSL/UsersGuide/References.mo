@@ -18,7 +18,7 @@ model References "References"
 <td>W. Du, Y. Liu, F.K. Tuffner, R. Huang and Z. Huang:
         &quot;Model Specification of Droop-Controlled Grid-Forming Inverters (REGFM_A1)&quot;.
         Richland, WA, USA: Pacific Northwest National Laboratory, September 2021,
-         (<a href=\"https://www.osti.gov/biblio/1899301/\">Technical Report</a>).
+         (<a href=\"https://www.pnnl.gov/publications/model-specification-droop-controlled-grid-forming-inverters-gfmdrpa\">Technical Report</a>).
 </td>
 </tr>
 
@@ -121,6 +121,15 @@ G. Laera, L. Vanfretti, M. de Castro Fernandes, S.A. Dorado-Rojas, F. Fachini, C
 </tr>
 
 <tr>
+<td>[Milano2005]</td>
+<td>Federico Milano:
+        &quot;An Open Source Power System Analysis Toolbox&quot;.
+        IEEE Transactions on Power Systems, Vol 20, 1199-1206,
+        No 3, August 2005.
+        <a href=\"https://doi.org/10.1109/TPWRS.2005.851911\">DOI: 10.1109/TPWRS.2005.851911</a>
+</td>
+</tr>
+<tr>
 <td>[Milano2010]</td>
 <td>Federico Milano:
         &quot;Power System Modelling and Scripting&quot;,
@@ -133,7 +142,8 @@ G. Laera, L. Vanfretti, M. de Castro Fernandes, S.A. Dorado-Rojas, F. Fachini, C
 <td>Federico Milano:
         &quot;Power System Analysis Toolbox&quot;,
         Documentation for PSAT version 2.1.8, 6th January 2013,
-        (<a href=\"https://faraday1.ucd.ie/psat.html\">Home page</a>)
+        (<a href=\"https://faraday1.ucd.ie/psat.html\">Home page</a>).
+        The toolbox is described in [Milano2005].
 </td>
 </tr>
 <tr>
