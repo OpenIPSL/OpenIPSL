@@ -10,7 +10,9 @@ are tested for the float and int arrays and for their order (double, float, int)
   - FloatStates[0]   sum of u over the calls, in single precision
   - IntStates[0]     number of calls
   - IntStates[1]     sign of u at the previous call (-1, 0 or 1)
-Output y = DoubleStates[0] + DoubleStates[1] + FloatStates[0] + IntStates[0] + IntStates[1], after the update.
+Output y = DoubleStates[0] + DoubleStates[1] + FloatStates[0] + IntStates[0] + IntStates[1], formed after
+DoubleStates[0], FloatStates[0] and IntStates[0] are updated and before DoubleStates[1] and IntStates[1] take
+the u of this call: the updated sums and count, and the u and sign of the previous call.
 Model_Initialize sets IntStates[0] to the initial output rounded, the other states to 0.
 
 Copyright (c) 2016-2026 Luigi Vanfretti, ALSETLab (formerly SmarTS Lab) and contributors.

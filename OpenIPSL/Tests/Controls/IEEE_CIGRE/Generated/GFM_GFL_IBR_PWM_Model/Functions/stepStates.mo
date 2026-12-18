@@ -11,6 +11,7 @@ impure function stepStates "Advance the DLL instance by one base sample, then re
 protected
   Integer statusStates "Status of getStates";
 algorithm
+  x := zeros(nx);
   (y, status) := step(dll, t, u, ny);
   if nx > 0 then
     (x, statusStates) := getStates(dll, nx);

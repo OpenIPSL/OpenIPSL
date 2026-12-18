@@ -792,6 +792,7 @@ def gen_functions(m):
             "protected\n"
             '  Integer statusStates "Status of getStates";\n'
             "algorithm\n"
+            "  x := zeros(nx);\n"
             "  (y, status) := step(dll, t, u, ny);\n"
             "  if nx > 0 then\n"
             "    (x, statusStates) := getStates(dll, nx);\n"
