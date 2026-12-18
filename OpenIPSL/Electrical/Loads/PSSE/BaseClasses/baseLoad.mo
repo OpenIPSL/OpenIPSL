@@ -104,8 +104,9 @@ that the functions <code>CNSTPQ</code> and <code>CNSTCR</code> of PSS&reg;E 36.2
 for <code>vt</code> from 0.05 to 1.</li>
 <li><code>characteristic = 1</code>, the default, is not the one of PSS&reg;E:
 <br><code>kP = 2*u^2</code> for <code>v &lt; vt/2</code> and <code>kP = 1 - 2*(u - 1)^2</code> up to <code>vt</code>; the
-constant current part is not reduced, and is a constant admittance below 0.01 pu. Unlike the earlier version,
-<code>kP</code> is continuous at <code>v = vt/2</code>, where it was 1.</li>
+constant current part is not reduced, and is a constant admittance below 0.01 pu. The two
+pieces meet at <code>v = vt/2</code> without a jump; the earlier version gave <code>kP = 1</code> at exactly
+<code>v = PQBRAK/2</code>.</li>
 </ul>
 <p>A <code>PQBRAK</code> below 0.01 pu is taken as 0.01 pu, so that the current of the constant power part stays finite
 at zero voltage, also when the load is switched off or has no constant power part.</p>
