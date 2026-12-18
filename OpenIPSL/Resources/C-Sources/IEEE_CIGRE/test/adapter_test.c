@@ -10,7 +10,10 @@ per model with -DOIPSL_PREFIX=<Name> -DIEEE_CIGRE_IMPORT and -DOIPSL_TEST_SCRX9 
   - a steady start: create with the ParametersInfo defaults and the initial inputs and outputs that
     Model_Initialize works back from, 2000 steps with constant inputs, outputs finite and settled,
   - model-specific behaviour that depends on the parameter layout and on the initialisation,
-  - the error paths (size mismatches, rejected parameters, simToolMode other than 1 or 2, NULL objects).
+  - the error paths (size mismatches, rejected parameters, simToolMode other than 1 or 2, NULL objects),
+  - that every count argument is read as an int: a negative count is refused, and on 64-bit platforms create
+    and step called with counts whose upper 32 bits are set (as a host may leave them) behave as with the plain
+    counts.
 Messages printed by the library on stderr during the error-path checks are expected.
 Exit code: number of failed checks (0 = pass).
 
@@ -18,6 +21,7 @@ Copyright (c) 2016-2026 Luigi Vanfretti, ALSETLab (formerly SmarTS Lab) and cont
 BSD 3-Clause License, see the LICENSE file of OpenIPSL.
 */
 #include <math.h>
+#include <stdint.h>
 #include <stdio.h>
 #include <string.h>
 
@@ -142,6 +146,65 @@ static void commonChecks(int nIn, int nOut, int nPar, int nDouble, double Ts, in
     check(1, "free(NULL) is a no-op");
 }
 
+/* Largest difference between two vectors (0 only if equal bit for bit, NaN aside) */
+static double maxDifference(const double* a, const double* b, int n)
+{
+    double d = 0.0;
+    int i;
+    for (i = 0; i < n; i++) {
+        if (fabs(a[i] - b[i]) > d) {
+            d = fabs(a[i] - b[i]);
+        }
+    }
+    return d;
+}
+
+/* Every count is an int (a Modelica Integer). A 64-bit host may pass an int in a 64-bit register or stack slot
+   whose upper 32 bits are undefined (System Modeler 15.0 on Windows did, while the counts were size_t). Called
+   through prototypes with 64-bit counts whose upper halves are set, create and step must behave exactly as with
+   the plain counts: instance A is created and stepped with the plain calls, B with the wide ones, both with the
+   inputs u for 50 steps. A negative count is a size mismatch. */
+static void countChecks(const double* p, int nPar, const double* u0, const double* u, int nIn, const double* y0,
+                        int nOut, int mode)
+{
+    check(create_(p, -1, u0, nIn, y0, nOut, mode) == NULL, "create with a negative count returns NULL");
+#if UINTPTR_MAX > 0xFFFFFFFFu
+    {
+        typedef void*(IEEE_CIGRE_CALL * WideCreate)(const double*, long long, const double*, long long,
+                                                    const double*, long long, long long);
+        typedef int(IEEE_CIGRE_CALL * WideStep)(void*, double, const double*, long long, double*, long long);
+        const long long high = 0x5A5A5A5A00000000LL;
+        WideCreate wideCreate = (WideCreate)(void (*)(void))create_;
+        WideStep wideStep = (WideStep)(void (*)(void))step_;
+        double yA[OIPSL_TEST_MAX_VALUES];
+        double yB[OIPSL_TEST_MAX_VALUES];
+        double Ts = sampleTime_();
+        double d = 0.0;
+        int rcWide = OIPSL_STATUS_OK;
+        int k;
+        char text[256];
+        void* objA = create_(p, nPar, u0, nIn, y0, nOut, mode);
+        void* objB = wideCreate(p, high | nPar, u0, high | nIn, y0, high | nOut, high | mode);
+        check((objA != NULL) && (objB != NULL), "create with the upper 32 bits of every count set returns an object");
+        if ((objA != NULL) && (objB != NULL)) {
+            for (k = 0; k < 50; k++) {
+                (void)step_(objA, k * Ts, u, nIn, yA, nOut);
+                rcWide |= wideStep(objB, k * Ts, u, high | nIn, yB, high | nOut);
+                if (maxDifference(yA, yB, nOut) > d) {
+                    d = maxDifference(yA, yB, nOut);
+                }
+            }
+            checkInt(rcWide, OIPSL_STATUS_OK, "step with the upper 32 bits of both counts set returns 0");
+            snprintf(text, sizeof(text), "and gives the outputs of the plain calls bit for bit over 50 steps (max "
+                     "|yA - yB| = %.3g)", d);
+            check(d == 0.0, text);
+        }
+        free_(objA);
+        free_(objB);
+    }
+#endif
+}
+
 #if defined(OIPSL_TEST_SCRX9)
 
 /* SCRX9: inputs VRef, Ec, Vs, IFD, VT, VUEL, VOEL; output EFD */
@@ -159,7 +222,7 @@ static void runModelTests(void)
     double lastChange = 0.0;
     double previous = y0[0];
     double Ts = sampleTime_();
-    size_t nPar;
+    int nPar;
     int k;
     int rc = 0;
     int finite = 1;
@@ -184,7 +247,7 @@ static void runModelTests(void)
     checkInt(count_(OIPSL_COUNT_PARAMETER_OFFSET + 7), 56, "count(1007), offset of parameter RCdRFD");
 
     /* Steady start: EFD0 = 1.3, VRef = Ec, so that the controller holds EFD (Model_Initialize works back) */
-    nPar = defaultParameters(p, OIPSL_TEST_MAX_VALUES);
+    nPar = (int)defaultParameters(p, OIPSL_TEST_MAX_VALUES);
     obj = create_(p, nPar, u, 7, y0, 1, 2);
     check(obj != NULL, "create(defaults, steady inputs, EFD0 = 1.3, RMS) returns an object");
     if (obj == NULL) {
@@ -252,6 +315,11 @@ static void runModelTests(void)
     checkReal(y[0], 1.0, 1e-12, "IFD = -0.1 gives EFD = -IFD * RCdRFD = 1.0 (RCdRFD = 10 read at byte 56)");
     free_(objA);
     free_(objB);
+
+    /* Counts as int; a step of VRef from 1.0 to 1.05 so that EFD moves */
+    memcpy(uA, u, sizeof(uA));
+    uA[0] = 1.05;
+    countChecks(p, nPar, u, uA, 7, y0, 1, 2);
 }
 
 #elif defined(OIPSL_TEST_GFM_GFL_IBR)
@@ -275,7 +343,7 @@ static void runModelTests(void)
     double Ts = sampleTime_();
     double Sbase;
     double Vdcbase;
-    size_t nPar;
+    int nPar;
     int k;
     int j;
     int rc = 0;
@@ -302,7 +370,7 @@ static void runModelTests(void)
     /* Rest state: no voltage, no current, zero references, zero initial outputs (Model_Initialize seeds the
        power states from Pout and Qout, here 0). The angle turns at 60 Hz, so Ea, Eb, Ec are a balanced
        three-phase set whose amplitude settles; the other outputs settle to constants. */
-    nPar = defaultParameters(p, OIPSL_TEST_MAX_VALUES);
+    nPar = (int)defaultParameters(p, OIPSL_TEST_MAX_VALUES);
     Sbase = p[1];
     Vdcbase = p[2];
     memset(u, 0, sizeof(u));
@@ -385,6 +453,16 @@ static void runModelTests(void)
         check(allFinite(y, 12), "droop mode: outputs finite");
         checkInt(step_(obj, Ts, u, 12, y, 11), OIPSL_STATUS_SIZE_MISMATCH, "step with 11 outputs (size mismatch)");
         free_(obj);
+    }
+
+    /* Counts as int: from rest, then a constant 1 kV on Va, so that the PLL and the current controllers move */
+    memset(u, 0, sizeof(u));
+    memset(y0, 0, sizeof(y0));
+    {
+        double uRun[12];
+        memcpy(uRun, u, sizeof(uRun));
+        uRun[0] = 1.0;
+        countChecks(p, nPar, u, uRun, 12, y0, 12, 1);
     }
 }
 

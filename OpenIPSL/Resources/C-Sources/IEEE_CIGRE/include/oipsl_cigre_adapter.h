@@ -23,6 +23,12 @@ generic source, src/oipsl_cigre_adapter.c, is compiled into each model library.
   int    <P>_oipsl_count(what)               see OIPSL_COUNT_* below; -1 for an unknown request.
   int    <P>_oipsl_status(obj)               status of the last call on obj (codes as for step; -1 for NULL).
 
+Every count argument (nParameters, nInputs, nOutputs) is an int: a Modelica Integer, and size() of an array, is
+passed to an external C function as int (Modelica Language Specification 3.6, section 12.9.1.1). Until 2026-12-18
+they were size_t. On 64-bit Windows a count that is passed on the stack (the fifth argument and later) then had
+undefined upper 32 bits: Dymola and OpenModelica happened to leave them zero, System Modeler 15.0 did not for a
+function with more arguments, and the adapter refused the instance. A negative count is a size mismatch.
+
 Messages (LastErrorMessage, LastGeneralMessage, size mismatches, parameters outside their Min/Max) are
 written to stderr with the model name and the time, each distinct text once in a row. Before every call of
 the model, LastErrorMessage and LastGeneralMessage are set to an empty string, never NULL (the TB 958
@@ -92,13 +98,13 @@ BSD 3-Clause License, see the LICENSE file of OpenIPSL.
 extern "C" {
 #endif
 
-IEEE_CIGRE_EXPORT void* IEEE_CIGRE_CALL OIPSL_FUNCTION(_oipsl_create)(const double* parameters, size_t nParameters,
-                                                                      const double* initialInputs, size_t nInputs,
-                                                                      const double* initialOutputs, size_t nOutputs,
+IEEE_CIGRE_EXPORT void* IEEE_CIGRE_CALL OIPSL_FUNCTION(_oipsl_create)(const double* parameters, int nParameters,
+                                                                      const double* initialInputs, int nInputs,
+                                                                      const double* initialOutputs, int nOutputs,
                                                                       int simToolMode);
 IEEE_CIGRE_EXPORT void IEEE_CIGRE_CALL OIPSL_FUNCTION(_oipsl_free)(void* obj);
-IEEE_CIGRE_EXPORT int IEEE_CIGRE_CALL OIPSL_FUNCTION(_oipsl_step)(void* obj, double t, const double* inputs, size_t nInputs,
-                                                                  double* outputs, size_t nOutputs);
+IEEE_CIGRE_EXPORT int IEEE_CIGRE_CALL OIPSL_FUNCTION(_oipsl_step)(void* obj, double t, const double* inputs, int nInputs,
+                                                                  double* outputs, int nOutputs);
 IEEE_CIGRE_EXPORT double IEEE_CIGRE_CALL OIPSL_FUNCTION(_oipsl_sampleTime)(void);
 IEEE_CIGRE_EXPORT int IEEE_CIGRE_CALL OIPSL_FUNCTION(_oipsl_count)(int what);
 IEEE_CIGRE_EXPORT int IEEE_CIGRE_CALL OIPSL_FUNCTION(_oipsl_status)(void* obj);

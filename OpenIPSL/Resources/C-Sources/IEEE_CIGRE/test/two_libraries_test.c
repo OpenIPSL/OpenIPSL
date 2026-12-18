@@ -20,13 +20,13 @@ BSD 3-Clause License, see the LICENSE file of OpenIPSL.
 
 /* Adapter prototypes of both libraries (oipsl_cigre_adapter.h declares one prefix per compilation) */
 #define OIPSL_DECLARE_ADAPTER(P)                                                                               \
-    IEEE_CIGRE_EXPORT void* IEEE_CIGRE_CALL P##_oipsl_create(const double* parameters, size_t nParameters,     \
-                                                             const double* initialInputs, size_t nInputs,     \
-                                                             const double* initialOutputs, size_t nOutputs,   \
+    IEEE_CIGRE_EXPORT void* IEEE_CIGRE_CALL P##_oipsl_create(const double* parameters, int nParameters,        \
+                                                             const double* initialInputs, int nInputs,        \
+                                                             const double* initialOutputs, int nOutputs,      \
                                                              int simToolMode);                                \
     IEEE_CIGRE_EXPORT void IEEE_CIGRE_CALL P##_oipsl_free(void* obj);                                          \
     IEEE_CIGRE_EXPORT int IEEE_CIGRE_CALL P##_oipsl_step(void* obj, double t, const double* inputs,           \
-                                                         size_t nInputs, double* outputs, size_t nOutputs);   \
+                                                         int nInputs, double* outputs, int nOutputs);         \
     IEEE_CIGRE_EXPORT double IEEE_CIGRE_CALL P##_oipsl_sampleTime(void);                                       \
     IEEE_CIGRE_EXPORT int IEEE_CIGRE_CALL P##_oipsl_count(int what);
 

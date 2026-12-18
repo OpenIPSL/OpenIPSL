@@ -477,15 +477,22 @@ static void oipsl_destroy(OipslCigre* a)
     oipsl_release(a);
 }
 
+/* A count argument of an exported function (an int, as Modelica passes it) as a size_t; a negative count becomes a
+   size that no model has, so that the size checks refuse it */
+static size_t oipsl_size(int n)
+{
+    return (n >= 0) ? (size_t)n : (size_t)-1;
+}
+
 /* calloc that never asks for zero bytes */
 static void* oipsl_calloc(size_t count, size_t size)
 {
     return calloc((count > 0) ? count : 1, (size > 0) ? size : 1);
 }
 
-IEEE_CIGRE_EXPORT void* IEEE_CIGRE_CALL OIPSL_FUNCTION(_oipsl_create)(const double* parameters, size_t nParameters,
-                                                                      const double* initialInputs, size_t nInputs,
-                                                                      const double* initialOutputs, size_t nOutputs,
+IEEE_CIGRE_EXPORT void* IEEE_CIGRE_CALL OIPSL_FUNCTION(_oipsl_create)(const double* parameters, int nParameters,
+                                                                      const double* initialInputs, int nInputs,
+                                                                      const double* initialOutputs, int nOutputs,
                                                                       int simToolMode)
 {
     const IEEE_Cigre_DLLInterface_Model_Info* info = Model_GetInfo();
@@ -539,12 +546,13 @@ IEEE_CIGRE_EXPORT void* IEEE_CIGRE_CALL OIPSL_FUNCTION(_oipsl_create)(const doub
     a->nInputs = inputLayout.scalars;
     a->nOutputs = outputLayout.scalars;
     a->nParameters = parameterLayout.scalars;
-    if ((nParameters != a->nParameters) || (nInputs != a->nInputs) || (nOutputs != a->nOutputs)) {
+    if ((oipsl_size(nParameters) != a->nParameters) || (oipsl_size(nInputs) != a->nInputs)
+        || (oipsl_size(nOutputs) != a->nOutputs)) {
         snprintf(text, sizeof(text),
-                 "create received %lu parameters, %lu initial inputs and %lu initial outputs; the model has %lu "
+                 "create received %d parameters, %d initial inputs and %d initial outputs; the model has %lu "
                  "parameters, %lu scalar inputs and %lu scalar outputs",
-                 (unsigned long)nParameters, (unsigned long)nInputs, (unsigned long)nOutputs,
-                 (unsigned long)a->nParameters, (unsigned long)a->nInputs, (unsigned long)a->nOutputs);
+                 nParameters, nInputs, nOutputs, (unsigned long)a->nParameters, (unsigned long)a->nInputs,
+                 (unsigned long)a->nOutputs);
         oipsl_message(a, 0.0, "size mismatch", text);
         oipsl_release(a);
         return NULL;
@@ -643,24 +651,23 @@ IEEE_CIGRE_EXPORT void IEEE_CIGRE_CALL OIPSL_FUNCTION(_oipsl_free)(void* obj)
     oipsl_destroy((OipslCigre*)obj);
 }
 
-IEEE_CIGRE_EXPORT int IEEE_CIGRE_CALL OIPSL_FUNCTION(_oipsl_step)(void* obj, double t, const double* inputs, size_t nInputs,
-                                                                  double* outputs, size_t nOutputs)
+IEEE_CIGRE_EXPORT int IEEE_CIGRE_CALL OIPSL_FUNCTION(_oipsl_step)(void* obj, double t, const double* inputs, int nInputs,
+                                                                  double* outputs, int nOutputs)
 {
     OipslCigre* a = (OipslCigre*)obj;
     int32_T rc;
     if (a == NULL) {
         return OIPSL_STATUS_NO_OBJECT;
     }
-    if ((nInputs != a->nInputs) || (nOutputs != a->nOutputs) || ((nInputs > 0) && (inputs == NULL))
-        || ((nOutputs > 0) && (outputs == NULL))) {
+    if ((oipsl_size(nInputs) != a->nInputs) || (oipsl_size(nOutputs) != a->nOutputs)
+        || ((nInputs > 0) && (inputs == NULL)) || ((nOutputs > 0) && (outputs == NULL))) {
         char text[OIPSL_MESSAGE_SIZE];
         snprintf(text, sizeof(text),
-                 "step received %lu inputs and %lu outputs; the model has %lu scalar inputs and %lu scalar outputs",
-                 (unsigned long)nInputs, (unsigned long)nOutputs, (unsigned long)a->nInputs,
-                 (unsigned long)a->nOutputs);
+                 "step received %d inputs and %d outputs; the model has %lu scalar inputs and %lu scalar outputs",
+                 nInputs, nOutputs, (unsigned long)a->nInputs, (unsigned long)a->nOutputs);
         oipsl_message(a, t, "size mismatch", text);
         if (outputs != NULL) {
-            size_t j;
+            int j;
             for (j = 0; j < nOutputs; j++) {
                 outputs[j] = 0.0;
             }
