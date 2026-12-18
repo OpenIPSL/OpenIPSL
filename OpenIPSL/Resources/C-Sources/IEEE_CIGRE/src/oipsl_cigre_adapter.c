@@ -20,7 +20,11 @@ What it does, following the calling sequence the standard prescribes for a simul
     once at the end, each with LastErrorMessage and LastGeneralMessage set to an empty string (not NULL), so
     that a model may test them before it sets them, as the TB 958 Appendix E example of SCRX9 does;
   - reports through return codes and stderr only (no ModelicaUtilities, no files, no global state of its
-    own). Global state of a vendor model (e.g. a static message buffer) is shared by its instances.
+    own). Global state of a vendor model (e.g. a static message buffer) is shared by its instances;
+  - reads and writes the state arrays it allocated for the model (getStates, setStates, createWithStates,
+    added on 2026-12-18), so that a run can continue from the DLL states of an earlier run. The standard says
+    the simulation tool owns the instance memory; a model whose state is not all in its state arrays (e.g. in
+    its own global variables) cannot be continued this way. SCRX9 and GFM_GFL_IBR keep all of it there.
 
 Copyright (c) 2016-2026 Luigi Vanfretti, ALSETLab (formerly SmarTS Lab) and contributors.
 BSD 3-Clause License, see the LICENSE file of OpenIPSL.
@@ -477,16 +481,64 @@ static void oipsl_destroy(OipslCigre* a)
     oipsl_release(a);
 }
 
+/* A count argument of the snapshot functions (an int: the Modelica wrappers pass it from an Integer input) as a
+   size_t; a negative count becomes a size that no model has, so that the size checks refuse it */
+static size_t oipsl_size(int n)
+{
+    return (n >= 0) ? (size_t)n : (size_t)-1;
+}
+
 /* calloc that never asks for zero bytes */
 static void* oipsl_calloc(size_t count, size_t size)
 {
     return calloc((count > 0) ? count : 1, (size > 0) ? size : 1);
 }
 
-IEEE_CIGRE_EXPORT void* IEEE_CIGRE_CALL OIPSL_FUNCTION(_oipsl_create)(const double* parameters, size_t nParameters,
-                                                                      const double* initialInputs, size_t nInputs,
-                                                                      const double* initialOutputs, size_t nOutputs,
-                                                                      int simToolMode)
+/* Number of states of all three types (getStates order: double, float, int) */
+static size_t oipsl_stateCount(const IEEE_Cigre_DLLInterface_Model_Info* info)
+{
+    return (size_t)info->NumDoubleStates + (size_t)info->NumFloatStates + (size_t)info->NumIntStates;
+}
+
+/* Writes states into the state arrays; returns 0 or OIPSL_STATUS_SIZE_MISMATCH (nothing written) */
+static int oipsl_writeStates(OipslCigre* a, const double* states, size_t nStates, const char* origin)
+{
+    const IEEE_Cigre_DLLInterface_Model_Info* info = a->info;
+    size_t nAll = oipsl_stateCount(info);
+    size_t k = 0;
+    int32_T i;
+    char text[OIPSL_MESSAGE_SIZE];
+    if ((nStates != nAll) || ((nStates > 0) && (states == NULL))) {
+        snprintf(text, sizeof(text),
+                 "%s received %lu states; the model has %lu (%ld double, %ld float, %ld int)%s", origin,
+                 (unsigned long)nStates, (unsigned long)nAll, (long)info->NumDoubleStates,
+                 (long)info->NumFloatStates, (long)info->NumIntStates,
+                 ((nStates > 0) && (states == NULL)) ? ", and a NULL array" : "");
+        oipsl_message(a, (a->instance != NULL) ? a->instance->Time : 0.0, "size mismatch", text);
+        return OIPSL_STATUS_SIZE_MISMATCH;
+    }
+    for (i = 0; i < info->NumDoubleStates; i++) {
+        a->doubleStates[i] = (real64_T)states[k++];
+    }
+    for (i = 0; i < info->NumFloatStates; i++) {
+        a->floatStates[i] = (real32_T)states[k++];
+    }
+    for (i = 0; i < info->NumIntStates; i++) {
+        int exact = 1;
+        double v = states[k++];
+        a->intStates[i] = (int32_T)oipsl_toInteger(v, (double)INT_MIN, (double)INT_MAX, &exact);
+        if (!exact) {
+            snprintf(text, sizeof(text), "%s: int state %ld = %g was rounded or saturated to %ld", origin, (long)i,
+                     v, (long)a->intStates[i]);
+            oipsl_message(a, (a->instance != NULL) ? a->instance->Time : 0.0, "warning", text);
+        }
+    }
+    return OIPSL_STATUS_OK;
+}
+
+/* The work of create and createWithStates: everything up to and including Model_Initialize */
+static OipslCigre* oipsl_create(const double* parameters, size_t nParameters, const double* initialInputs,
+                                size_t nInputs, const double* initialOutputs, size_t nOutputs, int simToolMode)
 {
     const IEEE_Cigre_DLLInterface_Model_Info* info = Model_GetInfo();
     OipslCigre* a;
@@ -638,6 +690,30 @@ IEEE_CIGRE_EXPORT void* IEEE_CIGRE_CALL OIPSL_FUNCTION(_oipsl_create)(const doub
     return a;
 }
 
+IEEE_CIGRE_EXPORT void* IEEE_CIGRE_CALL OIPSL_FUNCTION(_oipsl_create)(const double* parameters, size_t nParameters,
+                                                                      const double* initialInputs, size_t nInputs,
+                                                                      const double* initialOutputs, size_t nOutputs,
+                                                                      int simToolMode)
+{
+    return oipsl_create(parameters, nParameters, initialInputs, nInputs, initialOutputs, nOutputs, simToolMode);
+}
+
+IEEE_CIGRE_EXPORT void* IEEE_CIGRE_CALL OIPSL_FUNCTION(_oipsl_createWithStates)(
+    const double* parameters, int nParameters, const double* initialInputs, int nInputs,
+    const double* initialOutputs, int nOutputs, int simToolMode, const double* states, int nStates)
+{
+    OipslCigre* a = oipsl_create(parameters, oipsl_size(nParameters), initialInputs, oipsl_size(nInputs),
+                                 initialOutputs, oipsl_size(nOutputs), simToolMode);
+    if ((a == NULL) || (nStates == 0)) {
+        return a;
+    }
+    if (oipsl_writeStates(a, states, oipsl_size(nStates), "createWithStates") != OIPSL_STATUS_OK) {
+        oipsl_destroy(a);
+        return NULL;
+    }
+    return a;
+}
+
 IEEE_CIGRE_EXPORT void IEEE_CIGRE_CALL OIPSL_FUNCTION(_oipsl_free)(void* obj)
 {
     oipsl_destroy((OipslCigre*)obj);
@@ -763,4 +839,51 @@ IEEE_CIGRE_EXPORT int IEEE_CIGRE_CALL OIPSL_FUNCTION(_oipsl_status)(void* obj)
 {
     const OipslCigre* a = (const OipslCigre*)obj;
     return (a != NULL) ? a->status : OIPSL_STATUS_NO_OBJECT;
+}
+
+IEEE_CIGRE_EXPORT int IEEE_CIGRE_CALL OIPSL_FUNCTION(_oipsl_getStates)(void* obj, double* states, int nStates)
+{
+    OipslCigre* a = (OipslCigre*)obj;
+    const IEEE_Cigre_DLLInterface_Model_Info* info;
+    size_t nAll;
+    size_t k = 0;
+    int32_T i;
+    if (a == NULL) {
+        return OIPSL_STATUS_NO_OBJECT;
+    }
+    info = a->info;
+    nAll = oipsl_stateCount(info);
+    if ((oipsl_size(nStates) != nAll) || ((nStates > 0) && (states == NULL))) {
+        char text[OIPSL_MESSAGE_SIZE];
+        int j;
+        snprintf(text, sizeof(text), "getStates received room for %d states; the model has %lu (%ld double, "
+                 "%ld float, %ld int)", nStates, (unsigned long)nAll, (long)info->NumDoubleStates,
+                 (long)info->NumFloatStates, (long)info->NumIntStates);
+        oipsl_message(a, a->instance->Time, "size mismatch", text);
+        if (states != NULL) {
+            for (j = 0; j < nStates; j++) {
+                states[j] = 0.0;
+            }
+        }
+        return OIPSL_STATUS_SIZE_MISMATCH;
+    }
+    for (i = 0; i < info->NumDoubleStates; i++) {
+        states[k++] = (double)a->doubleStates[i];
+    }
+    for (i = 0; i < info->NumFloatStates; i++) {
+        states[k++] = (double)a->floatStates[i];
+    }
+    for (i = 0; i < info->NumIntStates; i++) {
+        states[k++] = (double)a->intStates[i];
+    }
+    return OIPSL_STATUS_OK;
+}
+
+IEEE_CIGRE_EXPORT int IEEE_CIGRE_CALL OIPSL_FUNCTION(_oipsl_setStates)(void* obj, const double* states, int nStates)
+{
+    OipslCigre* a = (OipslCigre*)obj;
+    if (a == NULL) {
+        return OIPSL_STATUS_NO_OBJECT;
+    }
+    return oipsl_writeStates(a, states, oipsl_size(nStates), "setStates");
 }

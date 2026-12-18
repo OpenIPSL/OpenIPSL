@@ -23,6 +23,29 @@ generic source, src/oipsl_cigre_adapter.c, is compiled into each model library.
   int    <P>_oipsl_count(what)               see OIPSL_COUNT_* below; -1 for an unknown request.
   int    <P>_oipsl_status(obj)               status of the last call on obj (codes as for step; -1 for NULL).
 
+State snapshots (a run continued from the DLL states of an earlier run, instead of from Model_Initialize):
+  int    <P>_oipsl_getStates(obj, states, nStates)
+         Copies the state arrays of obj into states as doubles: the NumDoubleStates double states, then the
+         NumFloatStates float states, then the NumIntStates int states. nStates must be their sum. Returns 0,
+         -1 for a NULL object and -2 for a size mismatch (states is then zeroed). After a step, these are the
+         states the next step starts from. The status of obj is not changed.
+  int    <P>_oipsl_setStates(obj, states, nStates)
+         Writes states (same order and size) into the state arrays of obj: int states are rounded to the nearest
+         integer and saturated, with a warning if a value changes; float states are rounded to float. Returns
+         0, -1 or -2 as getStates; nothing is written on a size mismatch.
+  void*  <P>_oipsl_createWithStates(parameters, nParameters, initialInputs, nInputs, initialOutputs, nOutputs,
+                                    simToolMode, states, nStates)
+         create, then setStates after Model_Initialize and before the first Model_Outputs. nStates = 0 gives
+         exactly create (states may then be NULL). Any other nStates that differs from the number of states
+         gives NULL, after Model_Terminate, so that a wrong snapshot never starts silently from Model_Initialize.
+
+The counts of create and step (nParameters, nInputs, nOutputs) are size_t: the Modelica wrappers pass size() of
+an array, which the Modelica Language Specification 3.6, section 12.9.1.1, maps to size_t. The count nStates
+of the three snapshot functions, and the counts of createWithStates, are int: the wrappers pass them from
+Integer inputs (default size() of the array), which section 12.9.1.1 maps to int. System Modeler 15.0 passes the
+size() of an array declared with a fixed size as int instead, which a size_t parameter of createWithStates
+read with an undefined upper half on Windows x64 (stack slots); an Integer is int in every tool. A negative int count is a size mismatch.
+
 Messages (LastErrorMessage, LastGeneralMessage, size mismatches, parameters outside their Min/Max) are
 written to stderr with the model name and the time, each distinct text once in a row. Before every call of
 the model, LastErrorMessage and LastGeneralMessage are set to an empty string, never NULL (the TB 958
@@ -102,6 +125,11 @@ IEEE_CIGRE_EXPORT int IEEE_CIGRE_CALL OIPSL_FUNCTION(_oipsl_step)(void* obj, dou
 IEEE_CIGRE_EXPORT double IEEE_CIGRE_CALL OIPSL_FUNCTION(_oipsl_sampleTime)(void);
 IEEE_CIGRE_EXPORT int IEEE_CIGRE_CALL OIPSL_FUNCTION(_oipsl_count)(int what);
 IEEE_CIGRE_EXPORT int IEEE_CIGRE_CALL OIPSL_FUNCTION(_oipsl_status)(void* obj);
+IEEE_CIGRE_EXPORT int IEEE_CIGRE_CALL OIPSL_FUNCTION(_oipsl_getStates)(void* obj, double* states, int nStates);
+IEEE_CIGRE_EXPORT int IEEE_CIGRE_CALL OIPSL_FUNCTION(_oipsl_setStates)(void* obj, const double* states, int nStates);
+IEEE_CIGRE_EXPORT void* IEEE_CIGRE_CALL OIPSL_FUNCTION(_oipsl_createWithStates)(
+    const double* parameters, int nParameters, const double* initialInputs, int nInputs,
+    const double* initialOutputs, int nOutputs, int simToolMode, const double* states, int nStates);
 
 #ifdef __cplusplus
 }
