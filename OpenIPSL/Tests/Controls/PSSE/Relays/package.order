@@ -3,3 +3,4 @@ TestFRQTPATSyncGen
 TestVTGTPATLogic
 TestVTGTPATSyncGen
 TestVTGTPATGeneratorBreaker
+TestTripAtBreakerExpiry

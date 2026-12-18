@@ -80,6 +80,25 @@ algorithm
       delayFlag := 0;
       timeoutFlag := 0;
     end if;
+  elsewhen pre(timerStatus) == 1 and time >= pre(tPU) then
+    tPU := 9999.0;
+    if TBe <= 0.0 then
+      timerStatus := 3;
+      delayFlag := 0;
+      timeoutFlag := 1;
+      tTrip := time;
+    else
+      timerStatus := 2;
+      delayFlag := 1;
+      timeoutFlag := 1;
+      tBR := time + TBe;
+    end if;
+  elsewhen pre(timerStatus) == 2 and time >= pre(tBR) then
+    tBR := 9999.0;
+    timerStatus := 3;
+    delayFlag := 0;
+    timeoutFlag := 1;
+    tTrip := time;
   elsewhen outOfBounds then
     if pre(timerStatus) == 0 then
       if TP <= 0.0 and TBe <= 0.0 then
@@ -105,25 +124,6 @@ algorithm
         tPU := time + TP;
       end if;
     end if;
-  elsewhen pre(timerStatus) == 1 and time >= pre(tPU) then
-    tPU := 9999.0;
-    if TBe <= 0.0 then
-      timerStatus := 3;
-      delayFlag := 0;
-      timeoutFlag := 1;
-      tTrip := time;
-    else
-      timerStatus := 2;
-      delayFlag := 1;
-      timeoutFlag := 1;
-      tBR := time + TBe;
-    end if;
-  elsewhen pre(timerStatus) == 2 and time >= pre(tBR) then
-    tBR := 9999.0;
-    timerStatus := 3;
-    delayFlag := 0;
-    timeoutFlag := 1;
-    tTrip := time;
   elsewhen not outOfBounds then
     if pre(timerStatus) == 1 then
       timerStatus := 0;
@@ -156,5 +156,6 @@ algorithm
     Documentation(info="<html>
 <p>Single-stage timing and latching block used as an array element inside <a href=\"modelica://OpenIPSL.Electrical.Controls.PSSE.Relays.VTGTPAT\">VTGTPAT</a>. With <code>TP = TB = 0</code>, <code>zeroDelayTrip</code> and the input <code>uPre</code> decide what a pickup does (VTGTPAT's Documentation, \"Stages with TP = TB = 0\").</p>
 <p>Each timer is held as the time it expires, <code>tPU</code> for the pickup timer and <code>tBR</code> for the breaker timer, 9999 while it is not running, so that the expiry condition of a timer that is not running is false; a condition that is already true when its timer is started within an event can otherwise be taken as an expiry in the same event.</p>
+<p>Only one branch of a <code>when</code> statement runs at an event: the first whose condition becomes true there. The expiries of the timers therefore come before the crossings of the band: the condition of an expiry that is passed over stays true and is not taken later, so that the stage would never trip, while a crossing that is passed over changes nothing. Leaving the band acts only on an idle stage, where no timer runs; returning inside acts only on a stage timing its pickup. So, when the signal leaves the band at the instant the breaker timer expires, the stage trips; when it returns inside the band at the instant the pickup timer expires, the stage latches: a time outside the band of exactly <code>TP</code> counts as <code>TP</code>. Such coincidences happen with a signal held over a sample period and a pickup or breaker time that is a multiple of that period.</p>
 </html>"));
 end VTGTPATStage;
