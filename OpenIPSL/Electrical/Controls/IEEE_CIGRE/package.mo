@@ -11,7 +11,8 @@ Modelica tools in OpenIPSL's verification (Dymola, OpenModelica and Wolfram Syst
 </p>
 <ul>
 <li><a href=\"modelica://OpenIPSL.Electrical.Controls.IEEE_CIGRE.README\">README</a>: how the shared libraries are
-built for each platform, where they are, how each tool finds them, and the references.</li>
+built for each platform, where they are, how each tool finds them, how to wrap another IEEE/CIGRE DLL with the
+generator <code>Resources/utils/tb958mo/tb958mo.py</code>, and the references.</li>
 <li><a href=\"modelica://OpenIPSL.Electrical.Controls.IEEE_CIGRE.Provenance\">Provenance</a>: where each C source comes
 from, every difference from its original, and what was changed so that anyone can build the libraries.</li>
 <li><a href=\"modelica://OpenIPSL.Electrical.Controls.IEEE_CIGRE.SCRX9\">SCRX9</a>: the SCRX static exciter, the

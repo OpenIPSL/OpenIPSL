@@ -212,6 +212,17 @@ also runs, because the 1e-5 s sample events cut the 1e-4 s steps.</li>
 <li><strong>Wolfram System Modeler</strong>: confirm the trust question once, then pick the Euler method with step
 size 1e-5 s in the experiment settings.</li>
 </ul>
+<h4>Generated wrapper packages (smoke tests of the generator)</h4>
+<p>
+<a href=\"modelica://OpenIPSL.Tests.Controls.IEEE_CIGRE.Generated\">Generated</a> holds the packages that the wrapper
+generator <code>OpenIPSL/Resources/utils/tb958mo/tb958mo.py</code> writes for the two shipped libraries.
+<code>Generated.SCRX9.Examples.OpenLoop</code> (stop time 0.05 s) and
+<code>Generated.GFM_GFL_IBR_PWM_Model.Examples.OpenLoop</code> (stop time 1e-4 s) feed zero to every input and step
+the DLL ten times; they run in a moment with any solver and need no setting beyond the experiment annotation. A run
+without an assertion means that the library was found and that its numbers of inputs, outputs, parameters and double
+states are those of the package; <code>dll.status</code> stays 0. OpenModelica 1.27.1 prints unit warnings on the GFM
+block (the package documentation explains them).
+</p>
 <h4>References</h4>
 <ul>
 <li>H. Chang and L. Vanfretti, &quot;Integrating the IEEE/CIGRE DLL Modeling Standard to Use 'Real Code' Models for

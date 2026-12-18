@@ -1,5 +1,6 @@
 within OpenIPSL.Electrical.Machines.PSSE;
 model CIM5 "PSSE CIM5 three-phase induction motor model"
+  extends OpenIPSL.Icons.VerifiedModel;
   extends OpenIPSL.Electrical.Machines.PSSE.BaseClasses.baseMotor;
   //import Modelica.Constants.eps;
   import OpenIPSL.NonElectrical.Functions.SE;
