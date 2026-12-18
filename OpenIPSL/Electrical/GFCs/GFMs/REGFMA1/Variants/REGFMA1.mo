@@ -1,6 +1,7 @@
 within OpenIPSL.Electrical.GFCs.GFMs.REGFMA1.Variants;
 model REGFMA1
   "Grid forming converter with droop control REGFM_A1, including the P and Q limiters and a replaceable current limiter"
+  extends OpenIPSL.Icons.VerifiedModel200;
   import Modelica;
   outer OpenIPSL.Electrical.SystemBase SysData;
 
