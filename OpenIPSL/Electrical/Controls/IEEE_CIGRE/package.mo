@@ -49,7 +49,7 @@ functions: several instances of the same model can run side by side in one simul
 <h4>Platforms</h4>
 <p>
 Binaries are shipped for <strong>win64</strong> (<code>Resources/Library/win64/&lt;Name&gt;.dll</code> and
-<code>&lt;Name&gt;.lib</code>, built with MSVC 19.51 x64, Visual Studio Community 2026 18.11.2, static runtime
+<code>&lt;Name&gt;.lib</code>, built with MSVC 19.52 x64, Visual Studio Community 2026 18.13.1, static runtime
 <code>/MT</code>) and <strong>linux64</strong> (<code>Resources/Library/linux64/lib&lt;Name&gt;.so</code>, built with
 gcc 15.2.0 on Ubuntu 26.04.1 LTS under WSL2, glibc 2.43, linked with <code>-Bsymbolic</code>), and for 64-bit ARM:
 <strong>aarch64-linux</strong> (<code>Resources/Library/aarch64-linux/lib&lt;Name&gt;.so</code>, for example a
@@ -66,8 +66,9 @@ The binding of the shared libraries was checked with Dymola 2026x Refresh 1, Ope
 Modeler 15.0 on Windows 11 and, with the shipped <code>linux64</code> libraries, on Ubuntu 24.04 LTS under WSL2
 (2026-10-25). On 64-bit ARM the tests were run with System Modeler 15.0 and OpenModelica 1.27.1 (built from source on
 the Mac) on macOS with Apple M2 Pro (2026-10-31 and 2026-11-01), and with OpenModelica 1.27.2 on a Raspberry Pi 400
-(2026-11-01); both reproduce the x86-64 results to the print floor of the result files. Dymola is not available for
-these platforms. System Modeler asks once to trust the external functions of the library; the README explains this
+(2026-11-01); both reproduce the x86-64 results to the print floor of the result files. Those runs used the libraries
+of 2026-10-28 and 2026-11-01; the present ones, rebuilt on 2026-12-18 with <code>int</code> counts, give the same DLL
+outputs bit for bit on each platform. Dymola is not available for these platforms. System Modeler asks once to trust the external functions of the library; the README explains this
 and how each tool finds the library.
 </p>
 <h4>References</h4>

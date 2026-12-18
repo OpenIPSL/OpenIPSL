@@ -11,7 +11,7 @@ and <code>arm64-darwin/</code> (macOS on Apple Silicon). They are shipped for al
 </p>
 <ul>
 <li>win64: <code>SCRX9.dll</code>, <code>SCRX9.lib</code>, <code>GFM_GFL_IBR.dll</code>, <code>GFM_GFL_IBR.lib</code>,
-built with the Microsoft C/C++ compiler 19.51 for x64 (Visual Studio Community 2026 18.11.2) and the static C
+built with the Microsoft C/C++ compiler 19.52 for x64 (Visual Studio Community 2026 18.13.1) and the static C
 runtime (<code>/MT</code>), so they depend on <code>KERNEL32.dll</code> only;</li>
 <li>linux64: <code>libSCRX9.so</code>, <code>libGFM_GFL_IBR.so</code>, built with gcc 15.2.0 on Ubuntu 26.04.1 LTS
 under WSL2 (glibc 2.43; the libraries need glibc 2.4 or newer). Dymola, OpenModelica and System Modeler ran these
@@ -30,6 +30,11 @@ runs (the same two failures of master's native SCRX as on x86-64) and OpenModeli
 Mac, 15 of 15, both with the same events as on x86-64 and the Windows results to 4.6e-9 relative. Dymola is not
 available for macOS.</li>
 </ul>
+<p>
+The runs on Linux and macOS quoted above used the libraries of 2026-10-28 and 2026-11-01. The present ones were
+rebuilt on 2026-12-18 with <code>int</code> counts; on each platform a C program stepping the former and the new
+library with the same inputs gets the same outputs, every bit at every step, so those results stand.
+</p>
 <h4>Building the libraries</h4>
 <p>
 Requirements: CMake 3.20 or newer and a C compiler. On Windows: Visual Studio 2022 or later with the C++ workload and

@@ -25,7 +25,7 @@ IEEE/CIGRE DLL, and its <code>README.md</code> (see &quot;Wrapping another IEEE/
 </table>
 <h4>Build platform of the shipped binaries</h4>
 <ul>
-<li>win64: Microsoft C/C++ compiler 19.51 for x64 (Visual Studio Community 2026 18.11.2), static C runtime
+<li>win64: Microsoft C/C++ compiler 19.52 for x64 (Visual Studio Community 2026 18.13.1), static C runtime
 <code>/MT</code>, so the DLLs depend on no Visual C++ redistributable, and <code>/Brepro</code>, so a rebuild of the
 same sources with the same tool chain gives bit-identical files (a newer Visual Studio or Windows SDK changes a few
 bytes outside the code).</li>
@@ -37,7 +37,7 @@ from source if one does not load on a particular distribution.</li>
 <li>aarch64-linux: gcc 14.2.0 on a Raspberry Pi 400 with the 64-bit Raspberry Pi OS (Debian 13, glibc 2.41), the
 same flags and <code>-Wl,-Bsymbolic</code> as linux64; glibc symbol versions up to <code>GLIBC_2.17</code> only, the
 first glibc for 64-bit ARM.</li>
-<li>aarch64-darwin and arm64-darwin: Apple clang 21.0.0 (Xcode 27.2) on a Mac mini with Apple M2 Pro, macOS 27.2,
+<li>aarch64-darwin and arm64-darwin: Apple clang 21.0.0 (Xcode 27.3) on a Mac mini with Apple M2 Pro, macOS 27.3,
 for macOS 11.0 and later (<code>CMAKE_OSX_DEPLOYMENT_TARGET</code>). macOS gets static archives instead of dynamic
 libraries: neither System Modeler's nor OpenModelica's simulation executable carries a search path (rpath) to the
 library folder, and OpenModelica starts the executable through <code>/bin/sh</code>, which drops
