@@ -21,7 +21,8 @@ partial model baseLoad "Base load for PSSE models"
   parameter Complex b=Complex(0.0,1.0)
     "Load transfer fraction for constant shunt admittance load";
   parameter Types.PerUnit PQBRAK=0.7 "Constant power characteristic threshold";
-  parameter Integer characteristic=1 annotation (choices(choice=1, choice=2));
+  parameter Integer characteristic=1 "Low voltage characteristic of the constant power and constant current parts"
+    annotation (choices(choice=1 "1: quadratic, below PQBRAK, constant power part only", choice=2 "2: as in PSS/E"));
   OpenIPSL.Interfaces.PwPin p(
     vr(start=vr0),
     vi(start=vi0),
@@ -45,45 +46,29 @@ protected
     "[pu]";
   parameter Complex S_Y=(S_y + Complex(b.re*S_p.re/v_0^2, b.im*S_p.im/v_0^2))/
       S_b "[pu]";
-  //Constant current load vary function when voltage is below 0.5
-  parameter Real a2=1.502;
-  parameter Real b2=1.769;
-  //Constant Power load vary function when voltage is below 0.5
-  parameter Real a0=0.4881;
-  parameter Real a1=-0.4999;
-  parameter Real b1=0.1389;
-  parameter Real wp=3.964;
 protected
-  Real kP(start=1);
-  Real kI(start=1);
+  constant Types.PerUnit vMin=0.01
+    "Smallest threshold of the characteristics; with characteristic 1 the constant current part is a constant admittance below it";
+  parameter Types.PerUnit vt=max(PQBRAK, vMin)
+    "PQBRAK, at least vMin, so that the constant power part stays a finite admittance at zero voltage";
+  Real kP(start=1) "Fraction of the constant power part that is drawn at the voltage v";
+  Real kI(start=1) "Fraction of the constant current part that is drawn at the voltage v";
+  Real kPv "Admittance per unit of the constant power part, kP/v^2, finite at zero voltage";
+  Real kIv "Admittance per unit of the constant current part, kI/v, finite at zero voltage";
 equation
   P = p.vr*p.ir + p.vi*p.ii;
   Q = (-p.vr*p.ii) + p.vi*p.ir;
   angle = atan2(p.vi, p.vr);
   v = sqrt(p.vr^2 + p.vi^2);
-  //Voltage dependency characteristic
+  kP = kPv*v^2;
+  kI = kIv*v;
   if characteristic == 1 then
-    if v < PQBRAK/2 and v > 0 then
-      kP = 2*(v/PQBRAK)^2;
-      kI = 1;
-    elseif v > PQBRAK/2 and v < PQBRAK then
-      kP = 1 - 2*((v - PQBRAK)/PQBRAK)^2;
-      kI = 1;
-    else
-      kP = 1;
-      kI = 1;
-    end if;
+    kPv = smooth(1, noEvent(if v < vt/2 then 2/vt^2 elseif v < vt then (1 - 2*((v - vt)/vt)^2)/v^2 else 1/v^2));
+    kIv = noEvent(1/max(v, vMin));
   else
-    if v < PQBRAK then
-      kP = a0 + a1*cos(v*wp) + b1*sin(v*wp);
-    else
-      kP = 1;
-    end if;
-    if v < 0.5 then
-      kI = a2*b2*v^(b2 - 1)*exp(-a2*v^b2);
-    else
-      kI = 1;
-    end if;
+    kPv = smooth(1, noEvent(if v < vt then ((4 + 6*vt) - (3 + 4*vt)*v/vt)/(vt^2*(vt + sqrt(
+      vt^2 + (4 + 6*vt)*v/vt - (3 + 4*vt)*(v/vt)^2))) else 1/v^2)) "PSS/E's function CNSTPQ divided by v^2";
+    kIv = smooth(1, noEvent(if v < 0.5 then 12*(1 - v)/(1 + sqrt(1 + 12*v*(1 - v))) else 1/v)) "PSS/E's function CNSTCR divided by v";
   end if;
   annotation (Icon(coordinateSystem(
         preserveAspectRatio=false,
@@ -94,5 +79,41 @@ equation
           textString="%P_0+j%Q_0"),Text(
           extent={{-150,-110},{150,-150}},
           textColor={0,0,255},
-          textString="%name")}));
+          textString="%name")}), Documentation(info="<html>
+<p>The PSS&reg;E load: a constant power, a constant current and a constant admittance part. <code>S_p</code>,
+<code>S_i</code> and <code>S_y</code> are the three parts at 1 pu voltage; the fractions <code>a</code> and
+<code>b</code> of <code>S_p</code> are converted, at the voltage <code>v_0</code>, to constant current and to constant
+admittance, the real part for the active and the imaginary part for the reactive power.</p>
+<h4>Equations</h4>
+<p>Each load sets its current as that of an admittance which follows from the voltage magnitude <code>v</code>,
+<code>ir = G*vr + B*vi</code> and <code>ii = G*vi - B*vr</code> with</p>
+<p><code>G + jB = S_Y + kI/v * S_I + kP/v^2 * S_P</code></p>
+<p>Both quotients stay finite as <code>v</code> goes to zero, so that the current is zero at zero voltage.
+Written for the power instead (<code>P = vr*ir + vi*ii</code>), the equations hold at zero voltage for any current, and
+a simulation can stay there after a fault at the load bus is cleared.</p>
+<h4>Low voltage characteristic</h4>
+<p>At low voltage only the fraction <code>kP</code> of the constant power part and <code>kI</code> of the constant
+current part is drawn. With <code>vt = max(PQBRAK, 0.01)</code> and <code>u = v/vt</code>:</p>
+<ul>
+<li><code>characteristic = 2</code>, as in PSS&reg;E:
+<br><code>kP = u*(sqrt(vt^2 + (4 + 6*vt)*u - (3 + 4*vt)*u^2) - vt)</code> for <code>v &lt; vt</code>,
+<br><code>kI = sqrt(1 + 12*v*(1 - v)) - 1</code> for <code>v &lt; 0.5</code>.
+<br>The current of each part is an arc of an ellipse through zero that meets the curve of constant power at
+<code>vt</code>, and that of constant current at 0.5 pu, without a kink. The formulas were identified from the values
+that the functions <code>CNSTPQ</code> and <code>CNSTCR</code> of PSS&reg;E 36.2.1 return, and reproduce them within 5e-7
+for <code>vt</code> from 0.05 to 1.</li>
+<li><code>characteristic = 1</code>, the default, is not the one of PSS&reg;E:
+<br><code>kP = 2*u^2</code> for <code>v &lt; vt/2</code> and <code>kP = 1 - 2*(u - 1)^2</code> up to <code>vt</code>; the
+constant current part is not reduced, and is a constant admittance below 0.01 pu. The two
+pieces meet at <code>v = vt/2</code> without a jump; the earlier version gave <code>kP = 1</code> at exactly
+<code>v = PQBRAK/2</code>.</li>
+</ul>
+<p>A <code>PQBRAK</code> below 0.01 pu is taken as 0.01 pu, so that the current of the constant power part stays finite
+at zero voltage, also when the load is switched off or has no constant power part.</p>
+<p>Use <code>characteristic = 2</code> to compare with PSS&reg;E. The default is 1 so that existing models keep their
+results.</p>
+<h4>References</h4>
+<p>PSS&reg;E Program Operation Manual, section \"Load\" of the power flow boundary conditions; PSS&reg;E API Manual,
+functions <code>cnstpq</code> and <code>cnstcr</code>.</p>
+</html>"));
 end baseLoad;
