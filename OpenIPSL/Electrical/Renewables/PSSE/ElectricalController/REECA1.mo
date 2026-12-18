@@ -25,7 +25,7 @@ model REECA1 "Electrical control model for large scale wind"
   parameter Real Kqi = 0.1 "Reactive power regulator integral gain (No predefined range)";
   parameter Real Kvp = 0 "Voltage regulator proportional gain (No predefined range)";
   parameter Real Kvi = 120 "Voltage regulator integral gain (No predefined range)";
-  parameter OpenIPSL.Types.PerUnit Vbias = 0 "User-defined reference/bias on the inner-loop voltage control (No predefined range)";
+  parameter OpenIPSL.Types.PerUnit Vbias = 0 "User-defined reference/bias on the inner-loop voltage control (no effect, as in PSS/E: the offset of the voltage reference is V0 - q0 whatever its value)";
   parameter OpenIPSL.Types.Time Tiq = 0.02 "Time constant on lag delay (0.01 - 0.02)";
   parameter Real dPmax = 99 "Power reference maximum ramp rate (No predefined range)";
   parameter Real dPmin = -99 "Lower limits of input signals (No predefined range)";
@@ -195,7 +195,7 @@ model REECA1 "Electrical control model for large scale wind"
 
   Modelica.Blocks.Math.Add add3
     annotation (Placement(transformation(extent={{-26,16},{-6,36}})));
-  Modelica.Blocks.Sources.RealExpression VBIAS(y=Vmod)
+  Modelica.Blocks.Sources.RealExpression VBIAS(y=Vbias0)
     annotation (Placement(transformation(extent={{-60,22},{-40,42}})));
   BaseClasses.PIwithVariableLimiter pI_No_Windup(
     K_P=Kvp,
@@ -225,7 +225,8 @@ protected
   parameter OpenIPSL.Types.PerUnit p00(fixed=false);
   parameter OpenIPSL.Types.PerUnit q00(fixed=false);
   parameter OpenIPSL.Types.PerUnit Vref0 = if (vref0 > 0 or vref0 < 0) then vref0 else V0;
-  OpenIPSL.Types.PerUnit Vmod;
+  parameter OpenIPSL.Types.PerUnit Vbias0 = V0 - q00
+    "Offset added to the reactive power reference to make the voltage reference of vflag = false";
 initial equation
 
   Ip0 = ip0;
@@ -237,7 +238,6 @@ initial equation
 equation
 
   Voltage_dip = if Vt<Vdip or Vt>Vup then true else false;
-  Vmod = if pfflag == false and vflag == false and qflag == true then V0 - PfFlag.y else Vbias;
 
   connect(VREF0.y,add. u2) annotation (Line(points={{-259,190},{-246,190},{-246,
           208},{-242,208}},color={0,0,127}));
@@ -416,6 +416,15 @@ starts in steady state also when Vref0 differs from the initial voltage. A unit 
 Vdip or above Vup injects Iqinj from the start and does not start in steady state, as in PSS/E.
 The lag Tiq of the reactive current command with constant Q control (qflag = false), whose input is
 Qext/max(Vt_filt, 0.01), holds its state during the dip, as the PI controllers of the reactive power and voltage loops do.
+</p>
+<p>
+With local voltage control (vflag = false, qflag = true) the reference of the voltage PI is V0 + (Qref - q0), limited to
+Vmin and Vmax, where V0 is the initial terminal voltage, q0 the initial reactive power and Qref the reactive power
+reference (Qext, or the output of the power factor control with pfflag = true). It starts at V0 when Qref starts at q0 and
+V0 lies within the limits. With pfflag = false a step of Qext by 0.02 raises the reference by 0.02 pu, as long as the
+reference stays within the limits. PSS/E holds the same
+reference as one quantity, which it starts at the initial voltage less Vbias, so that Vbias has no effect. The parameter
+vref0 is the reference of the reactive current injection only.
 </p>
 <p>
 The injection ends when the dip ends: the hold of Iqinj at Iqfrz for Thld seconds after a dip (Thld &gt; 0) is not
