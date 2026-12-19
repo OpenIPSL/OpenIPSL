@@ -10,32 +10,34 @@ there (FMI 3.0 uses the same tuples; on macOS System Modeler searches `aarch64-d
 It holds the IEEE/CIGRE DLL ("real code") model libraries used by `OpenIPSL.Electrical.Controls.IEEE_CIGRE`.
 Each library is one model written according to the IEEE/CIGRE DLL Modeling Standard (API V2) plus the OpenIPSL
 adapter, built from the sources in `../C-Sources/IEEE_CIGRE/` (see the README there for the sources, the
-adapter interface and the licences). The Modelica wrappers call only adapter functions (`<Name>_oipsl_create`,
-`_step`, `_free`, `_sampleTime`, `_count`; `_status` is exported for other hosts).
+adapter interface and the licences). The Modelica wrappers call only adapter functions (`<Name>_oipsl_create`
+or `_createWithStates`, `_step`, `_getStates`, `_free`, `_sampleTime`, `_count`; `_status` and `_setStates` are
+exported for other hosts).
 
 | File | Size (bytes) | SHA-256 |
 |---|---|---|
-| `win64/SCRX9.dll` | 155,648 | `04eda5535a0a9e7d56f881759def04a023c768d77b4b4b6be98634b72cb2bec8` |
-| `win64/SCRX9.lib` | 3,996 | `cacc6b290ae6f613b98efe3ac4aea667700267cda39162fd350f896d41d5eda8` |
-| `win64/GFM_GFL_IBR.dll` | 184,832 | `87f1004d0b2dfc2d14590406b81e9669ca6b9f1f7431f77928baa9af8cc82369` |
-| `win64/GFM_GFL_IBR.lib` | 4,314 | `307dc68ef7c447adf2db325e3f2a144508f909380da212b83edcdc5f1efffee4` |
-| `linux64/libSCRX9.so` | 34,480 | `171f5e3209d74b7397175a09c7d7d3e3066eb4381f55eb8b9a91708e9da5e7e4` |
-| `linux64/libGFM_GFL_IBR.so` | 45,496 | `3e4435d94695d1cfe0853ef871ee9d190796afbba2347accc9bc761c3d4a2e32` |
-| `aarch64-linux/libSCRX9.so` | 72,328 | `dbab0750e40f1657ea7af55a2bb32768caeb996dce628b515a007d2136ad8e28` |
-| `aarch64-linux/libGFM_GFL_IBR.so` | 75,160 | `f163158fe14205e09a20a4b8d0dfd4de7279c1c7f49cf84b35b91d9729a5a433` |
-| `aarch64-darwin/libSCRX9.a` | 23,520 | `61b8cbffaa2eaf4e7b3173636bd8717a21f1a02192644940e571988935452073` |
-| `aarch64-darwin/libGFM_GFL_IBR.a` | 35,936 | `8e6d779e5314350de09c16aa6fb463d6ab43640e846a5bbf810c537aa706fcab` |
-| `arm64-darwin/libSCRX9.a` | 23,520 | `61b8cbffaa2eaf4e7b3173636bd8717a21f1a02192644940e571988935452073` |
-| `arm64-darwin/libGFM_GFL_IBR.a` | 35,936 | `8e6d779e5314350de09c16aa6fb463d6ab43640e846a5bbf810c537aa706fcab` |
+| `win64/SCRX9.dll` | 159,232 | `bde9cc1d917838222abea93e745c0cf7c9c32165f3af6f8f4499a6519ba4cf6f` |
+| `win64/SCRX9.lib` | 4,716 | `b269c8667a24ddb3c093f3349195f57f38d7ddc4f41084aef0b1683ec56949de` |
+| `win64/GFM_GFL_IBR.dll` | 187,904 | `8e4be98852ae6072dff76ecb9bad27b68220cf33a1fd79e867546cf5817296c3` |
+| `win64/GFM_GFL_IBR.lib` | 5,142 | `43db44b8c749a7a01e0cc8475f9d4fdcb11fae82b74b0d835252702d515a1dd3` |
+| `linux64/libSCRX9.so` | 38,792 | `ffe5797a3030defc2fa847921ce84a94b5007cb3a04a2d488caf5782373492f4` |
+| `linux64/libGFM_GFL_IBR.so` | 49,824 | `860957cbbc38e125638b2302010c50f8e55166b7b3ad8b94aad4a3456d618029` |
+| `aarch64-linux/libSCRX9.so` | 72,536 | `904dbf316b183f5bc8d4c4576c5f182a82881e1a4e8acff20e862177412fcc0e` |
+| `aarch64-linux/libGFM_GFL_IBR.so` | 75,368 | `2ad2e0d9bd930ef7542a41bc591f85f1998df3c04c4e2d168772627e9bee6e5f` |
+| `aarch64-darwin/libSCRX9.a` | 27,040 | `d6ae91f511e6a0e658e27c43cdd21e2c8e4e22fe28917dafaac6d19614a01281` |
+| `aarch64-darwin/libGFM_GFL_IBR.a` | 39,496 | `bc0535bb8b5b697515f665cbde04ce44f37a90c00f51d6b02309aecdf167f117` |
+| `arm64-darwin/libSCRX9.a` | 27,040 | `d6ae91f511e6a0e658e27c43cdd21e2c8e4e22fe28917dafaac6d19614a01281` |
+| `arm64-darwin/libGFM_GFL_IBR.a` | 39,496 | `bc0535bb8b5b697515f665cbde04ce44f37a90c00f51d6b02309aecdf167f117` |
 
-## Provenance (win64 and linux64 built on 2026-10-28, the 64-bit ARM libraries on 2026-11-01)
+## Provenance (all twelve files built on 2026-12-19)
 
 `win64` (MSVC):
 
 - Machine: Windows 11 Pro 10.0.26300, x64.
-- Tool chain: Visual Studio Community 2026 18.11.2 (installation version 18.11.12324.101), MSVC `cl` 19.51.36260
-  for x64 (tools 14.51.36231), `link` 14.51.36260.0, Windows SDK 10.0.26100.0; CMake 4.3.1-msvc1 and Ninja 1.13.2
-  as bundled with Visual Studio.
+- Tool chain: Visual Studio Community 2026 18.13.1, MSVC `cl` 19.52.37032 for x64, `link` 14.52.37032.0, Windows
+  SDK 10.0.26100.0; CMake 4.3.1-msvc1 and Ninja 1.13.2 as bundled with Visual Studio. (The files of 2026-10-28
+  were built with 18.11.2, `cl` 19.51.36260; that tool set is no longer installed, so the new files also differ
+  outside the adapter.)
 - Compile: `/O2 /Ob2 /DNDEBUG -std:c11 -MT /W4 /utf-8 /Brepro -DOIPSL_PREFIX=<Name>`; link: `/dll /machine:x64
   /INCREMENTAL:NO /Brepro`. Static C runtime (`/MT`): each DLL depends on `KERNEL32.dll` only (`dumpbin
   /dependents`), no Visual C++ redistributable is needed. PE32+ x64 (`8664 machine`). `/Brepro` replaces the time
@@ -45,26 +47,28 @@ adapter interface and the licences). The Modelica wrappers call only adapter fun
   rebuild of the same sources with 18.11.2 had an identical code section and differed in 120 bytes each, the
   `KERNEL32` import hints taken from the SDK's `kernel32.lib` and the `/Brepro` hash and time stamps derived from
   them; the import libraries were identical.
-- Exports (`dumpbin /exports`, 12 names each): `Model_CheckParameters`, `Model_GetInfo`, `Model_Initialize`,
-  `Model_Outputs`, `Model_PrintInfo`, `Model_Terminate` and `<Name>_oipsl_count`, `_create`, `_free`,
-  `_sampleTime`, `_status`, `_step`. `<Name>.lib` is the import library of `<Name>.dll` (same 12 names).
+- Exports (`dumpbin /exports`, 15 names each): `Model_CheckParameters`, `Model_GetInfo`, `Model_Initialize`,
+  `Model_Outputs`, `Model_PrintInfo`, `Model_Terminate` and `<Name>_oipsl_count`, `_create`, `_createWithStates`,
+  `_free`, `_getStates`, `_sampleTime`, `_setStates`, `_status`, `_step`. `<Name>.lib` is the import library of
+  `<Name>.dll` (same 15 names).
 
 `linux64` (gcc):
 
 - Machine: Ubuntu 26.04.1 LTS under WSL2 (kernel 6.18.33.2-microsoft-standard-WSL2), x86-64.
-- Tool chain: gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0, GNU ld 2.46, glibc 2.43 (Ubuntu GLIBC 2.43-2ubuntu2.4),
+- Tool chain: gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0, GNU ld 2.46, glibc 2.43 (Ubuntu GLIBC 2.43-2ubuntu2.7),
   CMake 4.2.3, GNU Make 4.4.1.
-- Compile: `-O3 -DNDEBUG -std=c11 -fPIC -fvisibility=hidden -Wall -Wextra -DOIPSL_PREFIX=<Name>`; link:
+- Compile: `-O3 -DNDEBUG -std=c11 -fPIC -fvisibility=hidden -Wall -Wextra -ffp-contract=off
+  -DOIPSL_PREFIX=<Name>` (gcc in ISO C mode does not contract anyway); link:
   `-shared -Wl,-Bsymbolic -Wl,-soname,lib<Name>.so -lm`. `-Bsymbolic` (dynamic section `FLAGS SYMBOLIC`, no
   `JUMP_SLOT` relocation against a `Model_*` name) makes the adapter call the `Model_*` functions of its own
   library; without it, a program that loads two of these libraries had the second library's adapter drive the
   first library's model (ELF symbol interposition; found by the review of 2026-10-25, fixed the same day).
 - ELF64 x86-64 shared objects; `NEEDED libc.so.6` (and `libm.so.6` for GFM_GFL_IBR); highest symbol version
   required: `GLIBC_2.4` (`objdump -T`), so they should load on any x86-64 Linux with glibc 2.4 or newer (only
-  Ubuntu 26.04 was tried). Exports (`nm -D --defined-only`): the same 12 names as on Windows. The build is
+  Ubuntu 26.04 was tried). Exports (`nm -D --defined-only`): the same 15 names as on Windows. The build is
   reproducible: a second build tree gave bit-identical files.
 
-`aarch64-linux` (gcc, 64-bit ARM; built on 2026-11-01):
+`aarch64-linux` (gcc, 64-bit ARM):
 
 - Machine: Raspberry Pi 400 (Cortex-A72), 64-bit Raspberry Pi OS (Debian 13 trixie), kernel 6.18.50, aarch64.
 - Tool chain: gcc (Debian 14.2.0-19) 14.2.0, GNU ld 2.44, glibc 2.41, CMake 3.31.6, GNU Make 4.4.1.
@@ -72,39 +76,37 @@ adapter interface and the licences). The Modelica wrappers call only adapter fun
   `aarch64-linux` on 64-bit ARM), plus `-ffp-contract=off` for every gcc and clang build.
 - ELF64 aarch64 shared objects with `FLAGS SYMBOLIC`; `NEEDED libc.so.6` (and `libm.so.6` for GFM_GFL_IBR);
   highest symbol version required: `GLIBC_2.17`, the first glibc for aarch64, so they should load on any
-  64-bit ARM Linux with glibc. Exports: the same 12 names. A second build tree gave bit-identical files, and they
-  are byte for byte the libraries with which OpenModelica 1.27.2 ran the tests on that Pi (see "How the Modelica
-  tools find these libraries").
+  64-bit ARM Linux with glibc. Exports: the same 15 names. A second build tree gave bit-identical files.
 
-`aarch64-darwin` and `arm64-darwin` (Apple clang, macOS on Apple Silicon; built on 2026-11-01; the two folders hold
-the same two files):
+`aarch64-darwin` and `arm64-darwin` (Apple clang, macOS on Apple Silicon; the two folders hold the same two files):
 
-- Machine: Mac mini, Apple M2 Pro, macOS 27.2 (build 26B123), arm64.
-- Tool chain: Xcode 27.2 (27B52), Apple clang 21.0.0 (clang-2100.4.1.1), macOS SDK 27.2, `ar` and `ranlib` of
-  Xcode, CMake 4.4.5 (Unix Makefiles).
+- Machine: Mac mini, Apple M2 Pro, macOS 27.3 (build 26C62), arm64.
+- Tool chain: Xcode 27.3 (27C47), Apple clang 21.0.0 (clang-2100.5.3.3), macOS SDK 27.3, ld-27200, `ar` and
+  `ranlib` of Xcode, CMake 4.4.5 (Unix Makefiles).
 - Compile: `-O3 -DNDEBUG -std=c11 -arch arm64 -mmacosx-version-min=11.0 -fPIC -fvisibility=hidden -Wall -Wextra
   -ffp-contract=off -DOIPSL_PREFIX=<Name> -DModel_GetInfo=<Name>_Model_GetInfo` (and the same for the other seven
   entry points); archive: `ar qc`, then `ranlib -D -no_warning_for_no_symbols -c` (zero time stamps), installed with
   `install(FILES)` so that CMake does not run `ranlib` again on the installed copy.
 - Static archives (`lipo -info`: arm64), two members each (`<Name>.c.o`, `oipsl_cigre_adapter.c.o`), `LC_BUILD_VERSION`
-  minos 11.0, sdk 27.2. Defined globals (`nm -gU`, 12 each): `<Name>_Model_CheckParameters`, `_GetInfo`,
-  `_Initialize`, `_Outputs`, `_PrintInfo`, `_Terminate` and `<Name>_oipsl_count`, `_create`, `_free`,
-  `_sampleTime`, `_status`, `_step`; undefined: functions of the C library (`libSystem`) only. Why archives and not
+  minos 11.0, sdk 27.3. Defined globals (`nm -gU`, 15 each): `<Name>_Model_CheckParameters`, `_GetInfo`,
+  `_Initialize`, `_Outputs`, `_PrintInfo`, `_Terminate` and `<Name>_oipsl_count`, `_create`, `_createWithStates`,
+  `_free`, `_getStates`, `_sampleTime`, `_setStates`, `_status`, `_step`; undefined: functions of the C library (`libSystem`) only. Why archives and not
   dylibs: `../C-Sources/IEEE_CIGRE/README.md`, section "Building". A second build folder gave bit-identical
   archives.
 
-win64 and linux64: `ctest` ran six tests against these libraries (2026-10-28), all passed: `adapter_test_SCRX9` (55 checks),
-`adapter_test_GFM_GFL_IBR` (60), `layout_test_SCRX9` (27), `layout_test_GFM_GFL_IBR` (76) and
-`two_libraries_test` linked in both orders (14 each). The sources also build and pass the six tests with
-OpenModelica's MinGW-w64 gcc 16.1.0 (not shipped; checked with the sources of 2026-10-25).
+`ctest` ran seven tests against these libraries on each of the three Windows and Linux machines (2026-12-19), all
+passed: `adapter_test_SCRX9` (77 checks), `adapter_test_GFM_GFL_IBR` (82), `layout_test_SCRX9` (27),
+`layout_test_GFM_GFL_IBR` (76), `two_libraries_test` linked in both orders (14 each) and `states_test` (21); on
+the Mac nine, the same plus `two_archives_test` in both orders (14 each). The sources also build and pass the six
+tests of then with OpenModelica's MinGW-w64 gcc 16.1.0 (not shipped; checked with the sources of 2026-10-25).
 
-Rebuilt on 2026-10-28 because the adapter now sets `LastErrorMessage` and `LastGeneralMessage` to an empty
-string instead of NULL before each call of the model (see `../C-Sources/IEEE_CIGRE/README.md`). The model code is
-unchanged. Against the libraries of 2026-10-25, the new ones give bit-identical outputs (all outputs, every
-sample: SCRX9 1201 samples; GFM_GFL_IBR 100 001 samples in PLL and in droop mode; a C program stepping both with
-identical inputs), and OpenModelica 1.27.1 on Windows gives identical result files for
-`Tests.Controls.IEEE_CIGRE.GFM.GFL_FaultPSCAD` (5.8 s) and `Tests.Controls.IEEE_CIGRE.SCRX9.SCRX9`. The runs of
-Dymola and System Modeler, and those on Linux, were made with the libraries of 2026-10-25.
+Rebuilt on 2026-12-19 because the adapter gained three functions for state snapshots (`getStates`, `setStates`,
+`createWithStates`; see `../C-Sources/IEEE_CIGRE/README.md`). The model code and the six earlier adapter functions
+are unchanged. On each of the four machines, a C program linked once against the libraries of 2026-10-28 (win64,
+linux64) and 2026-11-01 (ARM) and once against the new ones, stepping both with identical inputs, gave identical
+outputs, every bit at every step: SCRX9 1201 steps; GFM_GFL_IBR 100 001 steps in PLL and in droop mode. (Before
+that, rebuilt on 2026-10-28 because the adapter set `LastErrorMessage` and `LastGeneralMessage` to an empty string instead of
+NULL before each call of the model.)
 
 ## Rebuilding
 
@@ -180,7 +182,8 @@ IEEE/CIGRE models themselves in the three tools is recorded separately.
 - Linux on 64-bit ARM: OpenModelica 1.27.2 (the OpenModelica arm64 package for Debian 13) searches
   `Resources/Library/`, `aarch64-linux` and the base folder, never `linux64`, and writes `RPATH` as on x86-64. On a
   Raspberry Pi 400 with the 64-bit Raspberry Pi OS (2026-11-01) it ran the 15 verification runs with the
-  `aarch64-linux` libraries now shipped (byte for byte the same files): 15 of 15 finish, all event counters equal
+  `aarch64-linux` libraries of 2026-11-01 (the predecessors of the present ones, with the same outputs): 15 of 15
+  finish, all event counters equal
   those of x86-64, and the results equal Linux x86-64 to 9.2e-10 relative and Windows to 4.5e-9 (the start-up of
   GFL_Fault, where Linux x86-64 and Windows differ by the same amount). Dymola and System Modeler are not available
   for Linux on ARM.
@@ -191,7 +194,7 @@ IEEE/CIGRE models themselves in the three tools is recorded separately.
   from the same sources (2026-10-31), System Modeler 15.0 finished 13 of the 15 runs (the two failures of master's
   native SCRX, as on x86-64) and OpenModelica 1.27.1, built from source on the Mac (Apple clang, without ColPack),
   15 of 15, with the same events as on x86-64 and the Windows results to 2.0e-9 and 4.6e-9 relative; with the
-  shipped archives (2026-11-01), the same runs give result files byte-identical to those of 2026-10-31 in both
+  archives of 2026-11-01, the same runs give result files byte-identical to those of 2026-10-31 in both
   tools (OpenModelica 15 of 15, System Modeler 13 of 13). Dymola is not available for macOS.
 - Dymola does not copy the simulator's standard error stream into `dslog.txt` or its log window, so the messages
   of the adapter (and of the model) do not show up there; run `dymosim.exe` from a command prompt in the working

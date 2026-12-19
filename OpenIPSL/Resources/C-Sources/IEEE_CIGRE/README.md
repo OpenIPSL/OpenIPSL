@@ -27,6 +27,7 @@ and the class `OpenIPSL.Electrical.Controls.IEEE_CIGRE.Provenance`.
 | `test/adapter_test.c` | test program, built once per library and run by `ctest` |
 | `test/layout_test.c` | layout test, built once per library: the model's private structures against the adapter's block layout |
 | `test/two_libraries_test.c` | one program linked against both libraries (both link orders) |
+| `test/states_model.c`, `test/states_test.c` | a small test model with double, float and int states, built with the adapter as the test library `StatesTest` (never installed), and its test of the state snapshots |
 | `CMakeLists.txt` | build project: one SHARED library and one test per model; `install()` into `../../Library/<platform>`; on macOS one STATIC archive per model is installed instead |
 | `build_win64.bat`, `build_linux64.sh` | the builds as they were run for the shipped binaries (`build_linux64.sh` also for `aarch64-linux`; on macOS the four CMake commands below) |
 
@@ -34,9 +35,9 @@ and the class `OpenIPSL.Electrical.Controls.IEEE_CIGRE.Provenance`.
 
 Every IEEE/CIGRE DLL exports the same eight names (`Model_GetInfo`, `Model_CheckParameters`,
 `Model_Initialize`, `Model_Outputs`, ...), so a Modelica model that links two of them could not tell them
-apart. Each library therefore also exports six adapter functions with the library name as prefix, compiled
+apart. Each library therefore also exports nine adapter functions with the library name as prefix, compiled
 from the one generic source `src/oipsl_cigre_adapter.c` with `-DOIPSL_PREFIX=<Name>`; the Modelica wrappers call
-only these (all but `status`, which is there for other hosts), through `annotation(Library="<Name>", LibraryDirectory="modelica://OpenIPSL/Resources/Library")`.
+only these (all but `status` and `setStates`, which are there for other hosts), through `annotation(Library="<Name>", LibraryDirectory="modelica://OpenIPSL/Resources/Library")`.
 The model source stays a valid IEEE/CIGRE DLL for any other simulation tool. On Linux the libraries are linked
 with `-Bsymbolic`, so that the adapter in each library calls the `Model_*` functions of its own library: without
 it, ELF symbol interposition made the adapter of the second library loaded into a process drive the model of the
@@ -51,6 +52,19 @@ and were not affected). `test/two_libraries_test.c` checks this on every platfor
 | `double P_oipsl_sampleTime(void)` | `Model_GetInfo()->FixedStepBaseSampleTime` |
 | `int P_oipsl_count(int what)` | 0 scalar inputs, 1 scalar outputs, 2 parameters, 3 double states, 4 int states, 5 float states, 6/7 input/output ports, 10/11/12 input/output/parameter block bytes, 1000+i / 2000+i / 3000+i byte offset of parameter i / input port i / output port i; -1 otherwise |
 | `int P_oipsl_status(void* obj)` | status of the last call (codes as for `step`; -1 for NULL) |
+| `int P_oipsl_getStates(void* obj, double* states, int nStates)` | copies the state arrays as doubles: the `NumDoubleStates` double states, then the `NumFloatStates` float states, then the `NumIntStates` int states; `nStates` must be their sum. After a step these are the states the next step starts from. Returns 0, -1 for a NULL object, -2 for a size mismatch (the array is then zeroed); the status of `obj` is not changed |
+| `int P_oipsl_setStates(void* obj, const double* states, int nStates)` | writes them back (same order and size); int states are rounded to the nearest integer and saturated, with a warning if a value changes, float states rounded to float. Returns as `getStates`; nothing is written on a size mismatch |
+| `void* P_oipsl_createWithStates(<the 7 arguments of create>, const double* states, int nStates)` | `create`, then `setStates` after `Model_Initialize` and before the first `Model_Outputs`. `nStates` = 0 is exactly `create` (`states` may be NULL); any other number that is not the number of states gives NULL, after `Model_Terminate`, so that a wrong snapshot never starts silently from `Model_Initialize` |
+
+The counts of `create` and `step` are `size_t`: the wrappers pass `size(a, 1)`, which the Modelica Language
+Specification 3.6, section 12.9.1.1, maps to `size_t` in an external call. The counts of the three snapshot
+functions (all four of `createWithStates`) are `int`: the wrappers pass them from `Integer` inputs whose defaults
+are the array sizes, and section 12.9.1.1 maps an `Integer` to `int`. System Modeler 15.0 passes the `size(...)` of an
+array declared with a fixed size, such as `parameters[41]`, as `int` instead (an array declared `[:]` or `[n]`, as
+in `step`, gets `size_t`). With a `size_t`
+count of `createWithStates`, whose later arguments are 8-byte stack slots on Windows x64, the adapter read an
+undefined upper half and refused every instance as a size mismatch; `Integer` counts are `int` in every tool. A negative `int` count is a size mismatch. `test/adapter_test.c` calls `createWithStates`
+with the upper 32 bits of every count set.
 
 The adapter reports only through return codes and the standard error stream (one line per distinct message,
 with the library name, the model name and the time): `LastErrorMessage`, `LastGeneralMessage`, size
@@ -61,6 +75,18 @@ simulation without a message), opens no files and keeps no global state of its o
 model it sets `LastErrorMessage` and `LastGeneralMessage` to an empty string, not NULL: the SCRX9 example printed
 in TB 958 Appendix E tests `instance->LastErrorMessage[0]` before setting it and crashed (access violation) with
 NULL pointers (measured 2026-10-28; with empty strings it gives the same outputs as the shipped SCRX9).
+
+State snapshots (added on 2026-12-18): a simulation can continue from the DLL states of an earlier one instead of
+starting again from `Model_Initialize`, which for `GFM_GFL_IBR` means one to two seconds of start-up transient. The
+standard gives the simulation tool the instance memory, including the three state arrays; the adapter allocates
+them, so it can read and write them. This continues a model only if all of its state is in those arrays, as the
+standard asks: `SCRX9` and `GFM_GFL_IBR` keep nothing else between calls (their only file-scope variable is the
+message buffer), and `Model_CheckParameters`, which both models use to correct parameters in place, is run again
+by `createWithStates` with the same result. A run that starts from a snapshot taken just before the call at time
+t<sub>r</sub> must start at t<sub>r</sub> on the same sample grid, with the rest of the model (the circuit around
+the controller) in its state at t<sub>r</sub>; the first call then continues the earlier run. The C tests show it
+bit for bit: an instance created from the states of another continues it exactly (both models, and a test model
+with float and int states).
 
 The Modelica package for a library built this way (external object, external functions, parameter record, sampled
 block, smoke test) is written by `OpenIPSL/Resources/utils/tb958mo/tb958mo.py` from the library's `Model_GetInfo()`;
@@ -74,7 +100,7 @@ linkers fail at random.
 
 Windows, MSVC x64: Visual Studio 2022 or later with the C++ workload and its component "C++ CMake tools for
 Windows" (CMake and Ninja), or any CMake 3.20 or newer on PATH; the shipped binaries were built with Visual Studio
-Community 2026 18.11.2:
+Community 2026 18.13.1:
 
 ```bat
 build_win64.bat [build folder]
@@ -145,8 +171,8 @@ Compiler settings (from `CMakeLists.txt`): C11; MSVC `/O2 /Ob2 /DNDEBUG /W4 /utf
 `KERNEL32.dll` only and contain no time stamps; gcc and clang `-O3 -DNDEBUG -Wall -Wextra -fvisibility=hidden
 -fPIC -ffp-contract=off`, linked with `-Wl,-Bsymbolic -lm` (Linux); on macOS `CMAKE_OSX_DEPLOYMENT_TARGET` 11.0
 and archives finished with `ranlib -D` (zero time stamps). With MinGW the libraries get the same names (`<Name>.dll`, import
-library `<Name>.lib`). The sources also build with OpenModelica's MinGW-w64 gcc 16.1.0 (ucrt64; put
-`tools\msys\ucrt64\bin` first on PATH), where all six tests pass too.
+library `<Name>.lib`). The sources of 2026-10-25 also built with OpenModelica's MinGW-w64 gcc 16.1.0 (ucrt64; put
+`tools\msys\ucrt64\bin` first on PATH), where the six tests of then passed too (not repeated since).
 
 `-ffp-contract=off`: without it clang (by default) and gcc outside ISO C mode fuse `a*b+c` into one fused
 multiply-add wherever the processor has one (every 64-bit ARM; x86-64 only with `-mfma`), which rounds once
@@ -158,7 +184,7 @@ result files. The CMake project passes it to every gcc and clang build; MSVC doe
 `/fp:precise`, and gcc with `-std=c11` (what CMake passes) does not either. **A build outside the CMake project
 (a hand-written makefile, a tool's own compile of the sources) must add `-ffp-contract=off` itself.**
 
-Warnings: the adapter and the three test programs compile without warnings with all three compilers. The model sources keep
+Warnings: the adapter, the test model and the four test programs compile without warnings with all three compilers. The model sources keep
 their own warnings, left alone on purpose (the control logic is not edited to silence them): unused local
 variables (MSVC C4189 / gcc `-Wunused-variable`), the unused `instance` argument of `Model_Terminate` (C4100 /
 `-Wunused-parameter`) and, in `GFM_GFL_IBR.c`, "potentially uninitialized" variables (C4701 /
@@ -175,7 +201,17 @@ constant inputs and checks that the outputs stay finite and settle (SCRX9: EFD s
 GFM_GFL_IBR at rest: outputs 4-12 constant, Freq_pll = 60 Hz, Ea/Eb/Ec a balanced set of amplitude
 0.2 Vdcbase/2), then model-specific behaviour (SCRX9: a VT step changes EFD only with CSwitch = 0, IFD < 0 gives
 EFD = -IFD RCdRFD; GFM_GFL_IBR: initial Pout/Qout seed Idref/Iqref; droop mode) and the error paths (size
-mismatches, rejected parameters, `simToolMode` other than 1 or 2, NULL objects).
+mismatches, rejected parameters, `simToolMode` other than 1 or 2, NULL objects). Its state-snapshot checks,
+for both models: an instance A is driven away from its start (SCRX9: a VRef step; GFM_GFL_IBR: a voltage and a
+power reference), its states are read with `getStates`, an instance B is made from them with `createWithStates`
+and an instance C cold with `create`; stepped together, B continues A bit for bit and C does not; `setStates`
+makes C continue A bit for bit too; wrong and negative sizes, NULL arrays and NULL objects are refused as
+documented; and on 64-bit platforms `createWithStates`, called through a prototype with 64-bit counts whose upper
+halves are set, makes an instance that continues A bit for bit.
+
+`test/states_test.c` does the same with `test/states_model.c`, a small model with two double, one float and two
+int states, which neither shipped model has: the order of the states in the array, the conversions (float states
+rounded to float, int states rounded and saturated) and a bit-for-bit continuation.
 
 `test/layout_test.c` compiles the model source itself (entry points renamed, nothing exported) and compares
 `offsetof`/`sizeof` of the model's private structures `MyModelParameters`, `MyModelInputs` and `MyModelOutputs`
@@ -190,36 +226,40 @@ Results on 2026-10-25 (after the review fixes): `ctest` 6 of 6 passed with MSVC,
 `adapter_test` 55 (SCRX9) and 60 (GFM_GFL_IBR) checks, `layout_test` 27 and 76 checks, `two_libraries_test`
 14 checks in each link order. On 64-bit ARM (2026-11-01): 6 of 6 with gcc 14.2.0 on a Raspberry Pi 400 (64-bit
 Raspberry Pi OS); 8 of 8 with Apple clang 21.0.0 on macOS 27.2 (Apple M2 Pro), the six plus
-`two_archives_test` (the two static archives in one program, both link orders, 14 checks each).
+`two_archives_test` (the two static archives in one program, both link orders, 14 checks each). On 2026-12-19,
+with the state snapshots: 7 of 7 with MSVC 19.52 (Windows), gcc 15.2.0 (Ubuntu 26.04 under WSL2) and gcc 14.2.0
+(Raspberry Pi 400), 9 of 9 with Apple clang 21.0.0 (macOS 27.3); `adapter_test` 77 (SCRX9) and 82
+(GFM_GFL_IBR) checks, `states_test` 21, the others as before.
 
 ## Shipped binaries
 
-Built on 2026-10-28 with `build_win64.bat` (Visual Studio Community 2026 18.11.2) and `build_linux64.sh`, after
-the adapter change of that day (message pointers start as an empty string, not NULL; the outputs are bit-identical
-to the libraries of 2026-10-25); details, sizes and the tool lookups are in `../../Library/README.md`.
-The 64-bit ARM libraries were built on 2026-11-01 from the same sources (the CMake project as of this commit):
-`aarch64-linux` with `build_linux64.sh` and gcc 14.2.0 on a Raspberry Pi 400 (64-bit Raspberry Pi OS, Debian 13),
-`aarch64-darwin` and `arm64-darwin` (the same two archives) with the four CMake commands above and Apple clang
-21.0.0 (Xcode 27.2, macOS SDK 27.2) on a Mac mini with Apple M2 Pro, macOS 27.2.
+Built on 2026-12-19, after the adapter gained the state snapshots, on four machines: `win64` with
+`build_win64.bat` (Visual Studio Community 2026 18.13.1), `linux64` with `build_linux64.sh` (gcc 15.2.0, Ubuntu
+26.04.1 under WSL2), `aarch64-linux` with `build_linux64.sh` (gcc 14.2.0, Raspberry Pi 400, 64-bit Raspberry Pi
+OS, Debian 13), `aarch64-darwin` and `arm64-darwin` (the same two archives) with the four CMake commands above
+(Apple clang 21.0.0, Xcode 27.3, macOS SDK 27.3, Mac mini with Apple M2 Pro, macOS 27.3). The model code is
+unchanged, and on every machine the new libraries give the same outputs as the ones they replace, every bit at
+every step (SCRX9 1201 steps, GFM_GFL_IBR 100 001 steps in PLL and in droop mode, a C program linked against each);
+details, sizes and the tool lookups are in `../../Library/README.md`.
 Every build is reproducible with its tool chain: two build folders gave bit-identical DLLs, import libraries,
-shared objects and archives (win64 and linux64 on 2026-10-28, the ARM libraries on 2026-11-01). A newer Visual
-Studio or Windows SDK gives DLLs that differ in a few bytes (import hints and the hash derived from them; see
-`../../Library/README.md`); another gcc or clang version can change the code itself. The libraries are meant to be rebuilt and
-re-shipped with the current tool chain when the tools are updated, so that they never become stale binaries;
-`../../Library/README.md`, section "Rebuilding", explains why.
+shared objects and archives on each machine. A newer Visual Studio or Windows SDK gives DLLs that differ in a few
+bytes (import hints and the hash derived from them; see `../../Library/README.md`); another gcc or clang version
+can change the code itself. The libraries are meant to be rebuilt and re-shipped with the current tool chain when
+the tools are updated, so that they never become stale binaries; `../../Library/README.md`, section "Rebuilding",
+explains why.
 
 | File | Built with | SHA-256 |
 |---|---|---|
-| `win64/SCRX9.dll` | MSVC 19.51.36260 x64, `/MT /Brepro` | `04eda5535a0a9e7d56f881759def04a023c768d77b4b4b6be98634b72cb2bec8` |
-| `win64/SCRX9.lib` | (import library) | `cacc6b290ae6f613b98efe3ac4aea667700267cda39162fd350f896d41d5eda8` |
-| `win64/GFM_GFL_IBR.dll` | MSVC 19.51.36260 x64, `/MT /Brepro` | `87f1004d0b2dfc2d14590406b81e9669ca6b9f1f7431f77928baa9af8cc82369` |
-| `win64/GFM_GFL_IBR.lib` | (import library) | `307dc68ef7c447adf2db325e3f2a144508f909380da212b83edcdc5f1efffee4` |
-| `linux64/libSCRX9.so` | gcc 15.2.0, `-Wl,-Bsymbolic`, Ubuntu 26.04.1 (WSL2), glibc 2.43 | `171f5e3209d74b7397175a09c7d7d3e3066eb4381f55eb8b9a91708e9da5e7e4` |
-| `linux64/libGFM_GFL_IBR.so` | gcc 15.2.0, `-Wl,-Bsymbolic`, Ubuntu 26.04.1 (WSL2), glibc 2.43 | `3e4435d94695d1cfe0853ef871ee9d190796afbba2347accc9bc761c3d4a2e32` |
-| `aarch64-linux/libSCRX9.so` | gcc 14.2.0, `-Wl,-Bsymbolic`, Raspberry Pi OS 64-bit (Debian 13), glibc 2.41 | `dbab0750e40f1657ea7af55a2bb32768caeb996dce628b515a007d2136ad8e28` |
-| `aarch64-linux/libGFM_GFL_IBR.so` | gcc 14.2.0, `-Wl,-Bsymbolic`, Raspberry Pi OS 64-bit (Debian 13), glibc 2.41 | `f163158fe14205e09a20a4b8d0dfd4de7279c1c7f49cf84b35b91d9729a5a433` |
-| `aarch64-darwin/libSCRX9.a`, `arm64-darwin/libSCRX9.a` | Apple clang 21.0.0, static archive, macOS 11.0 and later | `61b8cbffaa2eaf4e7b3173636bd8717a21f1a02192644940e571988935452073` |
-| `aarch64-darwin/libGFM_GFL_IBR.a`, `arm64-darwin/libGFM_GFL_IBR.a` | Apple clang 21.0.0, static archive, macOS 11.0 and later | `8e6d779e5314350de09c16aa6fb463d6ab43640e846a5bbf810c537aa706fcab` |
+| `win64/SCRX9.dll` | MSVC 19.52.37032 x64, `/MT /Brepro` | `bde9cc1d917838222abea93e745c0cf7c9c32165f3af6f8f4499a6519ba4cf6f` |
+| `win64/SCRX9.lib` | (import library) | `b269c8667a24ddb3c093f3349195f57f38d7ddc4f41084aef0b1683ec56949de` |
+| `win64/GFM_GFL_IBR.dll` | MSVC 19.52.37032 x64, `/MT /Brepro` | `8e4be98852ae6072dff76ecb9bad27b68220cf33a1fd79e867546cf5817296c3` |
+| `win64/GFM_GFL_IBR.lib` | (import library) | `43db44b8c749a7a01e0cc8475f9d4fdcb11fae82b74b0d835252702d515a1dd3` |
+| `linux64/libSCRX9.so` | gcc 15.2.0, `-Wl,-Bsymbolic`, Ubuntu 26.04.1 (WSL2), glibc 2.43 | `ffe5797a3030defc2fa847921ce84a94b5007cb3a04a2d488caf5782373492f4` |
+| `linux64/libGFM_GFL_IBR.so` | gcc 15.2.0, `-Wl,-Bsymbolic`, Ubuntu 26.04.1 (WSL2), glibc 2.43 | `860957cbbc38e125638b2302010c50f8e55166b7b3ad8b94aad4a3456d618029` |
+| `aarch64-linux/libSCRX9.so` | gcc 14.2.0, `-Wl,-Bsymbolic`, Raspberry Pi OS 64-bit (Debian 13), glibc 2.41 | `904dbf316b183f5bc8d4c4576c5f182a82881e1a4e8acff20e862177412fcc0e` |
+| `aarch64-linux/libGFM_GFL_IBR.so` | gcc 14.2.0, `-Wl,-Bsymbolic`, Raspberry Pi OS 64-bit (Debian 13), glibc 2.41 | `2ad2e0d9bd930ef7542a41bc591f85f1998df3c04c4e2d168772627e9bee6e5f` |
+| `aarch64-darwin/libSCRX9.a`, `arm64-darwin/libSCRX9.a` | Apple clang 21.0.0, static archive, macOS 11.0 and later | `d6ae91f511e6a0e658e27c43cdd21e2c8e4e22fe28917dafaac6d19614a01281` |
+| `aarch64-darwin/libGFM_GFL_IBR.a`, `arm64-darwin/libGFM_GFL_IBR.a` | Apple clang 21.0.0, static archive, macOS 11.0 and later | `bc0535bb8b5b697515f665cbde04ce44f37a90c00f51d6b02309aecdf167f117` |
 
 After a rebuild, update both tables (here and in `../../Library/README.md`).
 
@@ -238,7 +278,7 @@ needs `Resources/Library/linux64` on `LD_LIBRARY_PATH`.
 
 On 64-bit ARM Linux, OpenModelica 1.27.2 (the OpenModelica arm64 package for Debian 13) searches
 `Resources/Library/aarch64-linux` and the base folder, never `linux64`, and writes the folder into the executable
-(`RPATH`); it ran the tests with the shipped `aarch64-linux` libraries on a Raspberry Pi 400 (2026-11-01). On macOS
+(`RPATH`); it ran the tests with the `aarch64-linux` libraries of 2026-11-01 on a Raspberry Pi 400. On macOS
 (Apple Silicon), System Modeler 15.0 searches only `aarch64-darwin`, and OpenModelica 1.27.1 (built from source on
 the Mac) only `arm64-darwin`, `darwin64` and the base folder; both link the static archive into the simulation
 executable, which then needs no environment variable. Dymola is not available on either platform, and System Modeler
@@ -257,7 +297,7 @@ not on Linux for ARM.
   that step cannot be selected by a parameter. It needs an edited copy of `src/GFM_GFL_IBR.c` built as a
   library with another name.
 - The models implement six of the standard's eight entry points (`Model_FirstCall` and `Model_Iterate` are
-  optional in the standard and absent here), so each library exports these six plus the six adapter functions.
+  optional in the standard and absent here), so each library exports these six plus the nine adapter functions.
   The adapter never calls `Model_FirstCall` or `Model_Iterate`, also for other models built with it.
 - The vendor models keep a file-scope message buffer (`ErrorMessage`) shared by all instances of one library;
   states, inputs, outputs and parameters are per instance. Stepping instances of one library from several
@@ -292,8 +332,8 @@ not on Linux for ARM.
   licence does not extend to it. Not covered by the OpenIPSL licence.
 - Every difference of the three files from their originals, and who made it, is listed in the provenance block of
   each file and in `OpenIPSL.Electrical.Controls.IEEE_CIGRE.Provenance`.
-- `ieee_cigre_export.h`, `oipsl_cigre_adapter.h`, `oipsl_cigre_adapter.c`, `adapter_test.c`, the CMake project
-  and the scripts: OpenIPSL, BSD 3-Clause License.
+- `ieee_cigre_export.h`, `oipsl_cigre_adapter.h`, `oipsl_cigre_adapter.c`, the test programs and the test model
+  in `test/`, the CMake project and the scripts: OpenIPSL, BSD 3-Clause License.
 
 Cite:
 
