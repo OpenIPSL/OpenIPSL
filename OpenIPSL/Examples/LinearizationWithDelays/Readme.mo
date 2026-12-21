@@ -165,12 +165,8 @@ wolframscript -file LinearizationWithDelays.wls C:/path/to/OpenIPSL/package.mo C
 <ol>
 <li><strong>Time simulation</strong> of
 <a href=\"modelica://OpenIPSL.Examples.LinearizationWithDelays.CompareDelayVariants\">CompareDelayVariants</a>.</li>
-<li><strong>The operating point.</strong> Each plant is linearized at its initial values, with the machine speed moved by
-1e-9 pu. At the initial values themselves the speed error of the governor is exactly zero. GGOV1 passes it through a
-deadband, <a href=\"modelica://Modelica.Blocks.Nonlinear.DeadZone\">DeadZone</a>, of width <code>db = 0</code> here, whose
-slope System Modeler takes as 0 at that point: <code>SystemModelLinearize</code> then returns, without a warning, a model
-without the governor's response to the speed (1.039 Hz, damping ratio 0.111). A speed 1e-12 pu away from nominal, on either
-side, is enough to obtain the right one. Dymola and OpenModelica take the slope as 1 and need no such step.</li>
+<li><strong>The operating point.</strong> Each plant is linearized at its initial values, which the script reads from a
+simulation of 1 s and passes to <code>SystemModelLinearize</code>.</li>
 <li><strong>The plant with the fixed delay.</strong> The numeric method (<code>Method -&gt; &quot;NumericDerivative&quot;</code>)
 returns a linear model with 19 states and the same electromechanical pair as OpenModelica (1.039 Hz, damping ratio 0.111),
 without a warning: the delay has no linearization. The symbolic method (<code>&quot;SymbolicDerivative&quot;</code>) fails,
@@ -182,7 +178,7 @@ Dymola by at most 2.3e-6 (A), 5.2e-7 (B), 1.3e-7 (C and D). System Modeler order
 <a href=\"modelica://OpenIPSL.Examples.LinearizationWithDelays.LinearVsNonlinear\">LinearVsNonlinear</a>
 (<code>WSMLinearVsNonlinear.mo</code> in the work folder), simulates it, plots it, and prints the largest differences.</li>
 <li><strong>The deadband study.</strong> The plant with a deadband of 0.0006 pu is linearized; its steady state is in the middle
-of the deadband, and the initial values give the same matrices as the speed moved by 1e-9 pu. The model
+of the deadband. The model
 <code>WSMDeadband</code>, which extends
 <a href=\"modelica://OpenIPSL.Examples.LinearizationWithDelays.LinearVsNonlinearDeadband\">LinearVsNonlinearDeadband</a> with
 the two linear models obtained, is simulated for four load steps, and the script prints the table of the section on the deadband
@@ -243,7 +239,7 @@ Wolfram Language script.</li>
 <tr><td>OpenModelica 1.27.1</td><td>19 states, no message; an unstable eigenvalue at +5.714 1/s that the plant does not have</td>
 <td>the same eigenvalues</td></tr>
 <tr><td>System Modeler 15.0</td><td>numeric method: 19 states, no message</td>
-<td>numeric method, at a speed 1e-9 pu off nominal: the same matrices</td></tr>
+<td>numeric method: the same matrices</td></tr>
 </table>
 <p>
 For comparison, the plant without a transport lag (<code>Teng = 0</code>, 19 states) has its electromechanical mode at
@@ -265,20 +261,21 @@ about a second later (Dymola). How the linear model departs from the plant for l
 
 <h4>The deadband of the governor</h4>
 <p>
-GGOV1 passes the speed error through a deadband
+When <code>db</code> is not zero, GGOV1 passes the speed error through a deadband
 (<a href=\"modelica://Modelica.Blocks.Nonlinear.DeadZone\">DeadZone</a>) of width <code>db</code>: its output is zero while the
 error is smaller than <code>db</code>, and the error minus <code>db</code> beyond it. Unlike the delay it has a slope, but the
 slope depends on where the operating point lies. In steady state the speed error is zero:
 </p>
 <ul>
-<li><code>db = 0</code>, the plant above: the deadband does nothing and its slope should be 1, but the operating point lies on
-its edge. Dymola and OpenModelica take the slope as 1, System Modeler as 0.</li>
+<li><code>db = 0</code>, the plant above: the speed error goes straight through, with slope 1. (A <code>DeadZone</code> of width
+zero would have the operating point on its edge, where Dymola and OpenModelica take the slope as 1 and System Modeler as 0,
+without a message.)</li>
 <li><code>db &gt; 0</code>: the operating point lies in the middle of the deadband, where the slope is 0. A linear model without
 the governor's response to the speed is now the right one, for disturbances that keep the speed within the deadband.</li>
 </ul>
 <p>
 With <code>db = 0.0006</code> pu the three tools return the same linear model, with the electromechanical mode at 1.039 Hz and a
-damping ratio of 0.111 in place of 0.981 Hz and 0.128. This is the pair that is wrong for <code>db = 0</code>. The table
+damping ratio of 0.111 in place of 0.981 Hz and 0.128. This pair would be wrong for <code>db = 0</code>. The table
 compares the nonlinear plant with this deadband (Pade approximation) with two linear models, that of the same plant and that of
 the plant with <code>db = 0</code>, for load steps of increasing size (the three tools give the same values):
 </p>
@@ -313,9 +310,8 @@ without the deadband are two cases to study, not one.
 
 <h4>Before trusting a linear model</h4>
 <p>
-Some of the linear models above are wrong and were returned without a message: those of the fixed delay, and that of the Pade
-plant in System Modeler at the edge of the deadband. They miss the governor's response to the speed. Three checks find such a
-model, and a fourth applies to one that is right:
+The linear models of the fixed delay obtained with OpenModelica and System Modeler are wrong and were returned without a
+message: they miss the governor's response to the speed. Three checks find such a model, and a fourth applies to one that is right:
 </p>
 <ul>
 <li>Look for what cannot be differentiated: <code>delay</code>, and blocks at the edge of a switch, such as a deadband of
