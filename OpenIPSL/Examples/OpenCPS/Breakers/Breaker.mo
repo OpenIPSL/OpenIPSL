@@ -19,7 +19,7 @@ equation
     is = complexZero;
     ir = complexZero;
   else
-    ir = is;
+    is = -ir;
     vs = vr;
   end if;
   annotation (Icon(coordinateSystem(preserveAspectRatio=false, extent={{-80,-80},
