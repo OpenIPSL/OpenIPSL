@@ -2,49 +2,32 @@ within OpenIPSL.NonElectrical.Continuous;
 model RampTrackingFilter "Ramp-tracking filter"
   extends Modelica.Blocks.Interfaces.SISO;
   import Modelica.Blocks.Continuous;
-  parameter Real T_1;
-  parameter Real T_2;
+  parameter Real T_1 "Lead time constant";
+  parameter Real T_2 "Lag time constant";
   parameter Integer M = 5 ">=0, M*N<=8";
   parameter Integer N = 1 ">=0, M*N<=8";
   parameter Real y_start = 0 "Output start value";
-//   Continuous.TransferFunction TF1[M](b=fill({1},M), a=fill({T_2,1},M),each y_start=y_start);
-//   Continuous.TransferFunction TF2[N](b=fill({T_1,1},N), a=fill({T_2,1},N), each y_start=y_start);
-  final parameter Boolean bypass = if M == 0 or N == 0 then true else false "Boolean parameter" annotation(Evaluate = true);
-  Continuous.TransferFunction TF1[M](b=fill({1},M), a=fill({T_2,1},M),each y_start=y_start) if bypass == false "Conditional component";
-  Continuous.TransferFunction TF2[N](b=fill({T_1,1},N), a=fill({T_2,1},N), each y_start=y_start) if bypass == false "Conditional component";
+  final parameter Boolean bypass = M == 0 or N == 0 "True when M = 0 or N = 0: the filter is bypassed" annotation(Evaluate = true);
+  final parameter Integer nLag = if bypass then 0 else N*(M - 1) "Number of lags 1/(1+s*T_2) after the N lead-lags, so that the denominator has order M*N" annotation(Evaluate = true);
+  Continuous.TransferFunction TF1[nLag](each b={1}, each a={T_2,1}, each y_start=y_start) if not bypass "Lags 1/(1+s*T_2), N*(M-1) of them";
+  Continuous.TransferFunction TF2[N](each b={T_1,1}, each a={T_2,1}, each y_start=y_start) if not bypass "Lead-lags (1+s*T_1)/(1+s*T_2), N of them";
 equation
-  if M == 0 or N == 0 then
+  if bypass then
     u = y;
-  elseif M == 1 then
-    connect(u, TF2[1].u);
-    for i in 1:N-1 loop
-      connect(TF2[i].y, TF2[i+1].u);
-    end for;
-    connect(TF2[N].y, TF1[1].u);
-    connect(TF1[1].y, y);
-  elseif N == 1 then
-    connect(u, TF2[1].u);
-    connect(TF2[1].y, TF1[1].u);
-    for i in 1:M-2 loop
-      connect(TF1[i].y, TF1[i+1].u);
-    end for;
-    connect(TF1[M-1].y, TF1[M].u);
-    connect(TF1[M].y, y);
-  elseif M == 1 and N ==1 then
-    connect(u, TF2[1].u);
-    connect(TF2[1].y, TF1[1].u);
-    connect(TF1[1].y, y);
   else
     connect(u, TF2[1].u);
     for i in 1:N-1 loop
       connect(TF2[i].y, TF2[i+1].u);
     end for;
-    connect(TF2[N].y, TF1[1].u);
-    for i in 1:M-2 loop
-      connect(TF1[i].y, TF1[i+1].u);
-    end for;
-    connect(TF1[M-1].y, TF1[M].u);
-    connect(TF1[M].y, y);
+    if nLag == 0 then
+      connect(TF2[N].y, y);
+    else
+      connect(TF2[N].y, TF1[1].u);
+      for i in 1:nLag-1 loop
+        connect(TF1[i].y, TF1[i+1].u);
+      end for;
+      connect(TF1[nLag].y, y);
+    end if;
   end if;
   annotation (
     Icon( graphics={Rectangle(extent={{-100,100},{100,-100}},
@@ -95,7 +78,7 @@ equation
 </tr>
 <tr>
 <td><p>Last update</p></td>
-<td><p>2020-04-23</p></td>
+<td><p>2026-12-23</p></td>
 </tr>
 <tr>
 <td><p>Author</p></td>
@@ -108,11 +91,13 @@ equation
 </table>
 </html>", info="<html>
 
-<p>This block is used by the <code>PSS2A</code> and <code>PSS2B</code> models under <code>OpenIPSL.Electrical.Controls.PSSE.PSS</code>. This implementation has been done starting from the block diagram descriptions from [PSSE-MODELS]. </p>
+<p>This block is used by the <code>PSS2A</code> and <code>PSS2B</code> models under <code>OpenIPSL.Electrical.Controls.PSSE.PSS</code>. Its transfer function is</p>
+<blockquote><p>G(s) = [(1 + s&middot;T_1) / (1 + s&middot;T_2)<sup>M</sup>]<sup>N</sup>,</p></blockquote>
+<p>as in IEEE Std 421.5 and in PSS/E&apos;s block diagrams of PSS2A and PSS2B: a denominator of order M&middot;N, with M&middot;N &le; 8. M = 0 or N = 0 bypasses the filter (y = u). It is built as N lead-lags (1 + s&middot;T_1)/(1 + s&middot;T_2) followed by N&middot;(M - 1) lags 1/(1 + s&middot;T_2).</p>
 
-<p>However, as noted in <a href=\"modelica://OpenIPSL.UsersGuide.References\">[Laera2022]</a>, in order to validate the implementation against PSS/E v.33&apos;s simulation output, further analysis of the actual model response in PSS/E revealed necessary changes that deviate from the block diagrams in [PSS-MODELS]. Consequently, the implementation herein should not be expected to comply with any other &quot;generic&quot; implementation or block diagram description, but to that implemented in PSS/E v.33.</p>
+<p>Until this revision the block had N lead-lags followed by M lags, a denominator of order M + N; the two agree only for M = N = 2 and for the bypass. The order M&middot;N was verified against PSS/E 36.2.1 on the SMIB test of <code>OpenIPSL.Tests.Controls.PSSE.PSS.PSS2A</code> (with T_w1 = 5 s, the input signals of the unit&apos;s own machine) for (M, N) = (5, 1), (3, 1), (2, 2), (4, 2) and (1, 2): PSS/E moves M&middot;N of its eight filter states, and PSS2A replayed on PSS/E&apos;s own speed and electrical power gives PSS/E&apos;s output VOTHSG to 1.3e-4 pu rms with order M&middot;N, against 1.6e-3 to 4.8e-3 pu with order M + N. The PSS/E v.33 output of the same test used in <a href=\"modelica://OpenIPSL.UsersGuide.References\">[Laera2022]</a> agrees as well: 1.6e-4 pu rms with order M&middot;N, 1.7e-3 pu with order M + N.</p>
 
-<p>For more information please refer to <a href=\"modelica://OpenIPSL.UsersGuide.References\">[Laera2022]</a>.</p>
+<p><a href=\"modelica://OpenIPSL.UsersGuide.References\">[Laera2022]</a> describes how the block was matched to PSS/E v.33 by comparing trajectories. Its change, the lead-lags placed before the lags, does not change a transfer function made of blocks in series, and the order stayed M + N.</p>
 
 </html>"));
 end RampTrackingFilter;

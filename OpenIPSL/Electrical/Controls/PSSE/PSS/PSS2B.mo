@@ -115,7 +115,7 @@ equation
           textString="PSS2B")}),
           Documentation(info="<html>
 <p>IEEE Dual-Input Stabilizer Model.</p>
-<p>This model uses an implementation of the ramp tracking filter as described in <a href=\"modelica://OpenIPSL.UsersGuide.References\">[Laera2022]</a>, which can be found under <code>OpenIPSL.NonElectrical.Continuous.RampTrackingFilter</code>.</p>
+<p>The ramp-tracking filter, [(1 + s&middot;T_8) / (1 + s&middot;T_9)<sup>M</sup>]<sup>N</sup>, is <code>OpenIPSL.NonElectrical.Continuous.RampTrackingFilter</code>; its Documentation says how it was verified against PSS/E.</p>
 <p>See <a href=\"modelica://OpenIPSL.UsersGuide.References\">[Laera2022]</a> for the expected behavior of this model.</p>
 </html>",
   revisions="<html><table cellspacing=\"1\" cellpadding=\"1\" border=\"1\">
