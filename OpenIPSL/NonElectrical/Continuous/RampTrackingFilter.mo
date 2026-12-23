@@ -89,13 +89,19 @@ equation
 <td><p>see <a href=\"modelica://OpenIPSL.UsersGuide.Contact\">UsersGuide.Contact</a></p></td>
 </tr>
 </table>
+<p>Revisions:</p>
+<ul>
+<li>2026-12-23: denominator of order M&middot;N, as in IEEE Std 421.5 and PSS/E: N lead-lags followed by N&middot;(M - 1) lags, instead of N lead-lags followed by M lags (<a href=\"https://github.com/OpenIPSL/OpenIPSL/issues/372\">issue #372</a>); verified against PSS/E 36.2.1.</li>
+<li>2025-10-22: Documentation of the implementation (<a href=\"https://github.com/OpenIPSL/OpenIPSL/pull/374\">#374</a>).</li>
+<li>2020-04-25: reimplemented to match the PSS/E v.33 output (order M + N), described in <a href=\"modelica://OpenIPSL.UsersGuide.References\">[Laera2022]</a>.</li>
+</ul>
 </html>", info="<html>
 
-<p>This block is used by the <code>PSS2A</code> and <code>PSS2B</code> models under <code>OpenIPSL.Electrical.Controls.PSSE.PSS</code>. Its transfer function is</p>
+<p>This block is used by the <a href=\"modelica://OpenIPSL.Electrical.Controls.PSSE.PSS.PSS2A\"><code>PSS2A</code></a> and <a href=\"modelica://OpenIPSL.Electrical.Controls.PSSE.PSS.PSS2B\"><code>PSS2B</code></a> models under <a href=\"modelica://OpenIPSL.Electrical.Controls.PSSE.PSS\"><code>OpenIPSL.Electrical.Controls.PSSE.PSS</code></a>. Its transfer function is</p>
 <blockquote><p>G(s) = [(1 + s&middot;T_1) / (1 + s&middot;T_2)<sup>M</sup>]<sup>N</sup>,</p></blockquote>
 <p>as in IEEE Std 421.5 and in PSS/E&apos;s block diagrams of PSS2A and PSS2B: a denominator of order M&middot;N, with M&middot;N &le; 8. M = 0 or N = 0 bypasses the filter (y = u). It is built as N lead-lags (1 + s&middot;T_1)/(1 + s&middot;T_2) followed by N&middot;(M - 1) lags 1/(1 + s&middot;T_2).</p>
 
-<p>Until this revision the block had N lead-lags followed by M lags, a denominator of order M + N; the two agree only for M = N = 2 and for the bypass. The order M&middot;N was verified against PSS/E 36.2.1 on the SMIB test of <code>OpenIPSL.Tests.Controls.PSSE.PSS.PSS2A</code> (with T_w1 = 5 s, the input signals of the unit&apos;s own machine) for (M, N) = (5, 1), (3, 1), (2, 2), (4, 2) and (1, 2): PSS/E moves M&middot;N of its eight filter states, and PSS2A replayed on PSS/E&apos;s own speed and electrical power gives PSS/E&apos;s output VOTHSG to 1.3e-4 pu rms with order M&middot;N, against 1.6e-3 to 4.8e-3 pu with order M + N. The PSS/E v.33 output of the same test used in <a href=\"modelica://OpenIPSL.UsersGuide.References\">[Laera2022]</a> agrees as well: 1.6e-4 pu rms with order M&middot;N, 1.7e-3 pu with order M + N.</p>
+<p>In OpenIPSL 3.1.0 and earlier the block had N lead-lags followed by M lags, a denominator of order M + N; the two agree only for M = N = 2 and for the bypass. This was pointed out in <a href=\"https://github.com/OpenIPSL/OpenIPSL/issues/372\">issue #372</a>. The order M&middot;N was verified against PSS/E 36.2.1 on the SMIB test of <a href=\"modelica://OpenIPSL.Tests.Controls.PSSE.PSS.PSS2A\"><code>OpenIPSL.Tests.Controls.PSSE.PSS.PSS2A</code></a> (with T_w1 = 5 s, the input signals of the unit&apos;s own machine) for (M, N) = (5, 1), (3, 1), (2, 2), (4, 2) and (1, 2): PSS/E moves M&middot;N of its eight filter states, and PSS2A replayed on PSS/E&apos;s own speed and electrical power gives PSS/E&apos;s output VOTHSG to 1.3e-4 pu rms with order M&middot;N, against 1.6e-3 to 4.8e-3 pu with order M + N. The PSS/E v.33 output of the same test used in <a href=\"modelica://OpenIPSL.UsersGuide.References\">[Laera2022]</a> agrees as well: 1.6e-4 pu rms with order M&middot;N, 1.7e-3 pu with order M + N.</p>
 
 <p><a href=\"modelica://OpenIPSL.UsersGuide.References\">[Laera2022]</a> describes how the block was matched to PSS/E v.33 by comparing trajectories. Its change, the lead-lags placed before the lags, does not change a transfer function made of blocks in series, and the order stayed M + N.</p>
 

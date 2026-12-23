@@ -115,11 +115,11 @@ equation
           textString="PSS2B")}),
           Documentation(info="<html>
 <p>IEEE Dual-Input Stabilizer Model.</p>
-<p>The ramp-tracking filter, [(1 + s&middot;T_8) / (1 + s&middot;T_9)<sup>M</sup>]<sup>N</sup>, is <code>OpenIPSL.NonElectrical.Continuous.RampTrackingFilter</code>; its Documentation says how it was verified against PSS/E.</p>
+<p>The ramp-tracking filter, [(1 + s&middot;T_8) / (1 + s&middot;T_9)<sup>M</sup>]<sup>N</sup>, is <a href=\"modelica://OpenIPSL.NonElectrical.Continuous.RampTrackingFilter\"><code>OpenIPSL.NonElectrical.Continuous.RampTrackingFilter</code></a>; its Documentation says how it was verified against PSS/E.</p>
 <h4>Ramp-tracking filter: order M&middot;N</h4>
 <p>The filter has a denominator of order M&middot;N, as in IEEE Std 421.5. PSS/E uses the same transfer function: PSS/E 36.2.1 moves M&middot;N of the eight states of its filter, and its output matches order M&middot;N, as does the PSS/E v.33 output used in <a href=\"modelica://OpenIPSL.UsersGuide.References\">[Laera2022]</a>. For this block the standard and PSS/E agree.</p>
-<p>Until this revision the filter had order M + N: six lags instead of five for the common M = 5, N = 1. The two orders agree only for M = N = 2 and for the bypass (M = 0 or N = 0). This was pointed out in <a href=\"https://github.com/OpenIPSL/OpenIPSL/issues/372\">issue #372</a>. Figure 7 of [Laera2022] places the lead-lags before the lags; blocks in series commute, so that change did not change the transfer function, and the order stayed M + N. Results of models that use this stabilizer with any other M and N change with this revision.</p>
-<p><code>OpenIPSL.Tests.Controls.PSSE.PSS.PSS2B</code> uses M = 0 and N = 0, which bypasses the filter, so this test does not exercise it. The filter is the same block as in <code>PSS2A</code>, and it was verified through that model (see the Documentation of <code>PSS2A</code> and of the filter).</p>
+<p>In OpenIPSL 3.1.0 and earlier the filter had order M + N: six lags instead of five for the common M = 5, N = 1. The two orders agree only for M = N = 2 and for the bypass (M = 0 or N = 0). This was pointed out in <a href=\"https://github.com/OpenIPSL/OpenIPSL/issues/372\">issue #372</a>. Figure 7 of [Laera2022] places the lead-lags before the lags; blocks in series commute, so that change did not change the transfer function, and the order stayed M + N. With any other M and N, results of models that use this stabilizer differ from those of OpenIPSL 3.1.0 and earlier.</p>
+<p><a href=\"modelica://OpenIPSL.Tests.Controls.PSSE.PSS.PSS2B\"><code>OpenIPSL.Tests.Controls.PSSE.PSS.PSS2B</code></a> uses M = 0 and N = 0, which bypasses the filter, so this test does not exercise it. The filter is the same block as in <a href=\"modelica://OpenIPSL.Electrical.Controls.PSSE.PSS.PSS2A\"><code>PSS2A</code></a>, and it was verified through that model and its test, <a href=\"modelica://OpenIPSL.Tests.Controls.PSSE.PSS.PSS2A\"><code>OpenIPSL.Tests.Controls.PSSE.PSS.PSS2A</code></a> (see the Documentation of <code>PSS2A</code> and of the filter).</p>
 </html>",
   revisions="<html><table cellspacing=\"1\" cellpadding=\"1\" border=\"1\">
 <tr>
@@ -140,6 +140,12 @@ equation
 <td><p>see <a href=\"modelica://OpenIPSL.UsersGuide.Contact\">UsersGuide.Contact</a></p></td>
 </tr>
 </table>
+<p>Revisions:</p>
+<ul>
+<li>2026-12-23: the ramp-tracking filter has order M&middot;N, as in IEEE Std 421.5 and PSS/E (<a href=\"https://github.com/OpenIPSL/OpenIPSL/issues/372\">issue #372</a>); Documentation of the change.</li>
+<li>2025-10-22: Documentation of the ramp-tracking filter&apos;s implementation (<a href=\"https://github.com/OpenIPSL/OpenIPSL/pull/374\">#374</a>).</li>
+<li>2020-04-25: <a href=\"modelica://OpenIPSL.NonElectrical.Continuous.RampTrackingFilter\"><code>RampTrackingFilter</code></a> matched to the PSS/E v.33 output (order M + N), described in <a href=\"modelica://OpenIPSL.UsersGuide.References\">[Laera2022]</a>.</li>
+</ul>
 </html>"),
     Diagram(coordinateSystem(extent={{-200,-80},{200,80}})));
 end PSS2B;
