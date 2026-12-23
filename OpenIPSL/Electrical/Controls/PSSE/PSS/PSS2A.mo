@@ -106,7 +106,7 @@ equation
 </tr>
 <tr>
 <td><p>Last update</p></td>
-<td><p>2020-09</p></td>
+<td><p>2026-12-23</p></td>
 </tr>
 <tr>
 <td><p>Authors</p></td>
@@ -121,7 +121,11 @@ equation
 </html>", info="<html>
 
 <p>The ramp-tracking filter, [(1 + s&middot;T_8) / (1 + s&middot;T_9)<sup>M</sup>]<sup>N</sup>, is <code>OpenIPSL.NonElectrical.Continuous.RampTrackingFilter</code>; its Documentation says how it was verified against PSS/E.</p>
-<p>See <a href=\"modelica://OpenIPSL.UsersGuide.References\">[Laera2022]</a> for the expected behavior of this model.</p>
+
+<h4>Ramp-tracking filter: order M&middot;N</h4>
+<p>The filter has a denominator of order M&middot;N, as in IEEE Std 421.5. PSS/E uses the same transfer function: PSS/E 36.2.1 moves M&middot;N of the eight states of its filter, and its output matches order M&middot;N, as does the PSS/E v.33 output used in <a href=\"modelica://OpenIPSL.UsersGuide.References\">[Laera2022]</a>. For this block the standard and PSS/E agree.</p>
+<p>Until this revision the filter had order M + N: six lags instead of five for the common M = 5, N = 1. The two orders agree only for M = N = 2 and for the bypass (M = 0 or N = 0). This was pointed out in <a href=\"https://github.com/OpenIPSL/OpenIPSL/issues/372\">issue #372</a>. Figure 7 of [Laera2022] places the lead-lags before the lags; blocks in series commute, so that change did not change the transfer function, and the order stayed M + N. Results of models that use this stabilizer with any other M and N change with this revision.</p>
+<p>The earlier comparisons with PSS/E did not show the wrong order because the stabilizer has little effect on the machine in <code>OpenIPSL.Tests.Controls.PSSE.PSS.PSS2A</code>. There, changing the order moves the field voltage by 7.1e-4 pu, which is inside the spread of a comparison with PSS/E. In a network where the stabilizer damps the electromechanical swings, the wrong order gives errors of several percent of the speed deviation.</p>
 
 </html>"));
 end PSS2A;
