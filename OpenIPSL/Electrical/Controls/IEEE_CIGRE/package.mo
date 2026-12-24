@@ -54,7 +54,7 @@ uses this to start a simulation from the operating point of an earlier one inste
 <h4>Platforms</h4>
 <p>
 Binaries are shipped for <strong>win64</strong> (<code>Resources/Library/win64/&lt;Name&gt;.dll</code> and
-<code>&lt;Name&gt;.lib</code>, built with MSVC 19.51 x64, Visual Studio Community 2026 18.11.2, static runtime
+<code>&lt;Name&gt;.lib</code>, built with MSVC 19.52 x64, Visual Studio Community 2026 18.13.1, static runtime
 <code>/MT</code>) and <strong>linux64</strong> (<code>Resources/Library/linux64/lib&lt;Name&gt;.so</code>, built with
 gcc 15.2.0 on Ubuntu 26.04.1 LTS under WSL2, glibc 2.43, linked with <code>-Bsymbolic</code>), and for 64-bit ARM:
 <strong>aarch64-linux</strong> (<code>Resources/Library/aarch64-linux/lib&lt;Name&gt;.so</code>, for example a
