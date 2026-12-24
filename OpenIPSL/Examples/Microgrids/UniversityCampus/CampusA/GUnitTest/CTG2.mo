@@ -29,5 +29,6 @@ equation
 experiment(
       StopTime=15,
       Interval=0.001,
+      Tolerance=1e-06,
       __Dymola_Algorithm="Dassl"));
 end CTG2;

@@ -445,5 +445,5 @@ equation
 <li><code>bus_58563.angle</code></li>
 </ul>
 </html>"),
-    experiment(StopTime=10));
+    experiment(StopTime=10, Tolerance=1e-06));
 end AKD;

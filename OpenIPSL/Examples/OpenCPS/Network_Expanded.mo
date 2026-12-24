@@ -216,5 +216,5 @@ equation
 </ul>
 <p>Note the behavior of those variables before and after the connection of generator G2 to the main grid.</p>
 </html>"),
-    experiment(StopTime=50));
+    experiment(StopTime=50, Tolerance=1e-06));
 end Network_Expanded;

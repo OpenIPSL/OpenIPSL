@@ -13,7 +13,7 @@ equation
   annotation (
       experiment(
       StopTime=10,
-      Tolerance=1e-04),
+      Tolerance=1e-06),
       __Dymola_experimentFlags(Advanced(Define(DAEsolver=true))),
     Documentation(info="<html>
 <p>Simulation of the Nordic 44 test system with a fault on bus 3100 to trigger several state events. Please note that the system is simulated using the DAE mode when in Dymola.</p>

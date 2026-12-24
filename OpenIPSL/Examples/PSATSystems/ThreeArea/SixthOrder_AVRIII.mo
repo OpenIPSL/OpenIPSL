@@ -44,7 +44,8 @@ equation
     Diagram(coordinateSystem(extent={{-180,-120},{180,120}},
           preserveAspectRatio=false)),
     experiment(
-      StopTime=20),
+      StopTime=20,
+      Tolerance=1e-06),
     Documentation(info="<html>
 <p>This system is tests the sixth order machine with a type 3 AVR, from PSAT. Simulate the system for 20 seconds.</p>
 <p>Variables of interest are:</p>

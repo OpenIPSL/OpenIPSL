@@ -377,5 +377,5 @@ equation
 <li><code>FVERGE.v</code></li>
 </ul>
 </html>"),
-    experiment(StopTime=10));
+    experiment(StopTime=10, Tolerance=1e-06));
 end Network;

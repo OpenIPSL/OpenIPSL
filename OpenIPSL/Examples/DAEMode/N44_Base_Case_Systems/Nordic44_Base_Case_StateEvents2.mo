@@ -3363,7 +3363,7 @@ equation
 5402")}), experiment(
       StopTime=5,
       Interval=0.001,
-      Tolerance=5e-05),
+      Tolerance=1e-06),
         __Dymola_experimentFlags(
         Advanced(Define(DAEsolver=true))),
       Documentation(info="<html>
