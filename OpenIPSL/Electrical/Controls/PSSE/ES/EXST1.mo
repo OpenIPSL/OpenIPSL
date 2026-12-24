@@ -1,5 +1,6 @@
 within OpenIPSL.Electrical.Controls.PSSE.ES;
 model EXST1 "ST1 Excitation System [IEEE1981]"
+  extends Icons.VerifiedModel;
   extends OpenIPSL.Electrical.Controls.PSSE.ES.BaseClasses.BaseExciter;
   parameter Types.Time T_R=0.02 "Regulator input filter time constant";
   parameter Types.PerUnit V_IMAX=0.2 "Maximum voltage error (regulator input)";
