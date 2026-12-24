@@ -106,7 +106,6 @@ import OpenIPSL.NonElectrical.Functions.SE;
     annotation (Placement(transformation(extent={{0,30},{20,50}})));
 protected
   parameter Real VR0(fixed=false);
-  parameter Real Efd0(fixed=false);
   parameter Real Ifd0(fixed=false);
   parameter Real VE0(fixed=false);
   parameter Real VFE0(fixed=false);

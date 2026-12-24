@@ -11,7 +11,7 @@ model Network2 "Single machine infinite bus (SMIB) system simulated with breaker
         Placement(transformation(origin = {58, 0}, extent = {{-10, -10}, {10, 10}})));
     inner OpenIPSL.Electrical.SystemBase SysData(S_b = 100000000, fn = 60) annotation (
         Placement(transformation(origin = {-70, 85}, extent = {{-30, -15}, {30, 15}})));
-    OpenIPSL.Electrical.Branches.PSAT.TwoWindingTransformer twoWindingTransformer(Sn = 2220000000, V_b = 400000, Vn = 400000, rT = 0.0, xT = 0.15) annotation (
+    OpenIPSL.Electrical.Branches.PSAT.TwoWindingTransformer twoWindingTransformer(Sn = 2220e6, V_b = 400000, Vn = 400000, rT = 0.0, xT = 0.15) annotation (
         Placement(transformation(origin = {-60, 0}, extent = {{-10, -10}, {10, 10}})));
     OpenIPSL.Electrical.Branches.PwLine pwLine1(B = 0.0, G = 0.0, R = 0.0, X = 0.5 * 100 / 2220) annotation (
         Placement(transformation(origin = {30, 20}, extent = {{-10, -10}, {10, 10}})));
