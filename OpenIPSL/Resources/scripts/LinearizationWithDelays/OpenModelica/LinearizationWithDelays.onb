@@ -52,7 +52,7 @@ loadString("function linearFixedA output Real A[" + nxFixed + "," + nxFixed + "]
       <Output></Output>
     </GraphCell>
     <GraphCell style="Graph" closed="false">
-      <Input>OpenIPSL.Examples.LinearizationWithDelays.Functions.modes(linearFixedA());</Input>
+      <Input>OpenIPSL.Examples.LinearizationWithDelays.Functions.modes(linearFixedA())</Input>
       <Output></Output>
     </GraphCell>
     <TextCell style="Section">
@@ -81,7 +81,7 @@ end OMPlantPadeDelayLinear;");</Input>
     <GraphCell style="Graph" closed="false">
       <Input>loadString("function linearPadeA output Real A[" + nx + "," + nx + "] = "
   + getParameterValue(linearized_model, "A") + "; end linearPadeA;");
-OpenIPSL.Examples.LinearizationWithDelays.Functions.modes(linearPadeA());</Input>
+OpenIPSL.Examples.LinearizationWithDelays.Functions.modes(linearPadeA())</Input>
       <Output></Output>
     </GraphCell>
     <TextCell style="Section">
@@ -144,7 +144,7 @@ end OMPlantDeadbandLinear;");</Input>
     <GraphCell style="Graph" closed="false">
       <Input>loadString("function linearDeadbandA output Real A[" + nx + "," + nx + "] = "
   + getParameterValue(linearized_model, "A") + "; end linearDeadbandA;");
-OpenIPSL.Examples.LinearizationWithDelays.Functions.modes(linearDeadbandA());</Input>
+OpenIPSL.Examples.LinearizationWithDelays.Functions.modes(linearDeadbandA())</Input>
       <Output></Output>
     </GraphCell>
     <GraphCell style="Graph" closed="false">
@@ -163,7 +163,7 @@ end OMDeadband;");</Input>
       <Output></Output>
     </GraphCell>
     <GraphCell style="Graph" closed="false">
-      <Input>{val(dPstep, 0), val(largestSpeed, 20), 100*val(errorDeadband, 20), 100*val(errorNoDeadband, 20), val(ratioPMECH, 20)};</Input>
+      <Input>{val(dPstep, 0), val(largestSpeed, 20), 100*val(errorDeadband, 20), 100*val(errorNoDeadband, 20), val(ratioPMECH, 20)}</Input>
       <Output></Output>
     </GraphCell>
     <GraphCell style="Graph" closed="false">
@@ -171,7 +171,7 @@ end OMDeadband;");</Input>
       <Output></Output>
     </GraphCell>
     <GraphCell style="Graph" closed="false">
-      <Input>{val(dPstep, 0), val(largestSpeed, 20), 100*val(errorDeadband, 20), 100*val(errorNoDeadband, 20), val(ratioPMECH, 20)};</Input>
+      <Input>{val(dPstep, 0), val(largestSpeed, 20), 100*val(errorDeadband, 20), 100*val(errorNoDeadband, 20), val(ratioPMECH, 20)}</Input>
       <Output></Output>
     </GraphCell>
     <GraphCell style="Graph" closed="false">
@@ -179,7 +179,7 @@ end OMDeadband;");</Input>
       <Output></Output>
     </GraphCell>
     <GraphCell style="Graph" closed="false">
-      <Input>{val(dPstep, 0), val(largestSpeed, 20), 100*val(errorDeadband, 20), 100*val(errorNoDeadband, 20), val(ratioPMECH, 20)};</Input>
+      <Input>{val(dPstep, 0), val(largestSpeed, 20), 100*val(errorDeadband, 20), 100*val(errorNoDeadband, 20), val(ratioPMECH, 20)}</Input>
       <Output></Output>
     </GraphCell>
     <GraphCell style="Graph" closed="false">
@@ -187,7 +187,7 @@ end OMDeadband;");</Input>
       <Output></Output>
     </GraphCell>
     <GraphCell style="Graph" closed="false">
-      <Input>{val(dPstep, 0), val(largestSpeed, 20), 100*val(errorDeadband, 20), 100*val(errorNoDeadband, 20), val(ratioPMECH, 20)};</Input>
+      <Input>{val(dPstep, 0), val(largestSpeed, 20), 100*val(errorDeadband, 20), 100*val(errorNoDeadband, 20), val(ratioPMECH, 20)}</Input>
       <Output></Output>
     </GraphCell>
     <TextCell style="Text">
