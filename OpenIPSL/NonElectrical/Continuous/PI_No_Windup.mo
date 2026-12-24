@@ -6,8 +6,10 @@ model PI_No_Windup "PI controller with no wind-up"
   parameter Types.PerUnit V_RMAX "Maximum regulator output";
   parameter Types.PerUnit V_RMIN "Minimum regulator output";
   parameter Types.PerUnit y_start_int "Initial output value";
+  parameter Types.Time T_aw=1e-4 "Time constant of the anti-windup: beyond a limit the outward rate of the integral state falls to zero over T_aw*|K_I*u| (must be positive)"
+    annotation (Dialog(tab="Advanced"));
   Modelica.Blocks.Continuous.Integrator integral(
-    k=K_I,
+    k=1,
     use_reset=false,
     initType=Modelica.Blocks.Types.Init.InitialOutput,
     y_start=y_start_int)
@@ -17,23 +19,15 @@ model PI_No_Windup "PI controller with no wind-up"
   Modelica.Blocks.Math.MultiSum add(nu=2) annotation (Placement(transformation(extent={{38,-10},{58,10}})));
   Modelica.Blocks.Nonlinear.Limiter limiter(uMax=V_RMAX, uMin=V_RMIN)
     annotation (Placement(transformation(extent={{68,-10},{88,10}})));
-  Modelica.Blocks.Logical.Switch reset_switch
+  Modelica.Blocks.Sources.RealExpression integralRate(y=min(max(K_I*u, min(0, K_I*u + (V_RMIN - add.y)/T_aw)),
+        max(0, K_I*u + (V_RMAX - add.y)/T_aw)))
+    "Rate of the integral state: K_I*u within the limits and towards them; beyond a limit an outward rate falls to zero over T_aw*|K_I*u|"
     annotation (Placement(transformation(extent={{-80,40},{-60,60}})));
-  Modelica.Blocks.Sources.RealExpression zero annotation (Placement(transformation(
-        extent={{-10,10},{10,-10}},
-        rotation=180,
-        origin={-70,80})));
 equation
-  reset_switch.u2 =
-  if (abs(V_RMAX - y) <= Modelica.Constants.eps and der(integral.y)>0) then true
-  else if (abs(V_RMIN - y) <= Modelica.Constants.eps and der(integral.y)<0) then true
-  else false;
+  assert(T_aw > 0, "T_aw, the time constant of the anti-windup, must be positive");
   connect(add.y, limiter.u) annotation (Line(points={{59.7,0},{66,0}}, color={0,0,127}));
-  connect(reset_switch.u1, zero.y) annotation (Line(points={{-82,58},{-88,58},{-88,80},{-81,80}}, color={0,0,127}));
-  connect(reset_switch.y,integral. u)
+  connect(integralRate.y, integral.u)
     annotation (Line(points={{-59,50},{-42,50}}, color={0,0,127}));
-  connect(u, reset_switch.u3) annotation (Line(points={{-120,0},{-90,0},{-90,42},{-82,42}},
-                     color={0,0,127}));
   connect(proportional.u, u) annotation (Line(points={{-42,0},{-120,0}},
                         color={0,0,127}));
   connect(limiter.y, y)
@@ -64,5 +58,27 @@ equation
           textColor={0,0,255},
           textString="+"),
           Line(points={{-100,-140},{-60,-140},{-40,-100}}, color={0,0,0}),
-                   Line(points={{40,100},{60,140},{100,140}},color={0,0,0})}));
+                   Line(points={{40,100},{60,140},{100,140}},color={0,0,0})}),
+    Documentation(info="<html>
+<p>PI controller with a non-windup limit. The output <code>y</code> is the sum <code>x + K_P*u</code> of the integral
+state <code>x</code> and the proportional part, limited to <code>V_RMIN &le; y &le; V_RMAX</code>.</p>
+<p>The integral state moves at the rate <code>K_I*u</code> while the sum is within the limits, and whenever the input
+drives the sum back towards them. Beyond a limit an outward rate falls linearly to zero over a band of width
+<code>T_aw*|K_I*u|</code>: the state is held there, and it is released as soon as the rate <code>K_I*u</code> points
+back towards the limits at the sum the input then gives. An input that changes sign so far that the sum lands beyond
+the other limit gives an outward rate there too: the output moves to that limit and the state stays held. When the
+proportional part takes the sum back inside while the input still drives it out, the state follows the limit and the
+output stays on it, as long as the rate <code>K_I*u</code> keeps up.</p>
+<p>The rate is a continuous function of the state and the input, so the anti-windup has no switch of its own; only the
+output limiter has an event at each crossing of a limit. A hold switched by a condition on the output cannot follow a
+limit in this way: it goes on and off without end, or the state winds up, depending on the condition and the tool
+(OpenIPSL issue #483). The WECC PI blocks
+<a href=\"modelica://OpenIPSL.Electrical.Renewables.PSSE.ElectricalController.BaseClasses.PIwithNoVariableLimiter\">PIwithNoVariableLimiter</a> and
+<a href=\"modelica://OpenIPSL.Electrical.Renewables.PSSE.ElectricalController.BaseClasses.PIwithVariableLimiter\">PIwithVariableLimiter</a>
+use the same rate.</p>
+<p><a href=\"modelica://OpenIPSL.NonElectrical.Continuous.PID_No_Windup\">PID_No_Windup</a> extends this block: there the
+sum includes the derivative part. The test
+<a href=\"modelica://OpenIPSL.Tests.NonElectrical.Continuous.PI_No_Windup\">Tests.NonElectrical.Continuous.PI_No_Windup</a>
+drives both blocks to their limits.</p>
+</html>"));
 end PI_No_Windup;
