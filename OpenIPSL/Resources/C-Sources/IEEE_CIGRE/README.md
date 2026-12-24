@@ -63,8 +63,7 @@ are the array sizes, and section 12.9.1.1 maps an `Integer` to `int`. System Mod
 array declared with a fixed size, such as `parameters[41]`, as `int` instead (an array declared `[:]` or `[n]`, as
 in `step`, gets `size_t`). With a `size_t`
 count of `createWithStates`, whose later arguments are 8-byte stack slots on Windows x64, the adapter read an
-undefined upper half and refused every instance as a size mismatch; `Integer` counts are `int` in every tool. A negative `int` count is a size mismatch. `test/adapter_test.c` calls `createWithStates`
-with the upper 32 bits of every count set.
+undefined upper half and refused every instance as a size mismatch; `Integer` counts are `int` in every tool. A negative `int` count is a size mismatch.
 
 The adapter reports only through return codes and the standard error stream (one line per distinct message,
 with the library name, the model name and the time): `LastErrorMessage`, `LastGeneralMessage`, size
@@ -206,8 +205,7 @@ for both models: an instance A is driven away from its start (SCRX9: a VRef step
 power reference), its states are read with `getStates`, an instance B is made from them with `createWithStates`
 and an instance C cold with `create`; stepped together, B continues A bit for bit and C does not; `setStates`
 makes C continue A bit for bit too; wrong and negative sizes, NULL arrays and NULL objects are refused as
-documented; and on 64-bit platforms `createWithStates`, called through a prototype with 64-bit counts whose upper
-halves are set, makes an instance that continues A bit for bit.
+documented.
 
 `test/states_test.c` does the same with `test/states_model.c`, a small model with two double, one float and two
 int states, which neither shipped model has: the order of the states in the array, the conversions (float states

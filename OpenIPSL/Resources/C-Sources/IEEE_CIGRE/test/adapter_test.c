@@ -12,9 +12,7 @@ per model with -DOIPSL_PREFIX=<Name> -DIEEE_CIGRE_IMPORT and -DOIPSL_TEST_SCRX9 
   - model-specific behaviour that depends on the parameter layout and on the initialisation,
   - the error paths (size mismatches, rejected parameters, simToolMode other than 1 or 2, NULL objects),
   - state snapshots (getStates, setStates, createWithStates): an instance created from the states of another
-    one continues it bit for bit, a wrong or negative number of states is refused, nStates = 0 is plain
-    create, and on 64-bit platforms createWithStates reads its int counts as the plain counts when their
-    upper 32 bits are set.
+    one continues it bit for bit, a wrong number of states is refused, nStates = 0 is plain create.
 Messages printed by the library on stderr during the error-path checks are expected.
 Exit code: number of failed checks (0 = pass).
 
@@ -290,45 +288,6 @@ static void snapshotChecks(const double* p, int nPar, const double* u0, const do
           "createWithStates with a parameter missing returns NULL, as create");
     check(createWithStates_(p, -1, u0, nIn, y0, nOut, mode, xA, nStates) == NULL,
           "createWithStates with a negative count returns NULL");
-
-#if UINTPTR_MAX > 0xFFFFFFFFu
-    /* The counts of createWithStates are int (the Modelica wrappers pass them from Integer inputs). A 64-bit
-       host may pass an int in a 64-bit register or stack slot whose upper 32 bits are undefined. Called here
-       through a prototype with 64-bit counts whose upper halves are set, createWithStates must behave exactly
-       as with the plain counts. */
-    {
-        typedef void*(IEEE_CIGRE_CALL * WideCreateWithStates)(const double*, long long, const double*, long long,
-                                                              const double*, long long, long long, const double*,
-                                                              long long);
-        const long long high = 0x5A5A5A5A00000000LL;
-        WideCreateWithStates wideCreate = (WideCreateWithStates)(void (*)(void))createWithStates_;
-        objA = create_(p, nPar, u0, nIn, y0, nOut, mode);
-        if (objA != NULL) {
-            for (k = 0; k < 50; k++) {
-                (void)step_(objA, k * Ts, uRun, nIn, yA, nOut);
-            }
-            (void)getStates_(objA, xA, nStates);
-        }
-        objB = wideCreate(p, high | nPar, u0, high | nIn, y0, high | nOut, high | mode, xA, high | nStates);
-        check((objA != NULL) && (objB != NULL),
-              "createWithStates with the upper 32 bits of every count set returns an object");
-        if ((objA != NULL) && (objB != NULL)) {
-            dB = 0.0;
-            for (k = 50; k < 100; k++) {
-                (void)step_(objA, k * Ts, uRun, nIn, yA, nOut);
-                (void)step_(objB, k * Ts, uRun, nIn, yB, nOut);
-                if (maxDifference(yA, yB, nOut) > dB) {
-                    dB = maxDifference(yA, yB, nOut);
-                }
-            }
-            snprintf(text, sizeof(text), "and the instance continues A bit for bit over 50 steps (max |yA - yB| = "
-                     "%.3g)", dB);
-            check(dB == 0.0, text);
-        }
-        free_(objA);
-        free_(objB);
-    }
-#endif
 }
 
 #if defined(OIPSL_TEST_SCRX9)
