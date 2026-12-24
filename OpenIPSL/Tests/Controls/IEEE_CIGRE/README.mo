@@ -32,7 +32,7 @@ available for macOS.</li>
 </ul>
 <p>
 The runs on Linux and macOS quoted above used the libraries of 2026-10-28 and 2026-11-01. The present ones were
-rebuilt on 2026-12-19 for the state snapshots; on each platform a C program stepping the former and the new library
+rebuilt on 2026-12-19 for the state snapshots (and on 2026-12-24, which changed only createWithStates); on each platform a C program stepping the former and the new library
 with the same inputs gets the same outputs, every bit at every step, so those results stand.
 </p>
 <h4>Building the libraries</h4>

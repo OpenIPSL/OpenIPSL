@@ -16,20 +16,20 @@ exported for other hosts).
 
 | File | Size (bytes) | SHA-256 |
 |---|---|---|
-| `win64/SCRX9.dll` | 159,232 | `bde9cc1d917838222abea93e745c0cf7c9c32165f3af6f8f4499a6519ba4cf6f` |
+| `win64/SCRX9.dll` | 159,232 | `64fdadfdb4f9ac5ef844a2b39e2ed54e6ff2c2bcda74e8b58b70d4b5f40ff84d` |
 | `win64/SCRX9.lib` | 4,716 | `b269c8667a24ddb3c093f3349195f57f38d7ddc4f41084aef0b1683ec56949de` |
-| `win64/GFM_GFL_IBR.dll` | 187,904 | `8e4be98852ae6072dff76ecb9bad27b68220cf33a1fd79e867546cf5817296c3` |
+| `win64/GFM_GFL_IBR.dll` | 187,904 | `1211ab46825a533f17c8d8f51cd037b6a378111794c805be5d2109aea0e375ae` |
 | `win64/GFM_GFL_IBR.lib` | 5,142 | `43db44b8c749a7a01e0cc8475f9d4fdcb11fae82b74b0d835252702d515a1dd3` |
-| `linux64/libSCRX9.so` | 38,792 | `ffe5797a3030defc2fa847921ce84a94b5007cb3a04a2d488caf5782373492f4` |
-| `linux64/libGFM_GFL_IBR.so` | 49,824 | `860957cbbc38e125638b2302010c50f8e55166b7b3ad8b94aad4a3456d618029` |
-| `aarch64-linux/libSCRX9.so` | 72,536 | `904dbf316b183f5bc8d4c4576c5f182a82881e1a4e8acff20e862177412fcc0e` |
-| `aarch64-linux/libGFM_GFL_IBR.so` | 75,368 | `2ad2e0d9bd930ef7542a41bc591f85f1998df3c04c4e2d168772627e9bee6e5f` |
-| `aarch64-darwin/libSCRX9.a` | 27,040 | `d6ae91f511e6a0e658e27c43cdd21e2c8e4e22fe28917dafaac6d19614a01281` |
-| `aarch64-darwin/libGFM_GFL_IBR.a` | 39,496 | `bc0535bb8b5b697515f665cbde04ce44f37a90c00f51d6b02309aecdf167f117` |
-| `arm64-darwin/libSCRX9.a` | 27,040 | `d6ae91f511e6a0e658e27c43cdd21e2c8e4e22fe28917dafaac6d19614a01281` |
-| `arm64-darwin/libGFM_GFL_IBR.a` | 39,496 | `bc0535bb8b5b697515f665cbde04ce44f37a90c00f51d6b02309aecdf167f117` |
+| `linux64/libSCRX9.so` | 38,792 | `9be93fffd0a28e23eca573b2ee34215c91f0f657c042933bbad864708dc477b2` |
+| `linux64/libGFM_GFL_IBR.so` | 49,824 | `c446039f9ee7b94d460c5855bff3aeb6e710adfb8e484eb3f3d56fed9723941a` |
+| `aarch64-linux/libSCRX9.so` | 72,536 | `d0c41a5b5a4e007eb2281667e712afbf46083d56c20a73891a7bdec5005dd014` |
+| `aarch64-linux/libGFM_GFL_IBR.so` | 75,368 | `fdb8a937f6f30930b81f53fe0c6fd3efd5006a94073b5c4559ef8b433689f98d` |
+| `aarch64-darwin/libSCRX9.a` | 27,048 | `3340cf358319f6540d4efbe46f76a740471c2a35b6efcd3895738037697e3941` |
+| `aarch64-darwin/libGFM_GFL_IBR.a` | 39,504 | `e0953947c23eff523c1adefee0b6c4a049243d1db0cb632f9d5648dec228809f` |
+| `arm64-darwin/libSCRX9.a` | 27,048 | `3340cf358319f6540d4efbe46f76a740471c2a35b6efcd3895738037697e3941` |
+| `arm64-darwin/libGFM_GFL_IBR.a` | 39,504 | `e0953947c23eff523c1adefee0b6c4a049243d1db0cb632f9d5648dec228809f` |
 
-## Provenance (all twelve files built on 2026-12-19)
+## Provenance (all twelve files built on 2026-12-24)
 
 `win64` (MSVC):
 
@@ -94,13 +94,15 @@ exported for other hosts).
   dylibs: `../C-Sources/IEEE_CIGRE/README.md`, section "Building". A second build folder gave bit-identical
   archives.
 
-`ctest` ran seven tests against these libraries on each of the three Windows and Linux machines (2026-12-19), all
+`ctest` ran seven tests against these libraries on each of the three Windows and Linux machines (2026-12-24), all
 passed: `adapter_test_SCRX9` (77 checks), `adapter_test_GFM_GFL_IBR` (82), `layout_test_SCRX9` (27),
 `layout_test_GFM_GFL_IBR` (76), `two_libraries_test` linked in both orders (14 each) and `states_test` (21); on
 the Mac nine, the same plus `two_archives_test` in both orders (14 each). The sources also build and pass the six
 tests of then with OpenModelica's MinGW-w64 gcc 16.1.0 (not shipped; checked with the sources of 2026-10-25).
 
-Rebuilt on 2026-12-19 because the adapter gained three functions for state snapshots (`getStates`, `setStates`,
+Rebuilt on 2026-12-24, with the same tool chains, because `createWithStates` takes its count of states as `size_t`
+(the wrappers pass `size(initialStates, 1)`); nothing else changed, and on each machine two build folders gave
+bit-identical files. Rebuilt on 2026-12-19 because the adapter gained three functions for state snapshots (`getStates`, `setStates`,
 `createWithStates`; see `../C-Sources/IEEE_CIGRE/README.md`). The model code and the six earlier adapter functions
 are unchanged. On each of the four machines, a C program linked once against the libraries of 2026-10-28 (win64,
 linux64) and 2026-11-01 (ARM) and once against the new ones, stepping both with identical inputs, gave identical

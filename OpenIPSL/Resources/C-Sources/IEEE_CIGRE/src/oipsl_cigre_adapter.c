@@ -481,7 +481,7 @@ static void oipsl_destroy(OipslCigre* a)
     oipsl_release(a);
 }
 
-/* A count argument of the snapshot functions (an int: the Modelica wrappers pass it from an Integer input) as a
+/* An int count argument of the snapshot functions (the Modelica wrappers pass it from an Integer input) as a
    size_t; a negative count becomes a size that no model has, so that the size checks refuse it */
 static size_t oipsl_size(int n)
 {
@@ -510,8 +510,8 @@ static int oipsl_writeStates(OipslCigre* a, const double* states, size_t nStates
     char text[OIPSL_MESSAGE_SIZE];
     if ((nStates != nAll) || ((nStates > 0) && (states == NULL))) {
         snprintf(text, sizeof(text),
-                 "%s received %lu states; the model has %lu (%ld double, %ld float, %ld int)%s", origin,
-                 (unsigned long)nStates, (unsigned long)nAll, (long)info->NumDoubleStates,
+                 "%s received %llu states; the model has %llu (%ld double, %ld float, %ld int)%s", origin,
+                 (unsigned long long)nStates, (unsigned long long)nAll, (long)info->NumDoubleStates,
                  (long)info->NumFloatStates, (long)info->NumIntStates,
                  ((nStates > 0) && (states == NULL)) ? ", and a NULL array" : "");
         oipsl_message(a, (a->instance != NULL) ? a->instance->Time : 0.0, "size mismatch", text);
@@ -700,14 +700,14 @@ IEEE_CIGRE_EXPORT void* IEEE_CIGRE_CALL OIPSL_FUNCTION(_oipsl_create)(const doub
 
 IEEE_CIGRE_EXPORT void* IEEE_CIGRE_CALL OIPSL_FUNCTION(_oipsl_createWithStates)(
     const double* parameters, int nParameters, const double* initialInputs, int nInputs,
-    const double* initialOutputs, int nOutputs, int simToolMode, const double* states, int nStates)
+    const double* initialOutputs, int nOutputs, int simToolMode, const double* states, size_t nStates)
 {
     OipslCigre* a = oipsl_create(parameters, oipsl_size(nParameters), initialInputs, oipsl_size(nInputs),
                                  initialOutputs, oipsl_size(nOutputs), simToolMode);
     if ((a == NULL) || (nStates == 0)) {
         return a;
     }
-    if (oipsl_writeStates(a, states, oipsl_size(nStates), "createWithStates") != OIPSL_STATUS_OK) {
+    if (oipsl_writeStates(a, states, nStates, "createWithStates") != OIPSL_STATUS_OK) {
         oipsl_destroy(a);
         return NULL;
     }

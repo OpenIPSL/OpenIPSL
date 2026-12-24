@@ -72,7 +72,7 @@ Modeler 15.0 on Windows 11 and, with the shipped <code>linux64</code> libraries,
 (2026-10-25). On 64-bit ARM the tests were run with System Modeler 15.0 and OpenModelica 1.27.1 (built from source on
 the Mac) on macOS with Apple M2 Pro (2026-10-31 and 2026-11-01), and with OpenModelica 1.27.2 on a Raspberry Pi 400
 (2026-11-01); both reproduce the x86-64 results to the print floor of the result files. Those runs used the libraries
-of 2026-10-28 and 2026-11-01; the present ones, rebuilt on 2026-12-19 for the state snapshots, give the same DLL
+of 2026-10-28 and 2026-11-01; the present ones, rebuilt on 2026-12-19 for the state snapshots (and on 2026-12-24, which changed only createWithStates), give the same DLL
 outputs bit for bit on each platform. Dymola is not available for these platforms. System Modeler asks once to
 trust the external functions of the library; the README explains this
 and how each tool finds the library.

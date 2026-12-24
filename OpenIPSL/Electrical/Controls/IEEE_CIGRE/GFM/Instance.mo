@@ -11,9 +11,8 @@ class Instance "Handle to one instance of the GFM_GFL_IBR DLL (IEEE/CIGRE DLL mo
     input Integer nParameters = size(parameters, 1) "Number of parameters, passed to C as int (leave the default)";
     input Integer nInputs = size(initialInputs, 1) "Number of initial inputs, passed to C as int (leave the default)";
     input Integer nOutputs = size(initialOutputs, 1) "Number of initial outputs, passed to C as int (leave the default)";
-    input Integer nStates = size(initialStates, 1) "Number of initial states, passed to C as int (leave the default)";
     output Instance dll "Opaque handle; the adapter returns NULL when the DLL refuses the data and writes the reason to the standard error stream";
-    external "C" dll = GFM_GFL_IBR_oipsl_createWithStates(parameters, nParameters, initialInputs, nInputs, initialOutputs, nOutputs, simToolMode, initialStates, nStates)
+    external "C" dll = GFM_GFL_IBR_oipsl_createWithStates(parameters, nParameters, initialInputs, nInputs, initialOutputs, nOutputs, simToolMode, initialStates, size(initialStates, 1))
       annotation (Library="GFM_GFL_IBR", LibraryDirectory="modelica://OpenIPSL/Resources/Library");
     annotation (Documentation(info="<html>
 <p>
@@ -32,13 +31,15 @@ length than the number of states makes the adapter refuse the instance: it retur
 standard error stream.
 </p>
 <p>
-The four counts are <code>Integer</code> inputs whose defaults are the sizes of the arrays. The Modelica Language
-Specification 3.6, section 12.9.1.1, passes an <code>Integer</code> to C as <code>int</code>, the type the adapter
-declares for them, while an argument written as <code>size(&hellip;)</code> would be passed as <code>size_t</code>. System
-Modeler 15.0 passes the <code>size(&hellip;)</code> of an array declared with a fixed size, such as
-<code>parameters[41]</code>, as <code>int</code> instead (an array declared <code>[:]</code> gets <code>size_t</code>);
-on Windows x64 the later of the nine arguments are 8-byte stack slots, and a <code>size_t</code> count
-would read an undefined upper half. <code>Integer</code> counts are <code>int</code> in every tool.
+The counts of the three fixed-size arrays are <code>Integer</code> inputs whose defaults are the sizes of the arrays.
+The Modelica Language Specification 3.6, section 12.9.1.1, passes an <code>Integer</code> to C as <code>int</code>, the
+type the adapter declares for them, while an argument written as <code>size(&hellip;)</code> is passed as
+<code>size_t</code>. System Modeler 15.0 passes the <code>size(&hellip;)</code> of an array declared with a fixed size,
+such as <code>parameters[41]</code>, as <code>int</code> instead; on Windows x64 the later of the nine arguments are
+8-byte stack slots, and a <code>size_t</code> count would read an undefined upper half. <code>Integer</code> counts are
+<code>int</code> in every tool. The count of <code>initialStates</code>, declared <code>[:]</code>, is passed as
+<code>size(initialStates, 1)</code>, which every tool passes as <code>size_t</code>, the type the adapter declares for
+it: it is taken from the vector itself, so that no call can pass another count.
 </p>
 </html>"));
   end constructor;

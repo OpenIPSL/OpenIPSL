@@ -615,23 +615,26 @@ def gen_instance(m):
         create = "createWithStates"
         states_in += ('    input Integer nParameters = size(parameters, 1) "Number of parameters, passed to C as int (leave the default)";\n'
                       '    input Integer nInputs = size(initialInputs, 1) "Number of initial inputs, passed to C as int (leave the default)";\n'
-                      '    input Integer nOutputs = size(initialOutputs, 1) "Number of initial outputs, passed to C as int (leave the default)";\n'
-                      '    input Integer nStates = size(initialStates, 1) "Number of initial states, passed to C as int (leave the default)";\n')
+                      '    input Integer nOutputs = size(initialOutputs, 1) "Number of initial outputs, passed to C as int (leave the default)";\n')
         counts = ("parameters, nParameters, initialInputs, nInputs, initialOutputs, nOutputs, simToolMode, initialStates, "
-                  "nStates")
+                  "size(initialStates, 1)")
         states_args = ""
         states_doc = ("<p>\nIf <code>initialStates</code> is not empty, the adapter then writes it into the state arrays, "
                       "before the first <code>Model_Outputs</code>, so that the instance continues an earlier run instead "
                       "of starting from <code>Model_Initialize</code> (a state snapshot, see the block). A vector of "
                       "another length than the %d states makes the adapter refuse the instance: it returns NULL and "
                       "writes the reason to the standard error stream.\n</p>\n"
-                      "<p>\nThe four counts are <code>Integer</code> inputs whose defaults are the sizes of the arrays. The "
-                      "Modelica Language Specification 3.6, section 12.9.1.1, passes an <code>Integer</code> to C as "
-                      "<code>int</code>, the type the adapter declares for them, while an argument written as "
-                      "<code>size(&hellip;)</code> would be passed as <code>size_t</code>. System Modeler 15.0 passes the "
-                      "<code>size(&hellip;)</code> of an array declared with a fixed size as <code>int</code> instead; on "
-                      "Windows x64 the later of the nine arguments are 8-byte stack slots, and a <code>size_t</code> count "
-                      "would read an undefined upper half. <code>Integer</code> counts are <code>int</code> in every tool.\n</p>\n"
+                      "<p>\nThe counts of the three fixed-size arrays are <code>Integer</code> inputs whose defaults are the "
+                      "sizes of the arrays. The Modelica Language Specification 3.6, section 12.9.1.1, passes an "
+                      "<code>Integer</code> to C as <code>int</code>, the type the adapter declares for them, while an "
+                      "argument written as <code>size(&hellip;)</code> is passed as <code>size_t</code>. System Modeler "
+                      "15.0 passes the <code>size(&hellip;)</code> of an array declared with a fixed size as "
+                      "<code>int</code> instead; on Windows x64 the later of the nine arguments are 8-byte stack slots, "
+                      "and a <code>size_t</code> count would read an undefined upper half. <code>Integer</code> counts "
+                      "are <code>int</code> in every tool. The count of <code>initialStates</code>, declared "
+                      "<code>[:]</code>, is passed as <code>size(initialStates, 1)</code>, which every tool passes as "
+                      "<code>size_t</code>, the type the adapter declares for it: it is taken from the vector itself, so "
+                      "that no call can pass another count.\n</p>\n"
                       % m.nx)
         title = ", optionally write the DLL states of an earlier run"
     else:

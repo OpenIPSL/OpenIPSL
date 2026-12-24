@@ -54,16 +54,18 @@ and were not affected). `test/two_libraries_test.c` checks this on every platfor
 | `int P_oipsl_status(void* obj)` | status of the last call (codes as for `step`; -1 for NULL) |
 | `int P_oipsl_getStates(void* obj, double* states, int nStates)` | copies the state arrays as doubles: the `NumDoubleStates` double states, then the `NumFloatStates` float states, then the `NumIntStates` int states; `nStates` must be their sum. After a step these are the states the next step starts from. Returns 0, -1 for a NULL object, -2 for a size mismatch (the array is then zeroed); the status of `obj` is not changed |
 | `int P_oipsl_setStates(void* obj, const double* states, int nStates)` | writes them back (same order and size); int states are rounded to the nearest integer and saturated, with a warning if a value changes, float states rounded to float. Returns as `getStates`; nothing is written on a size mismatch |
-| `void* P_oipsl_createWithStates(<the 7 arguments of create>, const double* states, int nStates)` | `create`, then `setStates` after `Model_Initialize` and before the first `Model_Outputs`. `nStates` = 0 is exactly `create` (`states` may be NULL); any other number that is not the number of states gives NULL, after `Model_Terminate`, so that a wrong snapshot never starts silently from `Model_Initialize` |
+| `void* P_oipsl_createWithStates(<the 7 arguments of create, with int counts>, const double* states, size_t nStates)` | `create`, then `setStates` after `Model_Initialize` and before the first `Model_Outputs`. `nStates` = 0 is exactly `create` (`states` may be NULL); any other number that is not the number of states gives NULL, after `Model_Terminate`, so that a wrong snapshot never starts silently from `Model_Initialize` |
 
-The counts of `create` and `step` are `size_t`: the wrappers pass `size(a, 1)`, which the Modelica Language
-Specification 3.6, section 12.9.1.1, maps to `size_t` in an external call. The counts of the three snapshot
-functions (all four of `createWithStates`) are `int`: the wrappers pass them from `Integer` inputs whose defaults
-are the array sizes, and section 12.9.1.1 maps an `Integer` to `int`. System Modeler 15.0 passes the `size(...)` of an
-array declared with a fixed size, such as `parameters[41]`, as `int` instead (an array declared `[:]` or `[n]`, as
-in `step`, gets `size_t`). With a `size_t`
-count of `createWithStates`, whose later arguments are 8-byte stack slots on Windows x64, the adapter read an
-undefined upper half and refused every instance as a size mismatch; `Integer` counts are `int` in every tool. A negative `int` count is a size mismatch.
+The counts of `create` and `step`, and the `nStates` of `createWithStates`, are `size_t`: the wrappers pass
+`size(a, 1)`, which the Modelica Language Specification 3.6, section 12.9.1.1, maps to `size_t` in an external call.
+The `nStates` of `getStates` and `setStates` and the other three counts of `createWithStates` are `int`: the
+wrappers pass them from `Integer` inputs whose defaults are the array sizes, and section 12.9.1.1 maps an `Integer`
+to `int`. System Modeler 15.0 passes the `size(...)` of an array declared with a fixed size, such as
+`parameters[41]`, as `int` instead (an array declared `[:]` or `[n]`, as in `step`, gets `size_t`). With a `size_t`
+count for `parameters[41]` in `createWithStates`, whose later arguments are 8-byte stack slots on Windows x64, the
+adapter read an undefined upper half and refused every instance as a size mismatch; `Integer` counts are `int` in
+every tool. The states are declared `[:]`, so their count is `size(initialStates, 1)`, taken from the array itself:
+a caller cannot pass a count that differs from the array. A negative `int` count is a size mismatch.
 
 The adapter reports only through return codes and the standard error stream (one line per distinct message,
 with the library name, the model name and the time): `LastErrorMessage`, `LastGeneralMessage`, size
@@ -227,17 +229,20 @@ Raspberry Pi OS); 8 of 8 with Apple clang 21.0.0 on macOS 27.2 (Apple M2 Pro), t
 `two_archives_test` (the two static archives in one program, both link orders, 14 checks each). On 2026-12-19,
 with the state snapshots: 7 of 7 with MSVC 19.52 (Windows), gcc 15.2.0 (Ubuntu 26.04 under WSL2) and gcc 14.2.0
 (Raspberry Pi 400), 9 of 9 with Apple clang 21.0.0 (macOS 27.3); `adapter_test` 77 (SCRX9) and 82
-(GFM_GFL_IBR) checks, `states_test` 21, the others as before.
+(GFM_GFL_IBR) checks, `states_test` 21, the others as before. The same on 2026-12-24, after `createWithStates` took its count of states
+as `size_t`.
 
 ## Shipped binaries
 
-Built on 2026-12-19, after the adapter gained the state snapshots, on four machines: `win64` with
+Built on 2026-12-24, after `createWithStates` took its count of states as `size_t` (the state snapshots came on
+2026-12-19), on four machines: `win64` with
 `build_win64.bat` (Visual Studio Community 2026 18.13.1), `linux64` with `build_linux64.sh` (gcc 15.2.0, Ubuntu
 26.04.1 under WSL2), `aarch64-linux` with `build_linux64.sh` (gcc 14.2.0, Raspberry Pi 400, 64-bit Raspberry Pi
 OS, Debian 13), `aarch64-darwin` and `arm64-darwin` (the same two archives) with the four CMake commands above
 (Apple clang 21.0.0, Xcode 27.3, macOS SDK 27.3, Mac mini with Apple M2 Pro, macOS 27.3). The model code is
-unchanged, and on every machine the new libraries give the same outputs as the ones they replace, every bit at
-every step (SCRX9 1201 steps, GFM_GFL_IBR 100 001 steps in PLL and in droop mode, a C program linked against each);
+unchanged. For the libraries of 2026-12-19, on every machine, a C program linked against the former and the new
+libraries got the same outputs, every bit at every step (SCRX9 1201 steps, GFM_GFL_IBR 100 001 steps in PLL and in
+droop mode); the rebuild of 2026-12-24 changed only `createWithStates` and its message;
 details, sizes and the tool lookups are in `../../Library/README.md`.
 Every build is reproducible with its tool chain: two build folders gave bit-identical DLLs, import libraries,
 shared objects and archives on each machine. A newer Visual Studio or Windows SDK gives DLLs that differ in a few
@@ -248,16 +253,16 @@ explains why.
 
 | File | Built with | SHA-256 |
 |---|---|---|
-| `win64/SCRX9.dll` | MSVC 19.52.37032 x64, `/MT /Brepro` | `bde9cc1d917838222abea93e745c0cf7c9c32165f3af6f8f4499a6519ba4cf6f` |
+| `win64/SCRX9.dll` | MSVC 19.52.37032 x64, `/MT /Brepro` | `64fdadfdb4f9ac5ef844a2b39e2ed54e6ff2c2bcda74e8b58b70d4b5f40ff84d` |
 | `win64/SCRX9.lib` | (import library) | `b269c8667a24ddb3c093f3349195f57f38d7ddc4f41084aef0b1683ec56949de` |
-| `win64/GFM_GFL_IBR.dll` | MSVC 19.52.37032 x64, `/MT /Brepro` | `8e4be98852ae6072dff76ecb9bad27b68220cf33a1fd79e867546cf5817296c3` |
+| `win64/GFM_GFL_IBR.dll` | MSVC 19.52.37032 x64, `/MT /Brepro` | `1211ab46825a533f17c8d8f51cd037b6a378111794c805be5d2109aea0e375ae` |
 | `win64/GFM_GFL_IBR.lib` | (import library) | `43db44b8c749a7a01e0cc8475f9d4fdcb11fae82b74b0d835252702d515a1dd3` |
-| `linux64/libSCRX9.so` | gcc 15.2.0, `-Wl,-Bsymbolic`, Ubuntu 26.04.1 (WSL2), glibc 2.43 | `ffe5797a3030defc2fa847921ce84a94b5007cb3a04a2d488caf5782373492f4` |
-| `linux64/libGFM_GFL_IBR.so` | gcc 15.2.0, `-Wl,-Bsymbolic`, Ubuntu 26.04.1 (WSL2), glibc 2.43 | `860957cbbc38e125638b2302010c50f8e55166b7b3ad8b94aad4a3456d618029` |
-| `aarch64-linux/libSCRX9.so` | gcc 14.2.0, `-Wl,-Bsymbolic`, Raspberry Pi OS 64-bit (Debian 13), glibc 2.41 | `904dbf316b183f5bc8d4c4576c5f182a82881e1a4e8acff20e862177412fcc0e` |
-| `aarch64-linux/libGFM_GFL_IBR.so` | gcc 14.2.0, `-Wl,-Bsymbolic`, Raspberry Pi OS 64-bit (Debian 13), glibc 2.41 | `2ad2e0d9bd930ef7542a41bc591f85f1998df3c04c4e2d168772627e9bee6e5f` |
-| `aarch64-darwin/libSCRX9.a`, `arm64-darwin/libSCRX9.a` | Apple clang 21.0.0, static archive, macOS 11.0 and later | `d6ae91f511e6a0e658e27c43cdd21e2c8e4e22fe28917dafaac6d19614a01281` |
-| `aarch64-darwin/libGFM_GFL_IBR.a`, `arm64-darwin/libGFM_GFL_IBR.a` | Apple clang 21.0.0, static archive, macOS 11.0 and later | `bc0535bb8b5b697515f665cbde04ce44f37a90c00f51d6b02309aecdf167f117` |
+| `linux64/libSCRX9.so` | gcc 15.2.0, `-Wl,-Bsymbolic`, Ubuntu 26.04.1 (WSL2), glibc 2.43 | `9be93fffd0a28e23eca573b2ee34215c91f0f657c042933bbad864708dc477b2` |
+| `linux64/libGFM_GFL_IBR.so` | gcc 15.2.0, `-Wl,-Bsymbolic`, Ubuntu 26.04.1 (WSL2), glibc 2.43 | `c446039f9ee7b94d460c5855bff3aeb6e710adfb8e484eb3f3d56fed9723941a` |
+| `aarch64-linux/libSCRX9.so` | gcc 14.2.0, `-Wl,-Bsymbolic`, Raspberry Pi OS 64-bit (Debian 13), glibc 2.41 | `d0c41a5b5a4e007eb2281667e712afbf46083d56c20a73891a7bdec5005dd014` |
+| `aarch64-linux/libGFM_GFL_IBR.so` | gcc 14.2.0, `-Wl,-Bsymbolic`, Raspberry Pi OS 64-bit (Debian 13), glibc 2.41 | `fdb8a937f6f30930b81f53fe0c6fd3efd5006a94073b5c4559ef8b433689f98d` |
+| `aarch64-darwin/libSCRX9.a`, `arm64-darwin/libSCRX9.a` | Apple clang 21.0.0, static archive, macOS 11.0 and later | `3340cf358319f6540d4efbe46f76a740471c2a35b6efcd3895738037697e3941` |
+| `aarch64-darwin/libGFM_GFL_IBR.a`, `arm64-darwin/libGFM_GFL_IBR.a` | Apple clang 21.0.0, static archive, macOS 11.0 and later | `e0953947c23eff523c1adefee0b6c4a049243d1db0cb632f9d5648dec228809f` |
 
 After a rebuild, update both tables (here and in `../../Library/README.md`).
 

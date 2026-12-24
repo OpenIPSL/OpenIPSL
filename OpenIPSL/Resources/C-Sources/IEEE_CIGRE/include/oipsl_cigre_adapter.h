@@ -39,12 +39,15 @@ State snapshots (a run continued from the DLL states of an earlier run, instead 
          exactly create (states may then be NULL). Any other nStates that differs from the number of states
          gives NULL, after Model_Terminate, so that a wrong snapshot never starts silently from Model_Initialize.
 
-The counts of create and step (nParameters, nInputs, nOutputs) are size_t: the Modelica wrappers pass size() of
-an array, which the Modelica Language Specification 3.6, section 12.9.1.1, maps to size_t. The count nStates
-of the three snapshot functions, and the counts of createWithStates, are int: the wrappers pass them from
-Integer inputs (default size() of the array), which section 12.9.1.1 maps to int. System Modeler 15.0 passes the
-size() of an array declared with a fixed size as int instead, which a size_t parameter of createWithStates
-read with an undefined upper half on Windows x64 (stack slots); an Integer is int in every tool. A negative int count is a size mismatch.
+The counts of create and step (nParameters, nInputs, nOutputs) and the nStates of createWithStates are size_t:
+the Modelica wrappers pass size() of an array, which the Modelica Language Specification 3.6, section 12.9.1.1,
+maps to size_t. The nStates of getStates and setStates and the other three counts of createWithStates are int:
+the wrappers pass them from Integer inputs (default size() of the array), which section 12.9.1.1 maps to int.
+System Modeler 15.0 passes the size() of an array declared with a fixed size, such as parameters[41], as int
+instead, which a size_t parameter of createWithStates read with an undefined upper half on Windows x64 (stack
+slots); an Integer is int in every tool. The states of createWithStates are declared [:], whose size() every tool
+passes as size_t, so their count is taken from the array itself and a caller cannot pass another. A negative int
+count is a size mismatch.
 
 Messages (LastErrorMessage, LastGeneralMessage, size mismatches, parameters outside their Min/Max) are
 written to stderr with the model name and the time, each distinct text once in a row. Before every call of
@@ -129,7 +132,7 @@ IEEE_CIGRE_EXPORT int IEEE_CIGRE_CALL OIPSL_FUNCTION(_oipsl_getStates)(void* obj
 IEEE_CIGRE_EXPORT int IEEE_CIGRE_CALL OIPSL_FUNCTION(_oipsl_setStates)(void* obj, const double* states, int nStates);
 IEEE_CIGRE_EXPORT void* IEEE_CIGRE_CALL OIPSL_FUNCTION(_oipsl_createWithStates)(
     const double* parameters, int nParameters, const double* initialInputs, int nInputs,
-    const double* initialOutputs, int nOutputs, int simToolMode, const double* states, int nStates);
+    const double* initialOutputs, int nOutputs, int simToolMode, const double* states, size_t nStates);
 
 #ifdef __cplusplus
 }
