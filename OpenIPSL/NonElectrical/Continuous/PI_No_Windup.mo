@@ -64,7 +64,9 @@ equation
 state <code>x</code> and the proportional part, limited to <code>V_RMIN &le; y &le; V_RMAX</code>.</p>
 <p>The integral state moves at the rate <code>K_I*u</code> while the sum is within the limits, and whenever the input
 drives the sum back towards them. Beyond a limit an outward rate falls linearly to zero over a band of width
-<code>T_aw*|K_I*u|</code>: the state is held there, and it is released as soon as the input changes sign. When the
+<code>T_aw*|K_I*u|</code>: the state is held there, and it is released as soon as the rate <code>K_I*u</code> points
+back towards the limits at the sum the input then gives. An input that changes sign so far that the sum lands beyond
+the other limit gives an outward rate there too: the output moves to that limit and the state stays held. When the
 proportional part takes the sum back inside while the input still drives it out, the state follows the limit and the
 output stays on it, as long as the rate <code>K_I*u</code> keeps up.</p>
 <p>The rate is a continuous function of the state and the input, so the anti-windup has no switch of its own; only the

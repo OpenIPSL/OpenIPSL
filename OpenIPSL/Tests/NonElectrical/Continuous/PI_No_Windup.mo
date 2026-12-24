@@ -49,10 +49,11 @@ at 0 until the input becomes -0.25 at 2 s, falls at 0.25 per second from then on
 output reaches the lower limit.</li>
 <li><code>followLimit</code>: the input rises to 2 and falls from 2 s on with a time constant of 5 s. From about 1.1 s on
 the output stays on the upper limit; from about 5.6 s on the state makes up for the falling proportional part, and it
-ends at <code>1 - fallingInput.y</code>, 0.596.</li>
-<li><code>followLimitPID</code>: the same with a derivative part; the state ends at 0.604.</li>
+ends at <code>1 - fallingInput.y</code>, 0.5962.</li>
+<li><code>followLimitPID</code>: the same with a derivative part; the state ends at 0.6044.</li>
 </ul>
-<p>Other end values show that a state winds up at a limit or is not released from it; a run that does not finish shows a
-hold that goes on and off without end.</p>
+<p>These end values are those of an ideal hold, to four digits. The taper of the blocks (<code>T_aw</code> = 1e-4 s)
+keeps the states 2.5e-5 to 4.6e-5 from them. A state more than 1e-3 from them winds up at a limit or is not released
+from it; a run that does not finish shows a hold that goes on and off without end.</p>
 </html>"));
 end PI_No_Windup;
