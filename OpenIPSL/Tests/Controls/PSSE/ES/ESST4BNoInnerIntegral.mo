@@ -28,9 +28,11 @@ regulator then supplies the whole input of the inner loop. A constant offset in 
 but the regulator starts further from its limit <code>V_RMAX</code>, and the fault reaches that limit at another field
 voltage.</p>
 <p>The same case in PSS/E 36.2.1 (step 0.25 ms) starts with a regulator integral part of 0.142935 pu and an inner one of 0.
-With the fault at PSS/E's switching instants, Dymola, OpenModelica and System Modeler differ from it by at most 1.0e-3 pu in the
-field voltage, which moves over 11 pu, and by 1.0e-5 pu in the terminal voltage, with 3 ms around each switching instant
-left out. With an offset in the inner loop the differences are 1.8 pu and 0.018 pu.</p>
+With the fault at PSS/E's switching instants, one step after the times of this test (applied at 2.00025 s and cleared at
+2.15025 s, <code>pwFault(t1=2.00025, t2=2.15025)</code>), Dymola, OpenModelica and System Modeler differ from it by at most 1.0e-3 pu
+in the field voltage, which moves over about 10.8 pu, and by 1.0e-5 pu in the terminal voltage, with 3 ms around each switching instant
+left out. With the fault at the times of this test, 2 s and 2.15 s, the difference in the field voltage is 6.7e-2 pu. With an offset in the
+inner loop the differences are 1.8 pu and 0.018 pu.</p>
 <h4>What to plot</h4>
 <p>The integral parts <code>eSST4B.VR1.y</code> and <code>eSST4B.VM1.y</code>, the field voltage <code>eSST4B.EFD</code> and the
 terminal voltage <code>GEN1.v</code>.</p>
