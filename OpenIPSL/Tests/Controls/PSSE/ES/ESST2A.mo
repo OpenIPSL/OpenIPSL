@@ -65,8 +65,8 @@ default data of the model. The limiter inputs <code>VUEL</code> and <code>VOEL</
 start from the same field voltage (1.32748 pu) and regulator output (1.59802 pu) as PSS/E. Through the fault they differ
 from it by at most 3.6e-3 pu in the field voltage, which moves over 2.1 pu, and 5.3e-4 pu in the terminal voltage. These
 differences are taken at PSS/E's output points, every 1 ms, with 3 ms around each switching instant left out, and with the
-Modelica results also stored every 1 ms. With a coarser output interval, interpolating between stored points near the
-switching instants makes them larger, by an amount that depends on the tool.</p>
+Modelica results also stored every 1 ms. A coarser output interval changes them through the interpolation between
+stored points near the switching instants, by an amount that depends on the signal and the tool.</p>
 <p>The machine base equals the system base here, so the test does not show on which base the exciter reads the machine's
 current.</p>
 <h4>What to plot</h4>

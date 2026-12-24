@@ -225,7 +225,7 @@ solver and no equation changes. With <code>T_A &gt; 0</code> the initial value o
 the lag, which the initial equation <code>state = y_start</code> sets to <code>VA0</code>; with <code>T_A = 0</code>
 it is <code>K_A</code> times the input, both within the limits of the block. The solution of the model stays the
 same, but a tool can reach it along another path, so its results can still differ by its numerical error: in the
-library's models that use <code>ESST2A</code>, its test, CampusA's <code>GUnitTest.STG1</code> and
+three simulated models that use <code>ESST2A</code>, its test, CampusA's <code>GUnitTest.STG1</code> and
 <code>CampusGridA</code>, the results of Dymola 2026x and OpenModelica 1.27.1 did not move.</p></td>
 </tr>
 <tr>
