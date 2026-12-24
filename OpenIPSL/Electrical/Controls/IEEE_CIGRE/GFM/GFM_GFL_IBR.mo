@@ -8,6 +8,8 @@ model GFM_GFL_IBR "Three-phase EMT inverter driven by the EPRI GFM-GFL-IBR-PWM r
     annotation (choicesAllMatching=true, Placement(transformation(extent={{-60,74},{-40,94}})));
   parameter OpenIPSL.Types.ActivePower P_0=0 "Active power output at time zero; seeds the power states of the DLL model" annotation (Dialog(group="Initialization"));
   parameter OpenIPSL.Types.ReactivePower Q_0=0 "Reactive power output at time zero; seeds the power states of the DLL model" annotation (Dialog(group="Initialization"));
+  parameter Real x_start[:]=fill(0.0, 0) "DLL states to continue from (36 values of x from an earlier run, taken just before the DLL call at the start time); empty: start from Model_Initialize" annotation (Dialog(group="Initialization"));
+  parameter Boolean statesOutput=false "= true to record the DLL states in x after every DLL call, for a later x_start" annotation (Evaluate=true, Dialog(group="Initialization"));
   final parameter Modelica.Units.SI.Time Ts=Functions.sampleTime() "Base sample time of the DLL (FixedStepBaseSampleTime), read from the library";
   final parameter Real dllParameterVector[41]={dllParameters.Vbase/1e3,dllParameters.Sbase/1e6,dllParameters.Vdcbase/1e3,
     dllParameters.KpI,dllParameters.KiI,dllParameters.Wtype,dllParameters.KpPLL,dllParameters.KiPLL,dllParameters.del_f_limit,
@@ -19,9 +21,10 @@ model GFM_GFL_IBR "Three-phase EMT inverter driven by the EPRI GFM-GFL-IBR-PWM r
     dllParameters.Rchoke,dllParameters.Lchoke,dllParameters.Cfilt,dllParameters.Rdamp} "The 41 DLL parameters in ParametersInfo order and DLL units (kV, MVA)";
   final parameter Real initialInputs[12]={0,0,0,0,0,0,0,0,0,P_0/1e6,Q_0/1e6,1} "DLL inputs at time zero: Va, Vb, Vc (kV), Ia, Ib, Ic, IaL1, IbL1, IcL1 (kA), Pref (MW), Qref (Mvar), Vref (pu)";
   final parameter Real initialOutputs[12]={0,0,0,0,0,0,0,0,0,0,P_0/1e6,Q_0/1e6} "DLL outputs at time zero: Ea, Eb, Ec (kV), Idref, Id, Iqref, Iq, Vd, Vq (pu), Freq_pll (Hz), Pout (MW), Qout (Mvar)";
-  Instance dll=Instance(dllParameterVector, initialInputs, initialOutputs, 1) "DLL instance (SimTool_EMT_RMS_Mode = 1, EMT)";
+  Instance dll=Instance(dllParameterVector, initialInputs, initialOutputs, 1, x_start) "DLL instance (SimTool_EMT_RMS_Mode = 1, EMT)";
   discrete Real out[12](start=initialOutputs, each fixed=true) "DLL outputs held between samples: Ea, Eb, Ec (kV), Idref, Id, Iqref, Iq, Vd, Vq (pu), Freq_pll (Hz), Pout (MW), Qout (Mvar)";
   Integer status(start=0, fixed=true) "Return code of the last DLL step: 0 ok, 1 message, 2 error, -1 no instance, -2 size mismatch";
+  discrete Real x[if statesOutput then 36 else 0] "DLL states after the latest DLL call, i.e. the states the next call starts from (only with statesOutput = true)";
 
   Modelica.Electrical.Analog.Basic.Resistor resistor(R=r_l) "Filter resistance, phase C"
     annotation (Placement(transformation(extent={{-30,4},{-18,16}})));
@@ -118,17 +121,37 @@ initial algorithm
   assert(Ts > 0, "GFM_GFL_IBR: the shared library GFM_GFL_IBR returned a non-positive base sample time.");
   assert(Functions.count(0) == 12 and Functions.count(1) == 12 and Functions.count(2) == 41,
     "GFM_GFL_IBR: the shared library GFM_GFL_IBR does not have 12 inputs, 12 outputs and 41 parameters; it was built from another model version.");
+  assert(size(x_start, 1) == 0 or size(x_start, 1) == Functions.count(3) + Functions.count(5) + Functions.count(4),
+    "GFM_GFL_IBR: x_start has " + String(size(x_start, 1)) + " values; the DLL has " + String(Functions.count(3))
+     + " double states. Give all of them, or none to start from Model_Initialize.");
+  if statesOutput then
+    x := Functions.getStates(dll, size(x, 1));
+  end if;
 equation
-  when sample(0, Ts) then
-    (out, status) = Functions.step(
-      dll,
-      time,
-      {grid_sensor_a.voltage/1e3,grid_sensor_b.voltage/1e3,grid_sensor_c.voltage/1e3,
-       grid_sensor_a.current/1e3,grid_sensor_b.current/1e3,grid_sensor_c.current/1e3,
-       bridge_sensor_a.current/1e3,bridge_sensor_b.current/1e3,bridge_sensor_c.current/1e3,
-       p_ref_mw.y,q_ref_mw.y,V_ref_pu},
-      12);
-  end when;
+  if statesOutput then
+    when sample(0, Ts) then
+      (out, status, x) = Functions.stepStates(
+        dll,
+        time,
+        {grid_sensor_a.voltage/1e3,grid_sensor_b.voltage/1e3,grid_sensor_c.voltage/1e3,
+         grid_sensor_a.current/1e3,grid_sensor_b.current/1e3,grid_sensor_c.current/1e3,
+         bridge_sensor_a.current/1e3,bridge_sensor_b.current/1e3,bridge_sensor_c.current/1e3,
+         p_ref_mw.y,q_ref_mw.y,V_ref_pu},
+        12,
+        size(x, 1));
+    end when;
+  else
+    when sample(0, Ts) then
+      (out, status) = Functions.step(
+        dll,
+        time,
+        {grid_sensor_a.voltage/1e3,grid_sensor_b.voltage/1e3,grid_sensor_c.voltage/1e3,
+         grid_sensor_a.current/1e3,grid_sensor_b.current/1e3,grid_sensor_c.current/1e3,
+         bridge_sensor_a.current/1e3,bridge_sensor_b.current/1e3,bridge_sensor_c.current/1e3,
+         p_ref_mw.y,q_ref_mw.y,V_ref_pu},
+        12);
+    end when;
+  end if;
   assert(status == 0 or status == 1, "GFM_GFL_IBR: the DLL step returned status " + String(status)
     + " (2: error in the model, -1: no instance because the constructor failed, -2: signal size mismatch); the DLL wrote the reason to the standard error stream.");
   phase_a.v = out[1]*1e3;
@@ -254,6 +277,8 @@ for EPRI's PSCAD values). Its filter entries (<code>Rchoke</code>, <code>Lchoke<
 <li><code>P_0</code>, <code>Q_0</code>: initial power output, handed to the DLL as initial outputs (MW, Mvar) and as
 initial power references; the model seeds its power-measurement and power-controller states from them. With the
 default 0 the converter starts from rest.</li>
+<li><code>x_start</code>, <code>statesOutput</code>: state snapshot, see below. With the defaults (empty, false) the
+model behaves as without them.</li>
 </ul>
 <h4>Signals exchanged with the DLL</h4>
 <p>
@@ -278,6 +303,33 @@ DLL clock equals the simulation time with any solver. Fixed-step explicit Euler 
 setting and the one written in the experiment annotations of the tests; a variable-step solver works too, but stops at
 every sample. A step status other than 0 or 1 stops the simulation with an assertion; the DLL's own message is on the
 standard error stream. Every instance of this model owns an independent DLL instance; no file is written.
+</p>
+<h4>State snapshot: continuing an earlier run</h4>
+<p>
+From rest the controller needs one to two seconds to reach its operating point (the tests put their first event at
+2 s for that reason). A study that starts many runs from the same operating point can instead take a snapshot once
+and start every run from it:
+</p>
+<ol>
+<li>Simulate once with <code>statesOutput = true</code>. The vector <code>x</code> then holds, after every DLL call,
+the 36 double states of the DLL: the states the next call starts from.</li>
+<li>Choose a restart time t<sub>r</sub> on the DLL sample grid (a multiple of <code>Ts</code> = 1e-5 s). Take
+<code>x</code> just before the call at t<sub>r</sub> (its value in the result file at the last instant before
+t<sub>r</sub>), and the circuit's state at t<sub>r</sub>: here the currents of <code>inductor</code>,
+<code>inductor1</code> and <code>inductor2</code>, and the states of the network outside.</li>
+<li>Start the new run at t<sub>r</sub> (experiment <code>StartTime</code>) with <code>x_start</code> set to those 36
+values and the circuit's start values set to those states. The DLL is created as before (parameters,
+<code>Model_CheckParameters</code>, <code>Model_Initialize</code>), its states are then overwritten with
+<code>x_start</code>, and its first call at t<sub>r</sub> continues the first run.</li>
+</ol>
+<p>
+The controller's own state is all in those 36 values; the circuit's is not, and setting it is the user's part, as for
+any restart of a Modelica model. Sources driven by the simulation time (the grid's sine waves, the steps of the
+references) continue by themselves when the new run starts at t<sub>r</sub>. A result file that stores values in
+single precision (Dymola's default) gives a snapshot rounded to about seven digits. See
+<a href=\"modelica://OpenIPSL.Tests.Controls.IEEE_CIGRE.GFM.GFL_FaultRestart\">Tests.Controls.IEEE_CIGRE.GFM.GFL_FaultRestart</a>,
+and, for a run started at 0 s at steady state from a snapshot of a longer run,
+<a href=\"modelica://OpenIPSL.Tests.Controls.IEEE_CIGRE.GFM.GFL_SteadyStart\">Tests.Controls.IEEE_CIGRE.GFM.GFL_SteadyStart</a>.
 </p>
 <h4>Provenance and references</h4>
 <p>
@@ -311,7 +363,7 @@ August 2026,
 </tr>
 <tr>
 <td><p>Last update</p></td>
-<td><p>2026-10</p></td>
+<td><p>2026-12</p></td>
 </tr>
 <tr>
 <td><p>Author</p></td>

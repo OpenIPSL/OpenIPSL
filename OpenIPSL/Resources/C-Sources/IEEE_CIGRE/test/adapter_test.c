@@ -10,13 +10,16 @@ per model with -DOIPSL_PREFIX=<Name> -DIEEE_CIGRE_IMPORT and -DOIPSL_TEST_SCRX9 
   - a steady start: create with the ParametersInfo defaults and the initial inputs and outputs that
     Model_Initialize works back from, 2000 steps with constant inputs, outputs finite and settled,
   - model-specific behaviour that depends on the parameter layout and on the initialisation,
-  - the error paths (size mismatches, rejected parameters, simToolMode other than 1 or 2, NULL objects).
+  - the error paths (size mismatches, rejected parameters, simToolMode other than 1 or 2, NULL objects),
+  - state snapshots (getStates, setStates, createWithStates): an instance created from the states of another
+    one continues it bit for bit, a wrong number of states is refused, nStates = 0 is plain create.
 Messages printed by the library on stderr during the error-path checks are expected.
 Exit code: number of failed checks (0 = pass).
 
 Copyright (c) 2016-2026 Luigi Vanfretti, ALSETLab (formerly SmarTS Lab) and contributors.
 BSD 3-Clause License, see the LICENSE file of OpenIPSL.
 */
+#include <float.h>
 #include <math.h>
 #include <stdio.h>
 #include <string.h>
@@ -33,6 +36,9 @@ BSD 3-Clause License, see the LICENSE file of OpenIPSL.
 #define sampleTime_ OIPSL_FUNCTION(_oipsl_sampleTime)
 #define count_ OIPSL_FUNCTION(_oipsl_count)
 #define status_ OIPSL_FUNCTION(_oipsl_status)
+#define getStates_ OIPSL_FUNCTION(_oipsl_getStates)
+#define setStates_ OIPSL_FUNCTION(_oipsl_setStates)
+#define createWithStates_ OIPSL_FUNCTION(_oipsl_createWithStates)
 
 static int failures = 0;
 static int checks = 0;
@@ -140,6 +146,148 @@ static void commonChecks(int nIn, int nOut, int nPar, int nDouble, double Ts, in
     checkInt(status_(NULL), OIPSL_STATUS_NO_OBJECT, "status(NULL)");
     free_(NULL);
     check(1, "free(NULL) is a no-op");
+}
+
+/* Largest difference between two vectors; 0 if and only if they are equal bit for bit. A NaN against anything
+   but the same bits counts as an infinite difference, and +0 against -0 as the smallest positive double. */
+static double maxDifference(const double* a, const double* b, int n)
+{
+    double d = 0.0;
+    double e;
+    int i;
+    for (i = 0; i < n; i++) {
+        e = fabs(a[i] - b[i]);
+        if (e != e) {
+            e = (memcmp(&a[i], &b[i], sizeof(double)) == 0) ? 0.0 : HUGE_VAL;
+        }
+        if (e > d) {
+            d = e;
+        }
+    }
+    if ((d == 0.0) && (n > 0) && (memcmp(a, b, (size_t)n * sizeof(double)) != 0)) {
+        d = DBL_MIN;
+    }
+    return d;
+}
+
+/* State snapshots, shared by both models. Instance A starts from u0/y0 and is driven by uRun for 50 steps; its
+   states are taken, B is created from them and C cold (create); A, B and C are then stepped together with uRun.
+   B must continue A bit for bit; C, which starts again from Model_Initialize, must not. */
+static void snapshotChecks(const double* p, int nPar, const double* u0, const double* uRun, int nIn,
+                           const double* y0, int nOut, int mode, int nStates)
+{
+    double xA[OIPSL_TEST_MAX_VALUES];
+    double xB[OIPSL_TEST_MAX_VALUES];
+    double xBad[OIPSL_TEST_MAX_VALUES];
+    double yA[OIPSL_TEST_MAX_VALUES];
+    double yB[OIPSL_TEST_MAX_VALUES];
+    double yC[OIPSL_TEST_MAX_VALUES];
+    double Ts = sampleTime_();
+    double dB = 0.0;
+    double dC = 0.0;
+    void* objA;
+    void* objB;
+    void* objC;
+    int i;
+    int k;
+    int zeroed = 1;
+    char text[256];
+
+    objA = create_(p, nPar, u0, nIn, y0, nOut, mode);
+    check(objA != NULL, "snapshot: create instance A");
+    if (objA == NULL) {
+        return;
+    }
+    for (k = 0; k < 50; k++) {
+        (void)step_(objA, k * Ts, uRun, nIn, yA, nOut);
+    }
+    checkInt(getStates_(objA, xA, nStates), OIPSL_STATUS_OK, "getStates(A) after 50 steps");
+    checkInt(getStates_(NULL, xA, nStates), OIPSL_STATUS_NO_OBJECT, "getStates(NULL)");
+    checkInt(setStates_(NULL, xA, nStates), OIPSL_STATUS_NO_OBJECT, "setStates(NULL)");
+    for (i = 0; i < nStates; i++) {
+        xBad[i] = 1.0;
+    }
+    checkInt(getStates_(objA, xBad, nStates - 1), OIPSL_STATUS_SIZE_MISMATCH, "getStates with one state too few");
+    for (i = 0; i + 1 < nStates; i++) {
+        zeroed = zeroed && (xBad[i] == 0.0);
+    }
+    check(zeroed, "getStates zeroes the array on a size mismatch");
+    checkInt(status_(objA), OIPSL_STATUS_OK, "getStates leaves the status of A unchanged");
+    checkInt(setStates_(objA, xA, nStates + 1), OIPSL_STATUS_SIZE_MISMATCH, "setStates with one state too many");
+    (void)getStates_(objA, xB, nStates);
+    check(maxDifference(xA, xB, nStates) == 0.0, "setStates writes nothing on a size mismatch");
+
+    objB = createWithStates_(p, nPar, u0, nIn, y0, nOut, mode, xA, nStates);
+    objC = create_(p, nPar, u0, nIn, y0, nOut, mode);
+    check((objB != NULL) && (objC != NULL), "snapshot: createWithStates B from the states of A, create C cold");
+    if ((objB == NULL) || (objC == NULL)) {
+        free_(objA);
+        free_(objB);
+        free_(objC);
+        return;
+    }
+    (void)getStates_(objB, xB, nStates);
+    check(maxDifference(xA, xB, nStates) == 0.0, "getStates(B) right after createWithStates = states of A");
+    for (k = 50; k < 250; k++) {
+        (void)step_(objA, k * Ts, uRun, nIn, yA, nOut);
+        (void)step_(objB, k * Ts, uRun, nIn, yB, nOut);
+        (void)step_(objC, k * Ts, uRun, nIn, yC, nOut);
+        if (maxDifference(yA, yB, nOut) > dB) {
+            dB = maxDifference(yA, yB, nOut);
+        }
+        if (maxDifference(yA, yC, nOut) > dC) {
+            dC = maxDifference(yA, yC, nOut);
+        }
+    }
+    snprintf(text, sizeof(text), "B continues A bit for bit over 200 steps (max |yA - yB| = %.3g)", dB);
+    check(dB == 0.0, text);
+    snprintf(text, sizeof(text), "C, started from Model_Initialize, does not (max |yA - yC| = %.3g)", dC);
+    check(dC > 0.0, text);
+    (void)getStates_(objA, xA, nStates);
+    (void)getStates_(objB, xB, nStates);
+    check(maxDifference(xA, xB, nStates) == 0.0, "states of A and B equal after 200 steps");
+
+    /* setStates on a running instance: C takes the states of A and continues it */
+    checkInt(setStates_(objC, xA, nStates), OIPSL_STATUS_OK, "setStates(C, states of A)");
+    dC = 0.0;
+    for (k = 250; k < 300; k++) {
+        (void)step_(objA, k * Ts, uRun, nIn, yA, nOut);
+        (void)step_(objC, k * Ts, uRun, nIn, yC, nOut);
+        if (maxDifference(yA, yC, nOut) > dC) {
+            dC = maxDifference(yA, yC, nOut);
+        }
+    }
+    snprintf(text, sizeof(text), "after setStates, C continues A bit for bit over 50 steps (max |yA - yC| = %.3g)", dC);
+    check(dC == 0.0, text);
+    free_(objA);
+    free_(objB);
+    free_(objC);
+
+    /* nStates = 0 is plain create (states may be NULL); a wrong number of states gives NULL */
+    objA = create_(p, nPar, u0, nIn, y0, nOut, mode);
+    objB = createWithStates_(p, nPar, u0, nIn, y0, nOut, mode, NULL, 0);
+    check((objA != NULL) && (objB != NULL), "createWithStates(..., NULL, 0) returns an object");
+    if ((objA != NULL) && (objB != NULL)) {
+        dB = 0.0;
+        for (k = 0; k < 50; k++) {
+            (void)step_(objA, k * Ts, uRun, nIn, yA, nOut);
+            (void)step_(objB, k * Ts, uRun, nIn, yB, nOut);
+            if (maxDifference(yA, yB, nOut) > dB) {
+                dB = maxDifference(yA, yB, nOut);
+            }
+        }
+        check(dB == 0.0, "createWithStates with 0 states steps exactly as create");
+    }
+    free_(objA);
+    free_(objB);
+    check(createWithStates_(p, nPar, u0, nIn, y0, nOut, mode, xA, nStates - 1) == NULL,
+          "createWithStates with one state too few returns NULL");
+    check(createWithStates_(p, nPar, u0, nIn, y0, nOut, mode, NULL, nStates) == NULL,
+          "createWithStates with a NULL array of states returns NULL");
+    check(createWithStates_(p, nPar - 1, u0, nIn, y0, nOut, mode, xA, nStates) == NULL,
+          "createWithStates with a parameter missing returns NULL, as create");
+    check(createWithStates_(p, -1, u0, nIn, y0, nOut, mode, xA, nStates) == NULL,
+          "createWithStates with a negative count returns NULL");
 }
 
 #if defined(OIPSL_TEST_SCRX9)
@@ -252,6 +400,11 @@ static void runModelTests(void)
     checkReal(y[0], 1.0, 1e-12, "IFD = -0.1 gives EFD = -IFD * RCdRFD = 1.0 (RCdRFD = 10 read at byte 56)");
     free_(objA);
     free_(objB);
+
+    /* Snapshots: steady start at EFD0 = 1.3, then a VRef step of +0.02, so that the six states move */
+    memcpy(uA, u, sizeof(u));
+    uA[0] = 1.02;
+    snapshotChecks(p, (int)nPar, u, uA, 7, y0, 1, 2, 6);
 }
 
 #elif defined(OIPSL_TEST_GFM_GFL_IBR)
@@ -385,6 +538,18 @@ static void runModelTests(void)
         check(allFinite(y, 12), "droop mode: outputs finite");
         checkInt(step_(obj, Ts, u, 12, y, 11), OIPSL_STATUS_SIZE_MISMATCH, "step with 11 outputs (size mismatch)");
         free_(obj);
+    }
+
+    /* Snapshots: start from rest with Pout0 = 0.5 Sbase, then a constant 1 kV on Va and Pref = 0.5 Sbase, so
+       that the PLL and the current controllers move */
+    memset(y0, 0, sizeof(y0));
+    y0[10] = 0.5 * Sbase;
+    {
+        double uRun[12];
+        memcpy(uRun, u, sizeof(uRun));
+        uRun[0] = 1.0;
+        uRun[9] = 0.5 * Sbase;
+        snapshotChecks(p, (int)nPar, u, uRun, 12, y0, 12, 1, 36);
     }
 }
 
