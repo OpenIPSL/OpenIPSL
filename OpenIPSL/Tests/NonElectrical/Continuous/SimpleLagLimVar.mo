@@ -91,8 +91,9 @@ leaves the upper limit when the input falls below it, at 3.39 s, and follows the
 output is 0.4 during the dip and returns to 0.8 with the time constant of the lag; it is 0.653 at 4.2 s and never exceeds
 the input.</li>
 <li><code>movingLimits</code>: a sine input of amplitude 2 and two limits that move as sines of other frequencies. The
-output approaches a limit with the time constant of the lag, stays on it as long as the lag would carry it further, and
-then follows the input back; it ends at -0.3019.</li>
+output approaches a limit with the time constant of the lag. While the lag would carry it further, it is exactly on a
+limit that moves inwards, and trails one that moves outwards by at most 2.5e-4, the speed of the limit times
+<code>T_aw</code>. Then it follows the input back; it ends at -0.3019.</li>
 <li><code>shortLag</code>: a step to 0.8 at 2 s between fixed limits &plusmn;1, with a lag of 0.02 s and a longer
 <code>T_aw</code> of 0.2 s. The limits do not slow the lag: the output is 0.506 at 2.02 s and ends at 0.8.</li>
 </ul>

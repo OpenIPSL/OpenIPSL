@@ -21,8 +21,8 @@ and move on from there with the time constant <code>T_A</code>. If its state run
 jumps up with the limit when the fault is cleared.</p>
 <p>PSS/E 36.2.1 with the same data gives a field voltage of 1.949 pu 20 ms after the fault is cleared, and 1.967 pu is
 what a lag that runs past its limit gives. Over the 10 s of the run, 5 ms before and after each switching of the fault
-left out, the field voltage agrees with PSS/E within 1.5e-3 pu; two PSS/E runs with time steps of 0.25 and 0.125 ms
-differ by 1.3e-3 pu.</p>
+left out, the field voltage agrees with PSS/E within 1.5e-3 pu in Dymola 2026x Refresh 1 and OpenModelica 1.27.1
+(DASSL, tolerance 1e-6); two PSS/E runs with time steps of 0.25 and 0.125 ms differ by 1.3e-3 pu.</p>
 <p>Variables of interest: <code>eSDC2A.EFD</code>, and <code>y</code>, <code>state</code> and <code>outMax</code> of
 <code>eSDC2A.simpleLagLimVar</code>.</p>
 </html>"));
