@@ -247,15 +247,18 @@ the system base. On a machine rated at the system base the two ranges are equal 
 <code>gnorm = gmax - gmin</code> holds. On a machine rated <code>Sn</code> on a system base <code>S_b</code>, give
 <code>gmax</code>, <code>gmin</code>, <code>vmax</code>, <code>vmin</code>, <code>Kp</code>, <code>Ki</code> and
 <code>Kd</code> times <code>Sn/S_b</code>, <code>Tw</code> and <code>Rp</code> over it, and set <code>gnorm</code>
-to <code>(gmax - gmin)*S_b/Sn</code>. One unit then behaves exactly as identical smaller units in parallel:
-<a href=\"modelica://OpenIPSL.Tests.Controls.PSAT.TG.TGTypeVI_Sn200\">TGTypeVI_Sn200</a> (one 200 MVA unit on a
-100 MVA system base) against
-<a href=\"modelica://OpenIPSL.Tests.Controls.PSAT.TG.TGTypeVI_Sn200_TwoUnits\">TGTypeVI_Sn200_TwoUnits</a> (two
-100 MVA units).</p>
+to <code>(gmax - gmin)*S_b/Sn</code>. The same plant then gives the same response in per unit of its own rating,
+whatever that rating is:
+<a href=\"modelica://OpenIPSL.Tests.Controls.PSAT.TG.TGTypeVI_ThreeRatings\">TGTypeVI_ThreeRatings</a> (units of
+50, 100 and 200 MVA on a 100 MVA system base).</p>
+<p>At rest the turbine delivers <code>G</code> as mechanical power, so the most the unit can deliver is
+<code>gmax/gnorm</code>. With <code>gnorm = gmax - gmin</code> that is about 1 pu on the system base, whatever the
+unit's rating: in that test the 200 MVA unit then stops at about 0.5 of its rating, with its gate fully open.</p>
 <p>PSAT 2.1.11 converts only <code>Rp</code> of this governor to the system base and divides the gate by
 <code>gmax - gmin</code> (<code>@TGclass/base.m</code>, <code>@TGclass/setx0.m</code>, its <code>K3</code>), so off
-the system base it does not pass that test either. With the conversions above and <code>K3</code> on the machine
-base (a line of <code>setx0.m</code> that PSAT has commented out) it does, and it matches this model.</p>
+the system base it has the same limit. With the conversions above and <code>K3</code> on the machine base (a line
+of <code>setx0.m</code> that PSAT has commented out), PSAT matches this model in that test: the mechanical power
+agrees within 2e-6 pu.</p>
 </html>", revisions="<html>
 <table cellspacing=\"1\" cellpadding=\"1\" border=\"1\">
 <tr>
