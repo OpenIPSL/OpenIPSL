@@ -51,7 +51,7 @@ annotation (
       experiment(
         StartTime=0,
         StopTime=10,
-        Tolerance=1e-6,
+        Tolerance=1e-8,
         Interval=1e-4), Documentation(info="<html>
 <p>Simulate the system for 10 seconds. Variables of interest are:</p>
 <ul>

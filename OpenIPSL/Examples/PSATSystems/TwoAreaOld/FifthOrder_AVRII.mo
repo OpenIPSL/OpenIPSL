@@ -29,7 +29,8 @@ equation
     Diagram(coordinateSystem(extent={{-160,-80},{160,80}}, preserveAspectRatio=
             false)),
     experiment(
-      StopTime=20),
+      StopTime=20,
+      Tolerance=1e-06),
 Documentation(info="<html>
 <p>This system tests the fifth order machine with a type 2 AVR, from PSAT. Simulate the system for 20 seconds.</p>
 <p>Variables of interest are related to the (non-)coherency observed between the synchronous machines:</p>

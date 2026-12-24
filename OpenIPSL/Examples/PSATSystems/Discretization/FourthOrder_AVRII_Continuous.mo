@@ -29,7 +29,8 @@ equation
     Diagram(coordinateSystem(extent={{-160,-80},{160,80}}, preserveAspectRatio=
             false)),
     experiment(
-      StopTime=20),
+      StopTime=20,
+      Tolerance=1e-06),
 Documentation(info="<html>
 <p>Simulate for 20 seconds. Variables of interest are:</p>
 <ul>

@@ -166,7 +166,7 @@ equation
           -40},{-122,-40},{-122,-16},{-112,-16}}, color={0,0,127}));
   annotation (Diagram(coordinateSystem(preserveAspectRatio=false, extent={{-200,
             -100},{200,100}})),
-    experiment(StopTime=20),
+    experiment(StopTime=20, Tolerance=1e-06),
     Documentation(info="<html>
 <p>This is a Three-Machine system containing disturbances on the excitation system of the generator connected to bus GEN1.
 These disturbances allow the user to observe dominant dynamics that need to be preserved when the generators conncted at bus GEN2 are aggregated into one machine.</p>
