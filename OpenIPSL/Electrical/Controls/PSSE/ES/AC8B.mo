@@ -216,7 +216,8 @@ System Modeler 15.0 refuses a start value computed in the block of the variable 
 solver and no equation changes. With <code>T_A &gt; 0</code> the initial value of <code>y</code> is the state of
 the lag, which the initial equation <code>state = y_start</code> sets to <code>VR0</code>; with <code>T_A = 0</code>
 it is <code>K_A</code> times the input, both within the limits of the block. The solution of the model stays the
-same and the results of a tool can move only within the tolerance of its solver.</p></td>
+same, but a tool can reach it along another path, so its results can still differ by its numerical error: in the
+library's test of <code>AC8B</code> the results of Dymola 2026x and OpenModelica 1.27.1 did not move.</p></td>
 </tr>
 <tr>
 <td><p>Author</p></td>

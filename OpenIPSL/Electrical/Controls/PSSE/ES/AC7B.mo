@@ -316,8 +316,9 @@ and these three variables, and Wolfram System Modeler 15.0 refuses a start value
 variable it starts. The new values are known before that block. A start value is only the first guess of the
 solver and no equation changes: at t = 0 the output of <code>TransducerDelay</code> is still <code>ECOMP</code>, the
 integrator of the exciter is still set to <code>VE0</code> within its limits, and <code>outMax</code> is still
-computed from <code>VFE_MAX</code>. The solution of the model stays the same and the results of a tool can move only
-within the tolerance of its solver.</p></td>
+computed from <code>VFE_MAX</code>. The solution of the model stays the same, but a tool can reach it along another
+path, so its results can still differ by its numerical error: in the library's models that use <code>AC7B</code> the
+field voltage moved by at most 1.1e-4 pu (OpenModelica 1.27.1, DASSL at a tolerance of 1e-6, CampusA's CTG2).</p></td>
 </tr>
 <tr>
 <td><p>Author</p></td>
