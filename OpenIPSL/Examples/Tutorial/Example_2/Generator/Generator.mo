@@ -25,7 +25,7 @@ model Generator "Complete generation unit with stabilizer ready for simulation"
     Taa=0.002,
     M=7,
     D=0,
-    Sn=2220000000,
+    Sn=2220e6,
     w(fixed=true),
     V_b=V_b,
     v_0=v_0,

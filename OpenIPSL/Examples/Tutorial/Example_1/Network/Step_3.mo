@@ -9,7 +9,7 @@ partial model Step_3 "Adding infinite bus"
   Generator.Generator G1
     annotation (Placement(transformation(extent={{-110,-10},{-90,10}})));
   OpenIPSL.Electrical.Branches.PSAT.TwoWindingTransformer twoWindingTransformer(
-    Sn=2220000000,
+    Sn=2220e6,
     V_b=400000,
     Vn=400000,
     rT=0,

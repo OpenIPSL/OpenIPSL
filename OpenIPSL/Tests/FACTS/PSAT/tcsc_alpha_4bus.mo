@@ -49,7 +49,7 @@ model tcsc_alpha_4bus
     annotation (Placement(transformation(extent={{-6,-4},{6,4}}, rotation=90, origin={70,-32})));
   OpenIPSL.Electrical.FACTS.PSAT.TCSC tcsc(
     V_b=400000,
-    Sn=2220000000,
+    Sn=2220e6,
     Vn=400000,
     ctrl=OpenIPSL.Types.Ctrl.alpha,
     alpha_max=3.1416,
@@ -90,7 +90,7 @@ model tcsc_alpha_4bus
     angle_0=0.411124440651728,
     P_0=1998000000,
     Q_0=967102308.089323,
-    Sn=2220000000,
+    Sn=2220e6,
     Vn=24000,
     ra=0.003,
     x1d=0.3,

@@ -91,8 +91,8 @@ partial model baseMachine "Base machine for PSSE models"
   Types.PerUnit iq "q-axis armature current [pu]";
   Types.PerUnit ud "d-axis terminal voltage [pu]";
   Types.PerUnit uq "q-axis terminal voltage [pu]";
-  Modelica.Blocks.Interfaces.RealOutput QELEC(start=p0)
-    "Machine electrical power (machine base)" annotation (Placement(
+  Modelica.Blocks.Interfaces.RealOutput QELEC(start=q0)
+    "Machine reactive power (machine base)" annotation (Placement(
         transformation(
         extent={{-10,-10},{10,10}},
         rotation=90,

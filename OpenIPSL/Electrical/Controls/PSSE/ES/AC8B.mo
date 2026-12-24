@@ -114,7 +114,6 @@ protected
   parameter Real Ifd0(fixed=false);
   parameter Real VE0(fixed=false);
   parameter Real VFE0(fixed=false);
-  parameter Real Efd0(fixed=false);
   parameter Real y_start_int(fixed=false);
 
 initial equation

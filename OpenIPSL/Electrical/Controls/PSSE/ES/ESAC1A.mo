@@ -71,7 +71,6 @@ model ESAC1A "AC1A Excitation System [IEEE2005]"
     annotation (Placement(transformation(extent={{160,-10},{180,10}})));
 protected
   parameter Real VR0(fixed=false);
-  parameter Real Efd0(fixed=false);
   parameter Real Ifd0(fixed=false);
   parameter Real VE0(fixed=false);
   parameter Real VFE0(fixed=false);

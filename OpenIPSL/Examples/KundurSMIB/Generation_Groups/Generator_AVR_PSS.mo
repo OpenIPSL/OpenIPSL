@@ -22,7 +22,7 @@ model Generator_AVR_PSS "Generation unit used in SMIB AVR PSS system"
     Q_0=Q_0,
     v_0=v_0,
     angle_0=angle_0,
-    Sn=2220000000,
+    Sn=2220e6,
     Taa=0) annotation (Placement(transformation(extent={{20,-30},{80,30}})));
   OpenIPSL.Electrical.Controls.PSAT.AVR.AVRtypeIII avr(
     vfmax=7,

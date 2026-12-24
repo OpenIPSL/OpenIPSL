@@ -15,7 +15,7 @@ model Example_2 "Fully assembled single-machine-infinite-bus (SMIB) example syst
     angle_0=0.494677176989154)
     annotation (Placement(transformation(extent={{-110,-10},{-90,10}})));
   OpenIPSL.Electrical.Branches.PSAT.TwoWindingTransformer Transformer(
-    Sn=2220000000,
+    Sn=2220e6,
     V_b=400000,
     Vn=400000,
     rT=0,

@@ -14,7 +14,7 @@ model Step_5 "Connecting models"
     Q_0=967920000) annotation (Placement(transformation(extent={{-110,
             -10},{-90,10}})));
   OpenIPSL.Electrical.Branches.PSAT.TwoWindingTransformer twoWindingTransformer(
-    Sn=2220000000,
+    Sn=2220e6,
     V_b=400000,
     Vn=400000,
     rT=0,

@@ -21,7 +21,7 @@ model Generator "Generation unit used in SMIB system"
     Q_0=Q_0,
     v_0=v_0,
     angle_0=angle_0,
-    Sn=2220000000,
+    Sn=2220e6,
     Taa=0) annotation (Placement(transformation(extent={{20,-30},{80,30}})));
 equation
   connect(machine.pm0, machine.pm) annotation (Line(points={{26,-33},{26,-40},{0,-40},{0,-15},{14,-15}},
