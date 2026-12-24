@@ -142,7 +142,7 @@ System Modeler.</li>
 The tests of the grid-forming / grid-following inverter model
 (<a href=\"modelica://OpenIPSL.Tests.Controls.IEEE_CIGRE.GFM\">Tests.Controls.IEEE_CIGRE.GFM</a>) run with explicit
 Euler at the DLL's step of 1e-5 s and an output interval of 1e-4 s, as their experiment annotations say. All converter
-tests but <code>GFL_FaultRestart</code> start the converter from rest (no current, power states zero): the first second is the start-up of the
+tests but <code>GFL_FaultRestart</code> and <code>GFL_SteadyStart</code> start the converter from rest (no current, power states zero): the first second is the start-up of the
 controller and the phase-locked loop, and the scenario begins at 2.000005 s (2 s in the papers, see above). Unless
 the table says otherwise the converter uses the default parameter record (6.5 kV, 10 MVA, droop frequency control,
 Q control, P priority); <code>P</code> is <code>gFM_GFL_IBR.out[11]</code> (MW), <code>Q</code> is
@@ -159,6 +159,10 @@ waveforms are <code>gFM_GFL_IBR.grid_sensor_a.voltage</code> ... <code>grid_sens
 <td><code>GFL_Fault</code> started at 1.5 s from a state snapshot of its own run (the DLL states and the filter
 inductor currents), without the start-up from rest</td>
 <td>P, Q and the waveforms against <code>GFL_Fault</code> from 1.5 s on</td><td>none</td></tr>
+<tr><td><a href=\"modelica://OpenIPSL.Tests.Controls.IEEE_CIGRE.GFM.GFL_SteadyStart\">GFM.GFL_SteadyStart</a></td><td>5.8 s</td>
+<td><code>GFL_Fault</code> started at 0 s at steady state from a state snapshot (the DLL states and the filter
+inductor currents of a 12 s run without events); same events as <code>GFL_Fault</code></td>
+<td>P against <code>GFL_Fault</code> from 0 s on</td><td>none</td></tr>
 <tr><td><a href=\"modelica://OpenIPSL.Tests.Controls.IEEE_CIGRE.GFM.GFL_POCFault\">GFM.GFL_POCFault</a></td><td>4 s</td>
 <td>wye-delta transformer and 230 kV grid; Pref 0.5 to 0.7 pu at 2.000005 s; three-phase fault through 5 Ohm at the
 point of connection at 3.000005 s, cleared from 3.100005 s at the current zeros; Qref 0.07 pu</td>

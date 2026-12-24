@@ -327,7 +327,9 @@ The controller's own state is all in those 36 values; the circuit's is not, and 
 any restart of a Modelica model. Sources driven by the simulation time (the grid's sine waves, the steps of the
 references) continue by themselves when the new run starts at t<sub>r</sub>. A result file that stores values in
 single precision (Dymola's default) gives a snapshot rounded to about seven digits. See
-<a href=\"modelica://OpenIPSL.Tests.Controls.IEEE_CIGRE.GFM.GFL_FaultRestart\">Tests.Controls.IEEE_CIGRE.GFM.GFL_FaultRestart</a>.
+<a href=\"modelica://OpenIPSL.Tests.Controls.IEEE_CIGRE.GFM.GFL_FaultRestart\">Tests.Controls.IEEE_CIGRE.GFM.GFL_FaultRestart</a>,
+and, for a run started at 0 s at steady state from a snapshot of a longer run,
+<a href=\"modelica://OpenIPSL.Tests.Controls.IEEE_CIGRE.GFM.GFL_SteadyStart\">Tests.Controls.IEEE_CIGRE.GFM.GFL_SteadyStart</a>.
 </p>
 <h4>Provenance and references</h4>
 <p>

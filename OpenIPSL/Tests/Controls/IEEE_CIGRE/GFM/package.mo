@@ -15,6 +15,7 @@ EPRI model.
 <ul>
 <li><a href=\"modelica://OpenIPSL.Tests.Controls.IEEE_CIGRE.GFM.GFL_Fault\">GFL_Fault</a>: ideal 6.5 kV source, power step at 2 s, 0.8 pu voltage dip at 5 s.</li>
 <li><a href=\"modelica://OpenIPSL.Tests.Controls.IEEE_CIGRE.GFM.GFL_FaultRestart\">GFL_FaultRestart</a>: GFL_Fault continued from a state snapshot at 1.5 s.</li>
+<li><a href=\"modelica://OpenIPSL.Tests.Controls.IEEE_CIGRE.GFM.GFL_SteadyStart\">GFL_SteadyStart</a>: GFL_Fault started at steady state from a state snapshot at 0 s.</li>
 <li><a href=\"modelica://OpenIPSL.Tests.Controls.IEEE_CIGRE.GFM.GFL_POCFault\">GFL_POCFault</a>: wye-delta transformer and 230 kV grid, three-phase fault at the point of connection at 3 s (the fault figure of the CIGRE 2026 paper).</li>
 <li><a href=\"modelica://OpenIPSL.Tests.Controls.IEEE_CIGRE.GFM.GFL_FrequencyStep\">GFL_FrequencyStep</a>: -0.5 Hz grid frequency step at 2 s.</li>
 <li><a href=\"modelica://OpenIPSL.Tests.Controls.IEEE_CIGRE.GFM.GFL_VoltageStep\">GFL_VoltageStep</a>: grid voltage step to 0.95 pu at 2 s.</li>
