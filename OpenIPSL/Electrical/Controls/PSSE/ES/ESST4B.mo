@@ -203,7 +203,18 @@ equation
 </tr>
 <tr>
 <td><p>Last update</p></td>
-<td><p>2020-09</p></td>
+<td><p>2026-12-23 (first version 2020-09)</p></td>
+</tr>
+<tr>
+<td><p>Revisions</p></td>
+<td><p>2026-12-23: the integrators of the two PI regulators stop at the limits of the regulator outputs,
+<code>V_RMAX</code> and <code>V_RMIN</code>, <code>V_MMAX</code> and <code>V_MMIN</code>, as in PSS&reg;E;
+before, they stopped at these limits divided by <code>K_PR</code> and <code>K_PM</code>, too early, and
+<code>K_PM = 0</code> divided by zero. With <code>K_IM = 0</code> the inner integrator starts at 0 and the
+outer one at <code>K_G*Efd0 + VA0/K_PM</code>, as in PSS&reg;E. Tests:
+<a href=\"modelica://OpenIPSL.Tests.Controls.PSSE.ES.ESST4BLimits\">Tests.Controls.PSSE.ES.ESST4BLimits</a> and
+<a href=\"modelica://OpenIPSL.Tests.Controls.PSSE.ES.ESST4BNoInnerIntegral\">Tests.Controls.PSSE.ES.ESST4BNoInnerIntegral</a>;
+see <a href=\"https://github.com/OpenIPSL/OpenIPSL/pull/516\">OpenIPSL #516</a>.</p></td>
 </tr>
 <tr>
 <td><p>Author</p></td>
