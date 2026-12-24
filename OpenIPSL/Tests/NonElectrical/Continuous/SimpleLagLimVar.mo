@@ -1,5 +1,5 @@
 within OpenIPSL.Tests.NonElectrical.Continuous;
-model SimpleLagLimVar "SimpleLagLimVar leaving a fixed limit, after a dip of its upper limit, and between moving limits"
+model SimpleLagLimVar "SimpleLagLimVar leaving a fixed limit, after a dip of its upper limit, between moving limits, and with a lag shorter than T_aw"
   extends Modelica.Icons.Example;
   Modelica.Blocks.Sources.Exponentials fallingInput(
     outMax=2,
@@ -42,6 +42,17 @@ model SimpleLagLimVar "SimpleLagLimVar leaving a fixed limit, after a dip of its
     K=1,
     T=0.05,
     y_start=0) annotation (Placement(transformation(extent={{0,-80},{20,-60}})));
+  Modelica.Blocks.Sources.Step stepInput(height=0.8, startTime=2) "Step that stays between the limits"
+    annotation (Placement(transformation(extent={{-70,-150},{-50,-130}})));
+  Modelica.Blocks.Sources.Constant stepMax(k=1) "Fixed upper limit"
+    annotation (Placement(transformation(extent={{56,-121},{44,-109}})));
+  Modelica.Blocks.Sources.Constant stepMin(k=-1) "Fixed lower limit"
+    annotation (Placement(transformation(extent={{-36,-171},{-24,-159}})));
+  OpenIPSL.NonElectrical.Continuous.SimpleLagLimVar shortLag(
+    K=1,
+    T=0.02,
+    T_aw=0.2,
+    y_start=0) annotation (Placement(transformation(extent={{0,-150},{20,-130}})));
 equation
   connect(fallingInput.y, leaveLimit.u)
     annotation (Line(points={{-49,70},{-2,70}}, color={0,0,127}));
@@ -61,10 +72,16 @@ equation
     annotation (Line(points={{43.4,-45},{18,-45},{18,-56}}, color={0,0,127}));
   connect(movingMin.y, movingLimits.outMin)
     annotation (Line(points={{-23.4,-95},{2,-95},{2,-84}}, color={0,0,127}));
-  annotation (Diagram(coordinateSystem(extent={{-100,-120},{100,120}})),
+  connect(stepInput.y, shortLag.u)
+    annotation (Line(points={{-49,-140},{-2,-140}}, color={0,0,127}));
+  connect(stepMax.y, shortLag.outMax)
+    annotation (Line(points={{43.4,-115},{18,-115},{18,-126}}, color={0,0,127}));
+  connect(stepMin.y, shortLag.outMin)
+    annotation (Line(points={{-23.4,-165},{2,-165},{2,-154}}, color={0,0,127}));
+  annotation (Diagram(coordinateSystem(extent={{-100,-190},{100,120}})),
     experiment(StopTime=10, Tolerance=1e-06),
     Documentation(info="<html>
-<p>The lag with variable limits, <code>SimpleLagLimVar</code>, with unit gain, driven against its limits in three ways.</p>
+<p>The lag with variable limits, <code>SimpleLagLimVar</code>, with unit gain, driven against its limits in three ways and once between them.</p>
 <p>What to plot: the output <code>y</code>, the state <code>state</code> and the limits of each block.</p>
 <ul>
 <li><code>leaveLimit</code>: fixed limits &plusmn;1 and an input that rises to 2 and falls slowly from 2 s on. The output
@@ -74,7 +91,10 @@ leaves the upper limit when the input falls below it, at 3.39 s, and follows the
 output is 0.4 during the dip and returns to 0.8 with the time constant of the lag; it is 0.653 at 4.2 s and never exceeds
 the input.</li>
 <li><code>movingLimits</code>: a sine input of amplitude 2 and two limits that move as sines of other frequencies. The
-output stays on the limits while the input is beyond them; it ends at -0.3019.</li>
+output approaches a limit with the time constant of the lag, stays on it as long as the lag would carry it further, and
+then follows the input back; it ends at -0.3019.</li>
+<li><code>shortLag</code>: a step to 0.8 at 2 s between fixed limits &plusmn;1, with a lag of 0.02 s and a longer
+<code>T_aw</code> of 0.2 s. The limits do not slow the lag: the output is 0.506 at 2.02 s and ends at 0.8.</li>
 </ul>
 <p>Other values show a state that runs past its limit and keeps the output there after the input has turned back, or an
 output that jumps back with the limit after a dip.</p>

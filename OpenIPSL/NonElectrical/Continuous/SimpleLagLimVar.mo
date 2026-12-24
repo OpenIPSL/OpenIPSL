@@ -18,14 +18,16 @@ block SimpleLagLimVar
   parameter Types.Time T "Lag time constant" annotation(Evaluate = true);
   parameter Real y_start "Output start value";
   parameter Real T_mod=if T < Modelica.Constants.eps then 1000 else T;
-  parameter Types.Time T_aw=1e-4 "Time constant with which the state settles on a limit and follows a moving one (must be positive)"
+  parameter Types.Time T_aw=1e-4 "Time constant with which the state settles on a limit and follows a moving one (must be positive; at most T is used)"
     annotation (Dialog(tab="Advanced"));
   Real state "State of the lag, kept within outMin and outMax";
+protected
+  parameter Types.Time T_lim=min(T_aw, T_mod) "Time constant used at the limits: not longer than that of the lag, so that the lag is not slowed between its limits";
 initial equation
   state = y_start;
 equation
   assert(T_aw > 0, "T_aw, the time constant with which the state settles on a limit, must be positive");
-  der(state) = max((outMin - state)/T_aw, min((outMax - state)/T_aw, (K*u - y)/T_mod))
+  der(state) = max((outMin - state)/T_lim, min((outMax - state)/T_lim, (K*u - y)/T_mod))
     "The rate of the lag, bounded by the rates at which the state settles on its limits";
   if abs(const.y) <= Modelica.Constants.eps then
     y = max(min(u*K, outMax), outMin);
@@ -43,7 +45,12 @@ excitation systems use it with limits that are proportional to the terminal volt
 running past it. When a limit moves to the inner side of the state, the bound changes sign and takes the state along
 with the limit, so that after a dip of the limit the output starts from where the limit held it and rises with the lag.
 The bound acts only where the lag would reach the limit within about <code>T_aw</code>; elsewhere the equation is the
-lag's own.</p>
+lag's own. The smaller of <code>T_aw</code> and <code>T</code> is used, so that a step between the limits is never
+slowed.</p>
+<p>The state follows a sudden change of a limit within a few <code>T_aw</code>. When a dip of the limit lasts only
+<code>t</code>, the state has covered all but the fraction <code>exp(-t/T_aw)</code> of its way to the lowered limit, and the
+output jumps by that remainder when the limit returns: less than 1 % of the way after 5 <code>T_aw</code> (0.5 ms with the
+default value). A dip as long as a fault leaves no jump.</p>
 <p>The rate is a continuous function of the state, the input and the limits: the block needs no event and no reset of its
 state. The default <code>T_aw = 1e-4</code> s is short compared with the time constants of the regulators. An explicit
 solver with a fixed step needs a step shorter than <code>T_aw</code>, or a larger <code>T_aw</code>.</p>
