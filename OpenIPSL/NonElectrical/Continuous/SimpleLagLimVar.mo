@@ -48,9 +48,9 @@ the state along with the limit, so that after a dip of the limit the output star
 with the lag. The bound acts only where the lag would reach the limit within about <code>T_lim</code>; elsewhere the
 equation is the lag's own.</p>
 <p>The limited signal is the output <code>y</code>, which is never outside the limits; the state can be, while it follows
-them. While a limit moves inwards, the output is exactly on it and the state lies outside it, by the speed of the limit
-times <code>T_lim</code> once it has settled. While a limit moves outwards more slowly than the lag would, the output
-trails it by as much.</p>
+them. Take a limit that the output has reached and that the lag would carry it past. While the limit moves inwards, the
+output is exactly on it and the state lies outside it, once settled, by the speed of the limit times <code>T_lim</code>.
+While the limit moves outwards more slowly than the lag would, the output trails it, once settled, by as much.</p>
 <p>When the limit drops for a time <code>t</code> only, the state covers all but the fraction <code>exp(-t/T_lim)</code>
 of its way to the lowered limit, and the output jumps by that remainder when the limit returns: less than 1 % of the way
 after 5 <code>T_lim</code>, which is 0.5 ms with the default <code>T_aw</code> and a lag that is not shorter than it. A dip as

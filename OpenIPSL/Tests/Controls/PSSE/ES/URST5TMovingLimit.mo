@@ -26,7 +26,8 @@ jumps up with the limit when the fault is cleared.</p>
 <p>PSS/E 36.2.1 with the same data gives a field voltage of 2.233 pu 20 ms after the fault is cleared, and 3.275 pu is
 what a lag that runs past its limit gives. Over the 10 s of the run, 5 ms before and after each switching of the fault
 left out, the field voltage agrees with PSS/E within 2.9e-3 pu in Dymola 2026x Refresh 1 and OpenModelica 1.27.1
-(DASSL, tolerance 1e-6); two PSS/E runs with time steps of 0.25 and 0.125 ms differ by 2.7e-3 pu.</p>
+(DASSL, tolerance 1e-6); two PSS/E runs with time steps of 0.25 and 0.125 ms differ by 2.7e-3 pu.
+PSS/E's times are read from its own time column.</p>
 <p>Variables of interest: <code>uRST5T.EFD</code>, and <code>y</code>, <code>state</code> and <code>outMax</code> of
 <code>uRST5T.simpleLagLimVar</code>.</p>
 </html>"));
