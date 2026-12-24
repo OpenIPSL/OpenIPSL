@@ -11,6 +11,10 @@ setCommandLineOptions(\"--tearingMethod=minimalTearing\");
 simulate(OpenIPSL.Examples.Microgrids.UniversityCampus.CampusA.CampusGridA, stopTime=15, tolerance=1e-6, numberOfIntervals=1500, method=\"dassl\", simflags=\"-nlssMaxDensity=0\");
 getErrorString();
 </pre>
+<p>The same settings apply to
+<a href=\"modelica://OpenIPSL.Examples.Microgrids.UniversityCampus.CampusA.GUnitTest.CTG1\">GUnitTest.CTG1</a>,
+whose exciter has the same kind of start guess: replace the model name in the command above. With the default settings of
+OpenModelica 1.27.1 it completes as well, after recoverable messages of the nonlinear solver at initialization.</p>
 <p>These settings completed the full 15 s experiment and the trajectories were compared with Dymola 2026x Refresh 1. Dymola does not require these OpenModelica options. Settings for newer OpenModelica versions should be checked again.</p>
 <p>See <a href=\"https://github.com/OpenIPSL/OpenIPSL/issues/418\">OpenIPSL issue #418</a> for the investigation and tool-specific limitations.</p>
 </html>"));

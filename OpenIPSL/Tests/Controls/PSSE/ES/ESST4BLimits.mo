@@ -23,7 +23,7 @@ machine and the fault are the same.</p>
 about 2.08 s and the regulator's at about 2.11 s, and their lower limits after it is cleared, at about 2.86 s and 2.87 s.</p>
 <p>The same case in PSS/E 36.2.1 (step 0.25 ms) holds the regulator's integral part at 1 and at -0.3, and the inner loop's at
 1 and at -0.3. With the fault at PSS/E's switching instants, one step after the times of this test (applied at 2.00025 s and
-cleared at 2.15025 s, <code>pwFault(t1=2.00025, t2=2.15025)</code>), Dymola, OpenModelica and System Modeler differ from it by at most
+cleared at 2.15025 s, <code>pwFault(t1=2.00025, t2=2.15025)</code>) and output every 0.25 ms, Dymola, OpenModelica and System Modeler differ from it by at most
 2.3e-3 pu in the field voltage, which moves over about 9.4 pu, and by 4.3e-5 pu in the terminal voltage, with 3 ms around each
 switching instant left out. With the fault at the times of this test, 2 s and 2.15 s, the difference in the field voltage is 5.3e-2 pu. With the limits divided
 by the proportional gains the differences are 4.7 pu and 0.11 pu.</p>
