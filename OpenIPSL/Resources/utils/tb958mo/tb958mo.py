@@ -609,9 +609,9 @@ def gen_package(m):
 
 def gen_instance(m):
     if m.snapshot:
-        states_in = ('    input Real initialStates[:] "DLL states to continue from (%d values: double, then float, then int '
-                     'states, as Functions.getStates returns them), written after Model_Initialize; empty: start from '
-                     'Model_Initialize";\n' % m.nx)
+        states_in = ('    input Real initialStates[:] = fill(0.0, 0) "DLL states to continue from (%d values: double, then '
+                     'float, then int states, as Functions.getStates returns them), written after Model_Initialize; '
+                     'empty (the default): start from Model_Initialize";\n' % m.nx)
         create = "createWithStates"
         states_in += ('    input Integer nParameters = size(parameters, 1) "Number of parameters, passed to C as int (leave the default)";\n'
                       '    input Integer nInputs = size(initialInputs, 1) "Number of initial inputs, passed to C as int (leave the default)";\n'
@@ -703,10 +703,11 @@ def gen_functions(m):
         "host), so errors are reported as return codes and as messages on the standard error stream, and the calling "
         "block asserts on the code.\n</p>\n%s\n"
         '</html>"));\n'
-        "end Functions;\n" % (mstr(m.name), "five" if m.snapshot else "three", m.library,
+        "end Functions;\n" % (mstr(m.name), "four" if m.snapshot else "three", m.library,
                                "<code>getStates</code> reads the DLL states of an instance (for a state snapshot), "
                                if m.snapshot else "",
-                               " <code>stepStates</code> calls <code>step</code> and then <code>getStates</code>."
+                               " <code>stepStates</code> is a Modelica function of this package, not exported by the library: it calls "
+                               "<code>step</code> and then <code>getStates</code>."
                                if m.snapshot else "", m.full, doc_generated(m)))
     step = head(m, "Functions") + (
         'impure function step "Advance the DLL instance by one base sample: write the inputs, call Model_Outputs once, read the outputs"\n'

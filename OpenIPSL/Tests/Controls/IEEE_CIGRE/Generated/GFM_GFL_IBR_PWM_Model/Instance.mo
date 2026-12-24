@@ -7,7 +7,7 @@ class Instance "Handle to one instance of the IEEE/CIGRE DLL model GFM-GFL-IBR-P
     input Real initialInputs[12] "The 12 scalar inputs at time zero in the DLL's order and units: Va (kV), Vb (kV), Vc (kV), Ia (kA), Ib (kA), Ic (kA), IaL1 (kA), IbL1 (kA), IcL1 (kA), Pref (MW), Qref (Mvar), Vref (pu)";
     input Real initialOutputs[12] "The 12 scalar outputs at time zero in the DLL's order and units: Ea (kV), Eb (kV), Ec (kV), Idref (pu), Id (pu), Iqref (pu), Iq (pu), Vd (pu), Vq (pu), Freq_pll (Hz), Pout (MW), Qout (Mvar)";
     input Integer simToolMode "SimTool_EMT_RMS_Mode of the standard: 1 for EMT, 2 for RMS";
-    input Real initialStates[:] "DLL states to continue from (36 values: double, then float, then int states, as Functions.getStates returns them), written after Model_Initialize; empty: start from Model_Initialize";
+    input Real initialStates[:] = fill(0.0, 0) "DLL states to continue from (36 values: double, then float, then int states, as Functions.getStates returns them), written after Model_Initialize; empty (the default): start from Model_Initialize";
     input Integer nParameters = size(parameters, 1) "Number of parameters, passed to C as int (leave the default)";
     input Integer nInputs = size(initialInputs, 1) "Number of initial inputs, passed to C as int (leave the default)";
     input Integer nOutputs = size(initialOutputs, 1) "Number of initial outputs, passed to C as int (leave the default)";

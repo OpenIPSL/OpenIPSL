@@ -218,9 +218,12 @@ It reads <code>Model_GetInfo()</code> (the model is not run) and writes the pack
 the <code>Instance</code> external object, the functions <code>step</code>, <code>sampleTime</code> and
 <code>count</code>, a record with one parameter per DLL parameter and its default, a sampled block with one connector
 per port, and the example <code>Examples.OpenLoop</code>, which loads the library and steps it ten times. A library
-built with the adapter of 2026-12-18 or later also gets the state snapshot: the function <code>getStates</code> and
-the block parameters <code>x_start</code> and <code>statesOutput</code>, as in
-<a href=\"modelica://OpenIPSL.Electrical.Controls.IEEE_CIGRE.GFM.GFM_GFL_IBR\">GFM_GFL_IBR</a>. With
+built with the adapter of 2026-12-18 or later (it exports <code>&lt;Name&gt;_oipsl_getStates</code> and
+<code>&lt;Name&gt;_oipsl_createWithStates</code>) whose model declares at least one state also gets the state snapshot,
+unless <code>--no-states</code> is given: the function <code>getStates</code> and the block parameters
+<code>x_start</code> and <code>statesOutput</code>, as in
+<a href=\"modelica://OpenIPSL.Electrical.Controls.IEEE_CIGRE.GFM.GFM_GFL_IBR\">GFM_GFL_IBR</a>. The row
+State snapshot of the generated package's documentation says whether it was written and, if not, why. With
 <code>--within &lt;Library&gt;</code> the package is written as a part of an existing Modelica library instead.</li>
 <li>Write the application model around the generated block. The model information structure cannot tell: the inputs
 and outputs at time zero that <code>Model_Initialize</code> works from (<code>u_start</code>, <code>y_start</code>;

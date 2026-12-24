@@ -37,7 +37,8 @@ only continuous states of the converter's circuit that are not fixed by the grid
 the source voltages, and the source's filter <code>gridWithFault.firstOrder</code> starts at its default 1 pu, its
 value at 12 s.</li>
 <li>12 s is 720 periods of the 60 Hz grid, so the sine sources have at 0 s the phase they had at 12 s; the DLL does
-not read the simulation time.</li>
+not read the simulation time, and it is called at multiples of its sample time 1e-5 s counted from 0 s, so at 0 s as
+at 12 s.</li>
 </ul>
 <p>
 The values were taken from an OpenModelica 1.27.1 run on Windows (double precision result file). Compare
@@ -51,9 +52,12 @@ the same as that of <code>GFL_Fault</code> (fixed-step Euler, 1e-5 s); in OpenMo
 run restarted from a snapshot continues the original run.
 </p>
 <p>
-The snapshot belongs to these libraries, parameters and start time: another build of the DLL, other parameters or
-another experiment start (the grid's sine sources need a start at a multiple of 1/60 s) make it a different operating
-point, and the start is then no longer at steady state.
+The snapshot belongs to these libraries and parameters: another build of the DLL or other parameters make it a
+different operating point, and the start is then no longer at steady state. It can start another experiment only at a
+time on both clocks of the run: a multiple of 1/60 s, so that the grid's sine sources have the phase they had at 12 s,
+and a multiple of the DLL sample time 1e-5 s, so that the first DLL call is at the start. Both hold at multiples of
+0.05 s before the first event. In OpenModelica, a start at 0.05 s keeps P within 1.5e-6 MW of 5 MW, as the start at
+0 s does; a start at 1/60 s puts the first DLL call 3.3 &mu;s late, and P departs from 5 MW by 0.04 MW.
 </p>
 </html>"),
     experiment(
