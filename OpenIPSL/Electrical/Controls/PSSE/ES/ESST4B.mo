@@ -32,11 +32,11 @@ model ESST4B "ST4B Excitation System [IEEE2005]"
         extent={{-10,-10},{10,10}},
         origin={52,0})));
   Modelica.Blocks.Continuous.LimIntegrator VR1(
-    outMax=V_RMAX/K_PR,
-    outMin=V_RMIN/K_PR,
+    outMax=V_RMAX,
+    outMin=V_RMIN,
     k=K_IR,
     initType=Modelica.Blocks.Types.Init.InitialOutput,
-    y_start=VR0)
+    y_start=VR0) "Integral part of the voltage regulator, held at the limits of the regulator output"
     annotation (Placement(transformation(extent={{-48,-30},{-28,-10}})));
   Modelica.Blocks.Math.Gain Gain1(k=K_PR)
     annotation (Placement(transformation(extent={{-48,10},{-28,30}})));
@@ -51,11 +51,11 @@ model ESST4B "ST4B Excitation System [IEEE2005]"
         rotation=180,
         origin={112,60})));
   Modelica.Blocks.Continuous.LimIntegrator VM1(
-    outMax=V_MMAX/K_PM,
-    outMin=V_MMIN/K_PM,
+    outMax=V_MMAX,
+    outMin=V_MMIN,
     k=K_IM,
     initType=Modelica.Blocks.Types.Init.InitialOutput,
-    y_start=VA0)
+    y_start=VM0) "Integral part of the inner loop regulator, held at the limits of the regulator output"
     annotation (Placement(transformation(extent={{102,-30},{122,-10}})));
   Modelica.Blocks.Math.Gain Gain2(k=K_PM)
     annotation (Placement(transformation(extent={{102,10},{122,30}})));
@@ -92,6 +92,7 @@ protected
   parameter Real VA0(fixed=false);
   parameter Real VR0(fixed=false);
   parameter Real VE0(fixed=false);
+  parameter Real VM0(fixed=false) "Initial integral part of the inner loop regulator, zero when K_IM = 0";
 initial equation
   Ifd0 = XADIFD;
   VE0 = VE;
@@ -108,7 +109,8 @@ initial equation
     VB0 = VE0*0;
   end if;
   VA0 = Efd0/VB0;
-  VR0 = Efd0*K_G;
+  VM0 = if K_IM > 0 then VA0 else 0;
+  VR0 = if K_IM > 0 then Efd0*K_G else Efd0*K_G + VA0/K_PM "Without an inner integral part the regulator supplies the input of the inner loop";
   V_REF = ECOMP;
 equation
   VE = abs(K_P_comp*V_T + j*(K_I + K_P_comp*X_L)*I_T);
@@ -201,7 +203,18 @@ equation
 </tr>
 <tr>
 <td><p>Last update</p></td>
-<td><p>2020-09</p></td>
+<td><p>2026-12-23 (first version 2020-09)</p></td>
+</tr>
+<tr>
+<td><p>Revisions</p></td>
+<td><p>2026-12-23: the integrators of the two PI regulators stop at the limits of the regulator outputs,
+<code>V_RMAX</code> and <code>V_RMIN</code>, <code>V_MMAX</code> and <code>V_MMIN</code>, as in PSS&reg;E;
+before, they stopped at these limits divided by <code>K_PR</code> and <code>K_PM</code>, earlier than PSS&reg;E for a gain
+above 1 and later for a gain below 1, and <code>K_PM = 0</code> divided by zero. With <code>K_IM = 0</code> the inner integrator starts at 0 and the
+outer one at <code>K_G*Efd0 + VA0/K_PM</code>, as in PSS&reg;E. Tests:
+<a href=\"modelica://OpenIPSL.Tests.Controls.PSSE.ES.ESST4BLimits\">Tests.Controls.PSSE.ES.ESST4BLimits</a> and
+<a href=\"modelica://OpenIPSL.Tests.Controls.PSSE.ES.ESST4BNoInnerIntegral\">Tests.Controls.PSSE.ES.ESST4BNoInnerIntegral</a>;
+see <a href=\"https://github.com/OpenIPSL/OpenIPSL/pull/516\">OpenIPSL #516</a>.</p></td>
 </tr>
 <tr>
 <td><p>Author</p></td>

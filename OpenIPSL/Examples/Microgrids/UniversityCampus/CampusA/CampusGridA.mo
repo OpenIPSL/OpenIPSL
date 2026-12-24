@@ -352,6 +352,7 @@ model CampusGridA "Microgrid model for university campus A"
         origin={-80,-84})));
   GenerationGroups.CTG1.CTG1MachineComplete
                                         CTA(
+    exciter(VA(state(start=3), y(start=3))),
     P_0=pf.powerflow.machines.PG2,
     Q_0=pf.powerflow.machines.QG2,
     v_0=pf.powerflow.bus.V7,
