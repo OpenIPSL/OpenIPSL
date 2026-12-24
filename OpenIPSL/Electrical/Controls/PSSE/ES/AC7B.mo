@@ -318,7 +318,8 @@ solver and no equation changes: at t = 0 the output of <code>TransducerDelay</co
 integrator of the exciter is still set to <code>VE0</code> within its limits, and <code>outMax</code> is still
 computed from <code>VFE_MAX</code>. The solution of the model stays the same, but a tool can reach it along another
 path, so its results can still differ by its numerical error: in the library's models that use <code>AC7B</code> the
-field voltage moved by at most 1.1e-4 pu (OpenModelica 1.27.1, DASSL at a tolerance of 1e-6, CampusA's CTG2).</p></td>
+field voltage moved by at most 1.1e-4 pu (OpenModelica 1.27.1, DASSL at a tolerance of 1e-6, CampusA's
+<code>GUnitTest.CTG2</code>).</p></td>
 </tr>
 <tr>
 <td><p>Author</p></td>
