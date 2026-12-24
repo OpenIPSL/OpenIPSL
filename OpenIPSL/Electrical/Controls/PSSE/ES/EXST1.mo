@@ -108,11 +108,23 @@ equation
 <table cellspacing=\"1\" cellpadding=\"1\" border=\"1\">
 <tr>
 <td><p>Reference</p></td>
-<td>PSS&reg;E Manual</td>
+<td>PSS&reg;E 36.2 Model Library, EXST1</td>
 </tr>
 <tr>
 <td><p>Last update</p></td>
-<td>2016-04-29</td>
+<td>2026-12-23 by <a href=\"https://github.com/lvanfretti\">@lvanfretti</a>: the output limiter and the verified
+mark, see Revisions (first version 2016-04-29)</td>
+</tr>
+<tr>
+<td><p>Revisions</p></td>
+<td><p>2026-12-23: the output limiter compares <code>EFD1</code>, the output of the voltage regulator, with the limits,
+as in the block diagram of EXST1 in the PSS&reg;E Model Library; before, it compared its own output <code>EFD</code>.
+At a limit that comparison cannot hold: limited, <code>EFD</code> equals the limit and is not beyond it; not limited,
+it is beyond it. When the output left the limit then depended on the tool's handling of events, and a run could stay
+at the upper limit to its end after a fault, or at the lower limit after a signal at <code>VOTHSG</code>. The limits,
+the rate feedback and the initialization are as before. The model is verified against PSS&reg;E 36.2.1 with the
+tests <code>EXST1</code> (the fault cleared at 2.10 to 2.25 s) and <code>EXST1Limits</code> (both limits reached
+and left again), and carries the verified mark.</p></td>
 </tr>
 <tr>
 <td><p>Author</p></td>
