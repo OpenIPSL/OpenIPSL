@@ -1,6 +1,6 @@
 within OpenIPSL.Examples.OpenCPS.Breakers;
 model Breaker "Controllable line breaker"
-  import Modelica.ComplexMath.j;
+  constant Complex complexZero = Complex(0, 0) "Workaround for WSM, see https://github.com/OpenIPSL/OpenIPSL/pull/451";
   OpenIPSL.Interfaces.PwPin p annotation (Placement(transformation(extent={{-100,
             -10},{-80,10}}), iconTransformation(extent={{-100,-10},{-80,10}})));
   OpenIPSL.Interfaces.PwPin n annotation (Placement(transformation(extent={{80,
@@ -16,10 +16,10 @@ model Breaker "Controllable line breaker"
         origin={0,90})));
 equation
   if not TRIGGER then
-    is = 0 + j*0;
-    ir = 0 + j*0;
+    is = complexZero;
+    ir = complexZero;
   else
-    ir = is;
+    is = -ir;
     vs = vr;
   end if;
   annotation (Icon(coordinateSystem(preserveAspectRatio=false, extent={{-80,-80},
