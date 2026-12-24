@@ -41,7 +41,8 @@ model CampusGridA "Microgrid model for university campus A"
     X=0.153700,
     G=0,
     B=0,
-    CW=2,
+    CZ=2,
+    CW=1,
     VNOM1=69000,
     VNOM2=12000,
     S_n=30000000) annotation (Placement(transformation(
@@ -53,7 +54,8 @@ model CampusGridA "Microgrid model for university campus A"
     X=0.153700,
     G=0,
     B=0,
-    CW=2,
+    CZ=2,
+    CW=1,
     VNOM1=69000,
     VNOM2=12000,
     S_n=30000000) annotation (Placement(transformation(
@@ -65,7 +67,8 @@ model CampusGridA "Microgrid model for university campus A"
     X=0.153700,
     G=0,
     B=0,
-    CW=2,
+    CZ=2,
+    CW=1,
     VNOM1=69000,
     VNOM2=12000,
     S_n=30000000) annotation (Placement(transformation(
@@ -77,7 +80,8 @@ model CampusGridA "Microgrid model for university campus A"
     X=0.153700,
     G=0,
     B=0,
-    CW=2,
+    CZ=2,
+    CW=1,
     VNOM1=69000,
     VNOM2=12000,
     S_n=30000000) annotation (Placement(transformation(
@@ -187,7 +191,8 @@ model CampusGridA "Microgrid model for university campus A"
     X=0.057620,
     G=0,
     B=0,
-    CW=2,
+    CZ=2,
+    CW=1,
     VNOM1=12000,
     VNOM2=4160,
     S_n=7500000) annotation (Placement(transformation(
@@ -199,7 +204,8 @@ model CampusGridA "Microgrid model for university campus A"
     X=0.05762,
     G=0,
     B=0,
-    CW=2,
+    CZ=2,
+    CW=1,
     VNOM1=12000,
     VNOM2=4160,
     S_n=7500000) annotation (Placement(transformation(
