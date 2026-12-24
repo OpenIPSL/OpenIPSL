@@ -52,8 +52,10 @@ the same as that of <code>GFL_Fault</code> (fixed-step Euler, 1e-5 s); in OpenMo
 run restarted from a snapshot continues the original run.
 </p>
 <p>
-The snapshot belongs to these libraries and parameters: another build of the DLL or other parameters make it a
-different operating point, and the start is then no longer at steady state. It can start another experiment only at a
+The snapshot belongs to this model and its parameters: a change to the model, to its parameters or to the order of
+the DLL's states makes it a different operating point, and the start is then no longer at steady state. Another build
+of the same sources keeps it: with the libraries built for Windows, Linux, 64-bit ARM Linux and macOS, P stays within
+1.5e-6 MW of 5 MW before the step in OpenModelica. It can start another experiment only at a
 time on both clocks of the run: a multiple of 1/60 s, so that the grid's sine sources have the phase they had at 12 s,
 and a multiple of the DLL sample time 1e-5 s, so that the first DLL call is at the start. Both hold at multiples of
 0.05 s before the first event. In OpenModelica, a start at 0.05 s keeps P within 1.5e-6 MW of 5 MW, as the start at

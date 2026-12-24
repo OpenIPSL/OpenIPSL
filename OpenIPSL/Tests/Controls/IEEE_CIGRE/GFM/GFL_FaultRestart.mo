@@ -43,8 +43,10 @@ The values were taken from an OpenModelica 1.27.1 run on Windows (double precisi
 <code>numberOfIntervals = (StopTime - StartTime)/1e-5</code> (here 430000).
 </p>
 <p>
-The snapshot belongs to these libraries and parameters: another build of the DLL, other parameters or another
-experiment start make it a different operating point, and the comparison with <code>GFL_Fault</code> then fails.
+The snapshot belongs to this model and its parameters: a change to the model, to its parameters or to the order of
+the DLL's states, or another experiment start, makes it a different operating point, and the comparison with
+<code>GFL_Fault</code> then fails. Another build of the same sources keeps it: with the libraries built for Windows,
+Linux, 64-bit ARM Linux and macOS, P differs from that of <code>GFL_Fault</code> by at most 2e-8 MW in OpenModelica.
 </p>
 </html>"),
     experiment(
