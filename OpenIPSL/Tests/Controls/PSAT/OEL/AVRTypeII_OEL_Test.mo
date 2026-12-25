@@ -4,7 +4,7 @@ model AVRTypeII_OEL_Test "Simple system to test functionality of over excitation
     pwLoadPQ2(
       t_start_1=1,
       t_end_1=21,
-      dQ1=3.2,
+      dQ1=9e6,
       forcePQ=true),
     pwLinewithOpening1(t1=100, t2=100),
     pwLoadPQ1(forcePQ=false));

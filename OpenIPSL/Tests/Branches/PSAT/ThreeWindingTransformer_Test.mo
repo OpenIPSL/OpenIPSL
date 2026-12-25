@@ -44,8 +44,8 @@ model ThreeWindingTransformer_Test "Simple model for testing three-winding trans
     t_end_2=12,
     dP1=0,
     dP2=0,
-    dQ1=0.01,
-    dQ2=-0.01,
+    dQ1=1e6,
+    dQ2=-1e6,
     P_0=40000,
     Q_0=20000) annotation (Placement(transformation(extent={{80,-10},{100,10}})));
   OpenIPSL.Electrical.Loads.PSAT.PQvar lOADPQ1(
