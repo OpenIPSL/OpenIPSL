@@ -44,8 +44,8 @@ model ThreeWindingTransformer_Test "Simple model for testing three-winding trans
     t_end_2=12,
     dP1=0,
     dP2=0,
-    dQ1=0.01,
-    dQ2=-0.01,
+    dQ1=1e6,
+    dQ2=-1e6,
     P_0=40000,
     Q_0=20000) annotation (Placement(transformation(extent={{80,-10},{100,10}})));
   OpenIPSL.Electrical.Loads.PSAT.PQvar lOADPQ1(
@@ -129,7 +129,12 @@ equation
       smooth=Smooth.None));
   connect(sine1.y, add2.u1) annotation (Line(points={{-86.8548,9.4652},{-84,9.4652},{-84,4},{-82.8,4},{-82.8,4.4}}, color={0,0,127}));
   connect(sine2.y, add2.u2) annotation (Line(points={{-86.4538,-5.5198},{-84.2269,-5.5198},{-84.2269,-0.4},{-82.8,-0.4}}, color={0,0,127}));
-  annotation (Documentation(revisions="<html>
+  annotation (Documentation(info="<html>
+<p>
+The reactive power of the load <code>lOADPQ</code> at the second winding is 1 Mvar higher from 5 s to 8 s and 1 Mvar lower from
+8 s to 12 s (0.01 pu on 100 MVA); the parameters <code>dQ1</code> and <code>dQ2</code> are in var.
+</p>
+</html>", revisions="<html>
 <table cellspacing=\"2\" cellpadding=\"1\" border=\"1\"><tr>
 <td><p>Reference</p></td>
 <td><p>PSAT Manual 2.1.8</p></td>
