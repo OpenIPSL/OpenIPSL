@@ -53,9 +53,8 @@ protected
   parameter Types.PerUnit B=(-b) - 2*c;
   parameter Types.PerUnit C=c;
   parameter Types.PerUnit Xe=Xs + Xr1;
-  parameter Types.PerUnit Pe0=max(abs(P_0/S_b), Modelica.Constants.small);
-  parameter Types.PerUnit Re0=v_0^2/(2*Pe0) + sqrt(max((v_0^2/(2*Pe0))^2 - Xe^2, 0))
-    "Resistance at the start: the larger root of P_0/S_b = v_0^2*Re/(Re^2 + Xe^2), which belongs to the smaller slip";
+  parameter Types.PerUnit Pe0=if P_0/S_b < 0 then min(P_0/S_b, -0.01) else max(P_0/S_b, 0.01);
+  parameter Types.PerUnit Re0=v_0^2/Pe0 "Resistance at the start, for a small slip: always on the side of the smaller slip";
   parameter Types.PerUnit S0=Rr1/(Re0 - Rs) "Slip at the start";
 initial equation
   der(s) = 0;
