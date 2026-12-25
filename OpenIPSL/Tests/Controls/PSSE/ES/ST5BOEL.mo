@@ -9,12 +9,12 @@ model ST5BOEL "SMIB system to test the overexcitation channel of the ST5B model"
     T_B2=0.01,
     T_UC1=2,
     T_UB1=10,
-    T_UC2=0.1,
-    T_UB2=0.05,
+    T_UC2=0,
+    T_UB2=0,
     T_OC1=0.1,
     T_OB1=2,
-    T_OC2=0.08,
-    T_OB2=0.08,
+    T_OC2=0,
+    T_OB2=0,
     K_C=0.004,
     T_1=0.001,
     K_R=200,
@@ -81,5 +81,8 @@ becomes true, and the input of the regulator gain, <code>sT5B.selectOEL.y</code>
 <code>T_OC2</code> and <code>T_OB2</code>. The field voltage falls and stays below its initial value. At 12 s
 <code>VOEL</code> is out of reach again, and the output steps back to the voltage regulator channel,
 <code>sT5B.imLimitedLeadLag2.y</code>, which brings the terminal voltage back to its reference.</p>
+<p>The second blocks of the two limiter channels have both time constants zero: they pass their inputs on,
+limited. In the overexcitation channel that gives the response of the test's data <code>T_OC2 = T_OB2 = 0.08</code>
+s; the underexcitation channel is not selected here.</p>
 </html>"));
 end ST5BOEL;

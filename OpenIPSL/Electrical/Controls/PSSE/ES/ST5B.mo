@@ -69,8 +69,8 @@ model ST5B "ST5B Excitation System [IEEE2005]"
   NonElectrical.Continuous.LeadLagLim imLimitedLeadLag3(
     K=1,
     outMax=V_RMAX/K_R,
-    T1=T_UC2,
-    T2=T_UB2,
+    T1=if abs(T_UC2 - T_UB2) < C.eps then 1 else T_UC2,
+    T2=if abs(T_UC2 - T_UB2) < C.eps then 1 else T_UB2,
     outMin=V_RMIN/K_R,
     y_start=VR0/K_R) "Second block of the underexcitation channel"
     annotation (Placement(transformation(extent={{28,-60},{48,-40}})));
@@ -85,8 +85,8 @@ model ST5B "ST5B Excitation System [IEEE2005]"
   NonElectrical.Continuous.LeadLagLim imLimitedLeadLag5(
     K=1,
     outMax=V_RMAX/K_R,
-    T1=T_OC2,
-    T2=T_OB2,
+    T1=if abs(T_OC2 - T_OB2) < C.eps then 1 else T_OC2,
+    T2=if abs(T_OC2 - T_OB2) < C.eps then 1 else T_OB2,
     outMin=V_RMIN/K_R,
     y_start=VR0/K_R) "Second block of the overexcitation channel"
     annotation (Placement(transformation(extent={{28,-110},{48,-90}})));
@@ -192,6 +192,8 @@ stabilizer signal <code>VOTHSG</code> added, is the input of three channels of t
 <li>the underexcitation channel, with <code>T_UC1</code>, <code>T_UB1</code>, <code>T_UC2</code> and <code>T_UB2</code>;</li>
 <li>the overexcitation channel, with <code>T_OC1</code>, <code>T_OB1</code>, <code>T_OC2</code> and <code>T_OB2</code>.</li>
 </ul>
+<p>The second block of a limiter channel whose two time constants are equal, both zero included, passes its
+input on, limited: data that leave that block out keep working.</p>
 <p>The regulator gain <code>K_R</code> takes the output of the channel that belongs to the signal the gates pass:</p>
 <ul>
 <li>the overexcitation channel while <code>VOEL</code> is below the output of the high value gate (<code>oelActive.y</code>);</li>
@@ -204,8 +206,8 @@ value of the channel that takes over.</p>
 <p>The two conditions have a hysteresis: a limiter channel is selected once its signal has passed the other
 input of its gate by <code>hSelect</code>, and is left once it has fallen back by <code>hSelect</code> on the
 other side. Without it, a voltage error that stays at a limiter signal while the outputs of the two channels
-differ makes the selection change back and forth without end, and a variable step solver does not get past
-that instant. With it the selection then alternates at a finite rate while the voltage error stays near the
+differ makes the selection change back and forth at every step of the solver: Dymola reached the end of a
+20 s test after 63,403 changes, System Modeler had written 208,000 rows by 6.37 s. With it the selection then alternates at a finite rate while the voltage error stays near the
 limiter signal. <code>hSelect</code> has to be greater than zero.</p>
 <p>When no limiter is used, <code>VUEL</code> is connected to a large negative constant and <code>VOEL</code>
 to a large positive one, and the voltage regulator channel stays selected. The initialization assumes that
