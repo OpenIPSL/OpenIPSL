@@ -138,8 +138,8 @@ the controller are connected without a plant framework, because the framework ho
 when there is no plant controller. Here <code>Qext</code> is the initial reactive power plus a step of <code>dQext</code> at
 1 s. The network is <code>OpenIPSL.Tests.BaseClasses.SMIB</code>; with <code>fault = true</code> a fault through
 <code>Xf</code> (and <code>R = Xf/10</code>) is applied at bus FAULT from 2 to 2.15 s. The data of the converter are those of
-the REECB1 unit tests, the voltage dip logic is off, and the battery starts with a state of charge of 0.8, within its limits
-of 0.2 and 1.
+the REECB1 unit tests, and the voltage dip logic is off. The state of charge starts at 0.4, within its limits of 0.2 and 1:
+REECCU1 takes the initial active power, 0.4 pu, off <code>SOCini = 0.8</code>.
 </p>
 <p>
 <code>qflag</code>, <code>pqflag</code>, <code>Kqv</code>, <code>vref0</code>, <code>Kvp</code>, <code>Kvi</code>,

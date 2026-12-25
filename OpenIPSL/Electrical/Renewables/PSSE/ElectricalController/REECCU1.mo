@@ -5,8 +5,8 @@ model REECCU1
     OpenIPSL.Electrical.Renewables.PSSE.ElectricalController.BaseClasses.BaseREECC(
      Iqcmd, Ipcmd);
 
-  parameter OpenIPSL.Types.PerUnit Vdip = -99 "Low voltage threshold of a voltage dip, during which states are held (0.85 - 0.9)";
-  parameter OpenIPSL.Types.PerUnit Vup = 99 "High voltage threshold of a voltage dip, during which states are held (>1.1)";
+  parameter OpenIPSL.Types.PerUnit Vdip = -99 "Low voltage threshold of a voltage dip, during which the two PIs, the lag Tiq and the power order are held (0.85 - 0.9)";
+  parameter OpenIPSL.Types.PerUnit Vup = 99 "High voltage threshold of a voltage dip, during which the two PIs, the lag Tiq and the power order are held (>1.1)";
   parameter OpenIPSL.Types.Time Trv = 0.01 "Filter time constant for voltage measurement (0.01 - 0.02)";
   parameter OpenIPSL.Types.PerUnit dbd1 = 0 "Voltage error dead band lower threshold (-0.1 - 0)";
   parameter OpenIPSL.Types.PerUnit dbd2 = 0 "Voltage error dead band upper threshold (0 - 0.1)";
