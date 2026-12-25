@@ -1,0 +1,57 @@
+within OpenIPSL.Tests.Controls.PSSE.PSS;
+package RampTrackingFilter "Tests of the ramp-tracking filter of PSS2A and PSS2B, verified against PSS/E 36.2.1"
+  extends Modelica.Icons.ExamplesPackage;
+  annotation (Documentation(info="<html>
+<p>These tests show the order of the ramp-tracking filter <a href=\"modelica://OpenIPSL.NonElectrical.Continuous.RampTrackingFilter\"><code>RampTrackingFilter</code></a>, used by <a href=\"modelica://OpenIPSL.Electrical.Controls.PSSE.PSS.PSS2A\"><code>PSS2A</code></a> and <a href=\"modelica://OpenIPSL.Electrical.Controls.PSSE.PSS.PSS2B\"><code>PSS2B</code></a>, and answer the points raised in <a href=\"https://github.com/OpenIPSL/OpenIPSL/issues/372\">issue #372</a>.</p>
+
+<h4>What the tests show</h4>
+<ol>
+<li><strong>The order is M&middot;N.</strong> The filter is [(1 + s&middot;T_1) / (1 + s&middot;T_2)<sup>M</sup>]<sup>N</sup> in IEEE Std 421.5 and in PSS/E. PSS/E 36.2.1 moves M&middot;N of the eight states of its filter, and its stabilizer output matches the filter of order M&middot;N. In OpenIPSL 3.1.0 and earlier the filter had order M + N.</li>
+<li><strong>Where the two orders agree.</strong> M&middot;N = M + N only for M = N = 2, and both forms are the same when the filter is bypassed (M = 0 or N = 0). <a href=\"modelica://OpenIPSL.Tests.Controls.PSSE.PSS.RampTrackingFilter.PSS2A_M2N2\"><code>PSS2A_M2N2</code></a>, <a href=\"modelica://OpenIPSL.Tests.Controls.PSSE.PSS.RampTrackingFilter.PSS2B_M2N2\"><code>PSS2B_M2N2</code></a> and <a href=\"modelica://OpenIPSL.Tests.Controls.PSSE.PSS.RampTrackingFilter.PSS2A_Bypass\"><code>PSS2A_Bypass</code></a> are these controls: their results are the same with either order. This is why a test with M = N = 2, or with the filter bypassed, as <a href=\"modelica://OpenIPSL.Tests.Controls.PSSE.PSS.PSS2B\"><code>Tests.Controls.PSSE.PSS.PSS2B</code></a>, cannot show the order.</li>
+<li><strong>Where they differ.</strong> For every other M and N the stabilizer output differs, and only order M&middot;N matches PSS/E (table below).</li>
+<li><strong>Ramp tracking.</strong> With T_1 = M&middot;T_2 the filter follows a ramp with no steady-state error, which is what the filter is for. <a href=\"modelica://OpenIPSL.Tests.Controls.PSSE.PSS.RampTrackingFilter.FilterRamp\"><code>FilterRamp</code></a> shows it on the block alone; with order M + N the output lags the ramp by T_2 times its slope.</li>
+<li><strong>Moving the lead-lags before the lags does not change the result.</strong> Blocks in series commute, so the arrangement of Figure 7 of <a href=\"modelica://OpenIPSL.UsersGuide.References\">[Laera2022]</a> kept the order M + N.</li>
+<li><strong>Why the library test did not show it.</strong> In <a href=\"modelica://OpenIPSL.Tests.Controls.PSSE.PSS.PSS2A\"><code>Tests.Controls.PSSE.PSS.PSS2A</code></a> the stabilizer barely acts on the machine: the order moves its field voltage by 7.1e-4 pu. The stabilizer output itself shows the difference, so the tests here compare it.</li>
+</ol>
+
+<h4>The tests</h4>
+<p>The PSS2A tests are <a href=\"modelica://OpenIPSL.Tests.Controls.PSSE.PSS.PSS2A\"><code>Tests.Controls.PSSE.PSS.PSS2A</code></a> with T_w1 = 5 s (PSS/E 36.2.1 does not accept T_w1 = 0) and the M and N in their name. The PSS2B tests are <a href=\"modelica://OpenIPSL.Tests.Controls.PSSE.PSS.PSS2B\"><code>Tests.Controls.PSSE.PSS.PSS2B</code></a> with T_8 = 0.5 s, T_9 = 0.1 s and the M and N in their name. All run on <a href=\"modelica://OpenIPSL.Tests.BaseClasses.SMIB\"><code>Tests.BaseClasses.SMIB</code></a>, with its fault at 2 s cleared at 2.15 s.</p>
+<p>Each was compared with the same case in PSS/E 36.2.1 (PSS/E step 0.25 ms, channels every 1 ms; Dymola 2026x Refresh 1, Dassl, tolerance 1e-8, output every 1 ms). The table gives the rms error of the stabilizer output VOTHSG against PSS/E over the 10 s, in pu, with the filter of order M&middot;N and with the order M + N of OpenIPSL 3.1.0.</p>
+<table cellspacing=\"1\" cellpadding=\"2\" border=\"1\">
+<tr><th>Test</th><th>M</th><th>N</th><th>Order M&middot;N / M + N</th><th>rms error, order M&middot;N</th><th>rms error, order M + N</th><th>PSS/E case</th></tr>
+<tr><td><a href=\"modelica://OpenIPSL.Tests.Controls.PSSE.PSS.RampTrackingFilter.PSS2A_M5N1\"><code>PSS2A_M5N1</code></a></td><td>5</td><td>1</td><td>5 / 6</td><td>1.07e-4</td><td>1.57e-3</td><td><code>ut_pss2a_m5n1</code></td></tr>
+<tr><td><a href=\"modelica://OpenIPSL.Tests.Controls.PSSE.PSS.RampTrackingFilter.PSS2A_M4N2\"><code>PSS2A_M4N2</code></a></td><td>4</td><td>2</td><td>8 / 6</td><td>1.07e-4</td><td>3.14e-3</td><td><code>ut_pss2a_m4n2</code></td></tr>
+<tr><td><a href=\"modelica://OpenIPSL.Tests.Controls.PSSE.PSS.RampTrackingFilter.PSS2A_M3N1\"><code>PSS2A_M3N1</code></a></td><td>3</td><td>1</td><td>3 / 4</td><td>9.84e-5</td><td>2.33e-3</td><td><code>ut_pss2a_m3n1</code></td></tr>
+<tr><td><a href=\"modelica://OpenIPSL.Tests.Controls.PSSE.PSS.RampTrackingFilter.PSS2A_M1N2\"><code>PSS2A_M1N2</code></a></td><td>1</td><td>2</td><td>2 / 3</td><td>2.97e-4</td><td>4.86e-3</td><td><code>ut_pss2a_m1n2</code></td></tr>
+<tr><td><a href=\"modelica://OpenIPSL.Tests.Controls.PSSE.PSS.RampTrackingFilter.PSS2A_M2N2\"><code>PSS2A_M2N2</code></a></td><td>2</td><td>2</td><td>4 / 4</td><td>9.75e-5</td><td>9.75e-5</td><td><code>ut_pss2a_m2n2</code></td></tr>
+<tr><td><a href=\"modelica://OpenIPSL.Tests.Controls.PSSE.PSS.RampTrackingFilter.PSS2A_Bypass\"><code>PSS2A_Bypass</code></a></td><td>0</td><td>0</td><td>bypassed</td><td colspan=\"2\">the same with either order</td><td><code>ut_pss2a_bypass</code></td></tr>
+<tr><td><a href=\"modelica://OpenIPSL.Tests.Controls.PSSE.PSS.RampTrackingFilter.PSS2B_M5N1\"><code>PSS2B_M5N1</code></a></td><td>5</td><td>1</td><td>5 / 6</td><td>1.60e-4</td><td>7.74e-3</td><td><code>ut_pss2b_m5n1</code></td></tr>
+<tr><td><a href=\"modelica://OpenIPSL.Tests.Controls.PSSE.PSS.RampTrackingFilter.PSS2B_M2N4\"><code>PSS2B_M2N4</code></a></td><td>2</td><td>4</td><td>8 / 6</td><td>5.47e-4</td><td>7.83e-2</td><td><code>ut_pss2b_m2n4</code></td></tr>
+<tr><td><a href=\"modelica://OpenIPSL.Tests.Controls.PSSE.PSS.RampTrackingFilter.PSS2B_M2N2\"><code>PSS2B_M2N2</code></a></td><td>2</td><td>2</td><td>4 / 4</td><td>2.15e-4</td><td>2.15e-4</td><td><code>ut_pss2b_m2n2</code></td></tr>
+</table>
+<p>PSS/E computes in single precision; differences of about 1e-4 pu in the stabilizer output are within the spread of this comparison.</p>
+</html>", revisions="<html>
+<table cellspacing=\"1\" cellpadding=\"1\" border=\"1\">
+<tr>
+<td><p>Reference</p></td>
+<td><p>PSS&reg;E Manual</p></td>
+</tr>
+<tr>
+<td><p>Last update</p></td>
+<td><p>2026-12-25</p></td>
+</tr>
+<tr>
+<td><p>Author</p></td>
+<td><p>Luigi Vanfretti <a href=\"https://github.com/lvanfretti\">@lvanfretti</a></p></td>
+</tr>
+<tr>
+<td><p>Contact</p></td>
+<td><p>see <a href=\"modelica://OpenIPSL.UsersGuide.Contact\">UsersGuide.Contact</a></p></td>
+</tr>
+</table>
+<p>Revisions:</p>
+<ul>
+<li>2026-12-25: first version, with the order M&middot;N of the filter (<a href=\"https://github.com/OpenIPSL/OpenIPSL/issues/372\">issue #372</a>).</li>
+</ul>
+</html>"));
+end RampTrackingFilter;

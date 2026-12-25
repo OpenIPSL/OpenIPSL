@@ -108,6 +108,7 @@ equation
 <p><img src=\"modelica://OpenIPSL/Resources/images/RampTrackingFilter/RampTrackingFilter_ramp.png\" alt=\"Response of the ramp-tracking filter to a ramp, order M*N and order M + N\"/></p>
 
 <p><a href=\"modelica://OpenIPSL.UsersGuide.References\">[Laera2022]</a> describes how the block was matched to PSS/E v.33 by comparing trajectories. Its change, the lead-lags placed before the lags, does not change a transfer function made of blocks in series, and the order stayed M + N.</p>
+<p>The tests in <a href=\"modelica://OpenIPSL.Tests.Controls.PSSE.PSS.RampTrackingFilter\"><code>OpenIPSL.Tests.Controls.PSSE.PSS.RampTrackingFilter</code></a> show these points one by one, each compared with PSS/E 36.2.1.</p>
 
 </html>"));
 end RampTrackingFilter;
