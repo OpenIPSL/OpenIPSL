@@ -5,6 +5,11 @@ package ST "Steam turbine generation unit for Microgrid B."
     "Generation group for ST containing the synchronous machine, excitation system, and turbine governor system."
       extends OpenIPSL.Interfaces.Generator(V_b = 13800);
     replaceable Electrical.Machines.PSSE.GENROE baseMachine(
+      V_b=V_b,
+      P_0=P_0,
+      Q_0=Q_0,
+      v_0=v_0,
+      angle_0=angle_0,
       M_b=gUData.guDynamics.machine.M_b,
       Tpd0=gUData.guDynamics.machine.Tpd0,
       Tppd0=gUData.guDynamics.machine.Tppd0,
