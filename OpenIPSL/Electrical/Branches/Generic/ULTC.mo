@@ -82,6 +82,32 @@ equation
           extent={{-100,100},{100,40}},
           textColor={0,0,255},
           textString="%name")}), Documentation(info="<html>
-<p>See <a href=\"modelica:OpenIPSL/Resources/docs/ULTC/ultc.pdf\">PDF documentation</a> by Mohammed Ahsan Adib Murad. </p>
+<p>See <a href=\"modelica://OpenIPSL/Resources/docs/ULTC/ultc.pdf\">PDF documentation</a> by Mohammed Ahsan Adib Murad. </p>
+<p>
+A timer runs while the voltage <code>vm</code> is outside the band from <code>vlow</code> to <code>vhigh</code> and the tap can still move in
+the direction that is needed. When the timer exceeds <code>Ttap</code>, the tap ratio <code>m</code> changes by one <code>m_step</code> and the timer
+starts again from zero. While the voltage is inside the band the timer stands still and keeps its value.
+</p>
+<p>
+The tap stops moving when it is within half a step of <code>m_max</code> or <code>m_min</code>. Choose these limits a whole number of steps
+away from <code>m0</code>; otherwise the last step can end up to half a step beyond the limit.
+</p>
+<p>
+The PDF describes an earlier version of this model, in which the tap changed at a zero crossing of <code>y5 = x1 - Ttap</code>.
+</p>
+</html>", revisions="<html>
+<table cellspacing=\"1\" cellpadding=\"1\" border=\"1\">
+<tr>
+<td><p>Last update</p></td>
+<td><p>2026-12-25 by <a href=\"https://github.com/hubertus65\">@hubertus65</a>, see Revisions</p></td>
+</tr>
+<tr>
+<td><p>Revisions</p></td>
+<td><p>2026-12-25: the tap changes when the timer exceeds <code>Ttap</code>. Before, it changed at a zero crossing of
+<code>y5 = x1 - Ttap</code>, which the reset of the timer causes as well: in Modelon Impact the tap moved by two steps at once and
+past <code>m_max</code>. The variables <code>y5</code> and <code>zeroCrossing</code> are gone. Results in Dymola and OpenModelica are
+unchanged.</p></td>
+</tr>
+</table>
 </html>"));
 end ULTC;
