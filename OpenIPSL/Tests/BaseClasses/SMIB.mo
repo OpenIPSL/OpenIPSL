@@ -38,8 +38,8 @@ partial model SMIB "SMIB - Single Machine Infinite Base system with one load."
   OpenIPSL.Electrical.Events.PwFault pwFault(
     t1=2,
     t2=2.15,
-    R=C.eps,
-    X=C.eps)
+    R=1e-6,
+    X=1e-6)
          annotation (Placement(transformation(
         extent={{-10,-10},{10,10}},
         rotation=-90,
