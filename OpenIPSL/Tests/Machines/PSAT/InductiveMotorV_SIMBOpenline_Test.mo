@@ -45,5 +45,10 @@ equation
           0},{60,0},{60,1.33227e-15}}, color={0,0,255}));
   connect(pwLine1.p, motorTypeI.p) annotation (Line(points={{9,-20},{40,-20},{
           40,0},{60,0},{60,1.22125e-15}}, color={0,0,255}));
-  annotation (experiment(StopTime=20));
+  annotation (experiment(StopTime=20), Documentation(info="<html>
+<p>
+One of two parallel lines is open from 2 s to 3 s. <code>P_0</code>, <code>Q_0</code>, <code>v_0</code> and <code>angle_0</code> of the motor are the
+operating point of its load torque with the small slip: the motor starts at a voltage <code>motorTypeI.v</code> of 1.0388 pu.
+</p>
+</html>"));
 end InductiveMotorV_SIMBOpenline_Test;
