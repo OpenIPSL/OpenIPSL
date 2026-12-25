@@ -122,7 +122,7 @@ equation
 <ul>
 <li>2026-12-23: the ramp-tracking filter has order M&middot;N, as in IEEE Std 421.5 and PSS/E (<a href=\"https://github.com/OpenIPSL/OpenIPSL/issues/372\">issue #372</a>); verified against PSS/E 36.2.1 and marked as verified; Documentation of the change, with a figure.</li>
 <li>2025-10-22: Documentation of the ramp-tracking filter&apos;s implementation (<a href=\"https://github.com/OpenIPSL/OpenIPSL/pull/374\">#374</a>).</li>
-<li>2020-04-25: <a href=\"modelica://OpenIPSL.NonElectrical.Continuous.RampTrackingFilter\"><code>RampTrackingFilter</code></a> reimplemented with the M-th lag left unconnected: order M + N - 1, which is M&middot;N for N = 1 and M &gt; 1 (OpenIPSL 2.0.0 to 3.0.1); on 2024-08-15 that lag was connected, order M + N (OpenIPSL 3.1.0), as in <a href=\"modelica://OpenIPSL.UsersGuide.References\">[Laera2022]</a>.</li>
+<li>2020-04-25: <a href=\"modelica://OpenIPSL.NonElectrical.Continuous.RampTrackingFilter\"><code>RampTrackingFilter</code></a> reimplemented with the M-th lag left unconnected: order M + N - 1 (N + 1 for M = 1), which is M&middot;N for N = 1 and M &gt; 1 (OpenIPSL 2.0.0 to 3.0.1); on 2024-08-15 that lag was connected, order M + N (OpenIPSL 3.1.0), as in <a href=\"modelica://OpenIPSL.UsersGuide.References\">[Laera2022]</a>.</li>
 <li>Earlier versions: <a href=\"https://github.com/tinrabuzin\">@tinrabuzin</a>, <a href=\"https://github.com/GiuseppeLaera\">@GiuseppeLaera</a>.</li>
 </ul>
 </html>", info="<html>

@@ -110,7 +110,7 @@ equation
 <p><img src=\"modelica://OpenIPSL/Resources/images/RampTrackingFilter/RampTrackingFilter_ramp.png\" alt=\"Response of the ramp-tracking filter to a ramp, order M*N and order M + N\"/></p>
 
 <p><a href=\"modelica://OpenIPSL.UsersGuide.References\">[Laera2022]</a> describes how the block was matched to PSS/E v.33 by comparing trajectories; its Listing 1 is the block of OpenIPSL 3.1.0. Placing the lead-lags before the lags does not change a transfer function made of blocks in series; what changed the order was the M-th lag, which the version of 2020 left unconnected and Listing 1 connects in series. For M = 5 and N = 1, the case of that comparison, this took the order from 5, the order M&middot;N that the v.33 output fits (above), to 6.</p>
-<p>The tests in <a href=\"modelica://OpenIPSL.Tests.Controls.PSSE.PSS.RampTrackingFilter\"><code>OpenIPSL.Tests.Controls.PSSE.PSS.RampTrackingFilter</code></a> show these points one by one, each compared with PSS/E 36.2.1.</p>
+<p>The tests in <a href=\"modelica://OpenIPSL.Tests.Controls.PSSE.PSS.RampTrackingFilter\"><code>OpenIPSL.Tests.Controls.PSSE.PSS.RampTrackingFilter</code></a> show these points one by one: nine stabilizer tests, each compared with PSS/E 36.2.1, and <code>FilterRamp</code>, the block alone on a ramp, a regression check that stops with an error if the filter does not follow the ramp.</p>
 
 </html>"));
 end RampTrackingFilter;
