@@ -1,8 +1,8 @@
 within OpenIPSL.Examples.Microgrids.UniversityCampus.CampusB.PfData.MachineData;
 record PfMachine00000
   extends MachineTemplate(
-  PG1=35111.4,
-  QG1=11.756e6,
+  PG1=3390602.5,
+  QG1=11337547.2,
   PG2=2e6,
   QG2=-8e6,
   PG3=2e6,
