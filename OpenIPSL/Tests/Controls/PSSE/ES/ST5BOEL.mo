@@ -77,12 +77,12 @@ voltage regulator channel.</p>
 <p>The fault of the test network, from 2 s to 2.15 s, is taken by the voltage regulator channel. At 6 s
 <code>VOEL</code> falls below the voltage error: the low value gate passes it, <code>sT5B.oelActive.y</code>
 becomes true, and the input of the regulator gain, <code>sT5B.selectOEL.y</code>, is the output of the overexcitation channel,
-<code>sT5B.imLimitedLeadLag5.y</code>, whose lead-lag blocks use <code>T_OC1</code>, <code>T_OB1</code>,
+<code>sT5B.oelChannel.y</code>, whose blocks use <code>T_OC1</code>, <code>T_OB1</code>,
 <code>T_OC2</code> and <code>T_OB2</code>. The field voltage falls and stays below its initial value. At 12 s
 <code>VOEL</code> is out of reach again, and the output steps back to the voltage regulator channel,
 <code>sT5B.imLimitedLeadLag2.y</code>, which brings the terminal voltage back to its reference.</p>
-<p>The second blocks of the two limiter channels have both time constants zero: they pass their inputs on,
-limited. In the overexcitation channel that gives the response of the test's data <code>T_OC2 = T_OB2 = 0.08</code>
+<p>The second blocks of the two limiter channels have both time constants zero: they are limited
+pass-throughs (<code>sT5B.imLimitedLag3</code> and <code>sT5B.imLimitedLag5</code>). In the overexcitation channel that gives the response of the test's data <code>T_OC2 = T_OB2 = 0.08</code>
 s; the underexcitation channel is not selected here.</p>
 </html>"));
 end ST5BOEL;

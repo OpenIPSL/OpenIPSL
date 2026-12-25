@@ -77,7 +77,7 @@ voltage regulator channel.</p>
 <p>The fault of the test network, from 2 s to 2.15 s, is taken by the voltage regulator channel. At 6 s
 <code>VUEL</code> rises above the voltage error: the high value gate passes it, <code>sT5B.uelActive.y</code>
 becomes true, and the input of the regulator gain, <code>sT5B.selectOEL.y</code>, is the output of the underexcitation channel,
-<code>sT5B.imLimitedLeadLag3.y</code>, whose lead-lag blocks use <code>T_UC1</code>, <code>T_UB1</code>,
+<code>sT5B.uelChannel.y</code>, whose lead-lag blocks use <code>T_UC1</code>, <code>T_UB1</code>,
 <code>T_UC2</code> and <code>T_UB2</code>. The field voltage rises and stays above its initial value. At 12 s
 <code>VUEL</code> is out of reach again, and the output steps back to the voltage regulator channel,
 <code>sT5B.imLimitedLeadLag2.y</code>, which brings the terminal voltage back to its reference.</p>
