@@ -6,7 +6,7 @@ model RampTrackingFilter "Ramp-tracking filter"
   parameter Real T_2 "Lag time constant";
   parameter Integer M = 5 ">=0, M*N<=8";
   parameter Integer N = 1 ">=0, M*N<=8";
-  parameter Real y_start = 0 "Output start value";
+  parameter Real y_start = 0 "Output start value of the stages; used only if their initType is changed to InitialOutput (the filter starts in steady state, y = u)";
   final parameter Boolean bypass = M == 0 or N == 0 "True when M = 0 or N = 0: the filter is bypassed" annotation(Evaluate = true);
   Continuous.TransferFunction TF1[nLag](each b={1}, each a={T_2,1}, each y_start=y_start, each initType=Modelica.Blocks.Types.Init.SteadyState) if not bypass "Lags 1/(1+s*T_2), N*(M-1) of them";
   Continuous.TransferFunction TF2[N](each b={T_1,1}, each a={T_2,1}, each y_start=y_start, each initType=Modelica.Blocks.Types.Init.SteadyState) if not bypass "Lead-lags (1+s*T_1)/(1+s*T_2), N of them";
@@ -92,7 +92,7 @@ equation
 </table>
 <p>Revisions:</p>
 <ul>
-<li>2026-12-23: denominator of order M&middot;N, as in IEEE Std 421.5 and PSS/E: N lead-lags followed by N&middot;(M - 1) lags, instead of N lead-lags followed by M lags (<a href=\"https://github.com/OpenIPSL/OpenIPSL/issues/372\">issue #372</a>); verified against PSS/E 36.2.1; a figure of its response to a ramp. The lags and lead-lags start in steady state (<code>initType = SteadyState</code>), so that OpenModelica initializes models that use the block.</li>
+<li>2026-12-23: denominator of order M&middot;N, as in IEEE Std 421.5 and PSS/E: N lead-lags followed by N&middot;(M - 1) lags, instead of N lead-lags followed by M lags (<a href=\"https://github.com/OpenIPSL/OpenIPSL/issues/372\">issue #372</a>); verified against PSS/E 36.2.1; a figure of its response to a ramp. The lags and lead-lags start in steady state (<code>initType = SteadyState</code>), so that OpenModelica initializes models that use the block: an active filter starts at y = u (before, its stages had no initial equation, and Dymola and OpenModelica started them at zero); <code>y_start</code> acts only if the stages are switched to <code>InitialOutput</code>, and did not act before either. In PSS2A and PSS2B the input is zero at the start, and their results are unchanged.</li>
 <li>2025-10-22: Documentation of the implementation (<a href=\"https://github.com/OpenIPSL/OpenIPSL/pull/374\">#374</a>).</li>
 <li>2024-08-15: the M-th lag connected in series, a denominator of order M + N (OpenIPSL 3.1.0), as in Listing 1 of <a href=\"modelica://OpenIPSL.UsersGuide.References\">[Laera2022]</a>.</li>
 <li>2020-04-25: reimplemented as N lead-lags followed by M - 1 lags, the M-th lag left unconnected: order M + N - 1 (N + 1 for M = 1), which is M&middot;N for N = 1 and M &gt; 1 (OpenIPSL 2.0.0 to 3.0.1).</li>
