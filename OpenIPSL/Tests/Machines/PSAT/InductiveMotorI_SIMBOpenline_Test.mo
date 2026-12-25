@@ -4,8 +4,8 @@ model InductiveMotorI_SIMBOpenline_Test "Simple system with line opening to test
   OpenIPSL.Electrical.Machines.PSAT.MotorTypeI motorTypeI(
     Sup=0,
     angle_0=-0.02173,
-    P_0=500000,
-    Q_0=286000,
+    P_0=50000000,
+    Q_0=28600000,
     v_0=1.0336) annotation (Placement(transformation(
         extent={{-10,-10},{10,10}},
         rotation=180,

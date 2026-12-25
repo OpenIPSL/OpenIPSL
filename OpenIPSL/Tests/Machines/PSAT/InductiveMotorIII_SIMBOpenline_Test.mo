@@ -3,10 +3,10 @@ model InductiveMotorIII_SIMBOpenline_Test "Simple system with line opening to te
   extends Modelica.Icons.Example;
   OpenIPSL.Electrical.Machines.PSAT.MotorTypeIII motorTypeI(
     Sup=0,
-    angle_0=-0.02173,
-    P_0=251061.717038311,
-    Q_0=226568.616630697,
-    v_0=1.0336) annotation (Placement(transformation(
+    angle_0=-0.0104890,
+    P_0=25106169,
+    Q_0=22658754,
+    v_0=1.0379211) annotation (Placement(transformation(
         extent={{-10,-10},{10,10}},
         rotation=180,
         origin={70,0})));

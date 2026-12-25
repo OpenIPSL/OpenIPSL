@@ -33,11 +33,11 @@ model MotorTypeI "Induction Machine - Order I"
     annotation (Dialog(group="Machine parameters"));
   Types.PerUnit v(start=v_0) "Bus voltage magnitude";
   Types.Angle anglev(start=angle_0) "Bus voltage angle";
-  Types.PerUnit s(start=Rr1*P_0/S_b*(Q_0/S_b + v_0*v_0/Xm)/(v_0*v_0*v_0*v_0*(Xs + Xr1)));
+  Types.PerUnit s(start=S0);
   Types.PerUnit Tm;
   Types.PerUnit P(start=P_0/S_b);
   Types.PerUnit Q(start=Q_0/S_b);
-  Types.PerUnit Re;
+  Types.PerUnit Re(start=Re0);
   OpenIPSL.Interfaces.PwPin p(
     vr(start=vr0),
     vi(start=vi0),
@@ -53,6 +53,10 @@ protected
   parameter Types.PerUnit B=(-b) - 2*c;
   parameter Types.PerUnit C=c;
   parameter Types.PerUnit Xe=Xs + Xr1;
+  parameter Types.PerUnit Pe0=max(abs(P_0/S_b), Modelica.Constants.small);
+  parameter Types.PerUnit Re0=v_0^2/(2*Pe0) + sqrt(max((v_0^2/(2*Pe0))^2 - Xe^2, 0))
+    "Resistance at the start: the larger root of P_0/S_b = v_0^2*Re/(Re^2 + Xe^2), which belongs to the smaller slip";
+  parameter Types.PerUnit S0=Rr1/(Re0 - Rs) "Slip at the start";
 initial equation
   der(s) = 0;
 equation
