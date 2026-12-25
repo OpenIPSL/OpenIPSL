@@ -14,7 +14,7 @@ model ElmVac "Controllable voltage source"
   Types.Angle phiu;
   Modelica.Blocks.Interfaces.RealInput f0 annotation (
     Placement(transformation(origin = {-100, 50}, extent = {{-20, -20}, {20, 20}}), iconTransformation(origin = {-104, 40}, extent = {{-12, -12}, {12, 12}})));
-  Modelica.Blocks.Interfaces.RealInput v(start=v_0, fixed=true) annotation (
+  Modelica.Blocks.Interfaces.RealInput v(start=v_0) annotation (
     Placement(transformation(origin = {-100, -50}, extent = {{-20, -20}, {20, 20}}), iconTransformation(origin = {-104, -40}, extent = {{-12, -12}, {12, 12}})));
   OpenIPSL.Interfaces.PwPin p annotation (
     Placement(transformation(origin = {110, 0}, extent = {{-10, -10}, {10, 10}}), iconTransformation(origin = {110, 0}, extent = {{-10, -10}, {10, 10}})));

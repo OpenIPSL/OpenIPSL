@@ -33,13 +33,9 @@ protected
   Real lnEquot "Logarithm of the irradiance ratio";
   Real c1 "Helper variable";
   Real c2 "Helper variable";
-  Modelica.Blocks.Interfaces.RealOutput local_E annotation (Placement(transformation(extent={{-20,50},{0,30}})));
+  Modelica.Blocks.Interfaces.RealOutput local_E(start=E_STC) annotation (Placement(transformation(extent={{-20,50},{0,30}})));
   Modelica.Blocks.Interfaces.RealOutput local_theta annotation (Placement(transformation(extent={{-20,-30},{0,-50}})));
   Modelica.Blocks.Interfaces.RealOutput P "Value of Real output" annotation (Placement(transformation(extent={{-20,-20},{0,0}})));
-initial equation
-if not use_input_E then
-  der(local_E) = 0;
-end if;
 equation
   tempCorrU =1 + au*(Modelica.Units.Conversions.to_degC(local_theta) - 25);
   tempCorrI =1 + ai*(Modelica.Units.Conversions.to_degC(local_theta) - 25);

@@ -1,6 +1,7 @@
 within OpenIPSL.Electrical.Solar.PowerFactory.DIgSILENT;
 model DCBusBar "Model of a DC busbar between the module and inverter"
   parameter SI.Capacitance C=1.5e-3 "Capacity of capacitor on DC busbar";
+  parameter SI.Voltage U_start "Voltage at the start of the simulation";
   Modelica.Blocks.Interfaces.RealInput P_conv annotation (
       Placement(
       transformation(
@@ -27,8 +28,8 @@ model DCBusBar "Model of a DC busbar between the module and inverter"
   Modelica.Blocks.Math.Add add(k2=-1) annotation (Placement(transformation(origin = {6, 0}, extent = {{-10, -10}, {10, 10}})));
   Modelica.Blocks.Math.Division P_to_I annotation (
     Placement(transformation(origin = {-24, -50}, extent = {{-10, -10}, {10, 10}})));
-  Modelica.Blocks.Continuous.Integrator integrator(initType = Modelica.Blocks.Types.Init.SteadyState,
-    k = 1 / C, y_start=Modelica.Constants.eps)
+  Modelica.Blocks.Continuous.Integrator integrator(initType = Modelica.Blocks.Types.Init.InitialOutput,
+    k = 1 / C, y_start=U_start)
     annotation (Placement(transformation(origin = {70, 0}, extent = {{-10, -10}, {10, 10}})));
 equation
   connect(I_pv, add.u1) annotation (

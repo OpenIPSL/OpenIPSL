@@ -75,7 +75,7 @@ model PV_Plant "DIgSILENT model of a solar plant"
     Placement(transformation(origin = {30, 4}, extent = {{-10, -10}, {10, 10}})));
   Modelica.Blocks.Sources.Constant not_implemented_FRT(k = 1) annotation (
     Placement(transformation(origin = {-10, -50}, extent = {{-10, -10}, {10, 10}})));
-  OpenIPSL.Electrical.Solar.PowerFactory.DIgSILENT.DCBusBar busbar(C = C) annotation (
+  OpenIPSL.Electrical.Solar.PowerFactory.DIgSILENT.DCBusBar busbar(C = C, U_start = U_start) annotation (
     Placement(transformation(origin = {-10, 12}, extent = {{-10, -10}, {10, 10}})));
   OpenIPSL.Electrical.Solar.PowerFactory.General.ElmGenstat generator(M_b = M_b,angle_0 = angle_0, v_0 = v_0) annotation (
     Placement(transformation(origin = {70, -0}, extent = {{-10, -10}, {10, 10}})));
@@ -83,6 +83,10 @@ model PV_Plant "DIgSILENT model of a solar plant"
     Placement(transformation(origin = {70, -30}, extent = {{10, -10}, {-10, 10}})));
   OpenIPSL.Electrical.Solar.PowerFactory.DIgSILENT.PVArray pv_array(Impp_stc = Impp_stc, Isc_stc = Isc_stc,P_init = P_0, Tr = Tr, U0_stc = U0_stc, Umpp_stc = Umpp_stc, ai = ai, au = au, n_parallel = n_parallel, n_series = n_series, use_input_E = false, use_input_theta = false) annotation (
     Placement(transformation(origin = {-50, 10}, extent = {{-10, -10}, {10, 10}})));
+protected
+  parameter SI.Voltage U_start(fixed = false) "DC voltage at the start: maximum power point of the array, which delivers P_0";
+initial equation
+  U_start = pv_array.Vmpp_array;
 equation
   connect(generator.p, p) annotation (
     Line(points={{81,0},{110,0}}, color = {0, 0, 255}));
