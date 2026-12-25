@@ -98,7 +98,8 @@ equation
   annotation (Documentation(info="<html>
 <p>The network of the tests of the PSS/E models: a machine and its controls are connected at bus <code>GEN1</code>
 by the model that extends this one; <code>GEN2</code> is an infinite bus (<code>GENCLS</code> with <code>H=0</code>);
-a fault at bus <code>FAULT</code> from 2 s to 2.15 s.</p>
+a fault at bus <code>FAULT</code> from 2 s to 2.15 s.
+Its impedance is 1e-6 pu: small enough to be a short circuit, and large enough for the tools to clear the fault.</p>
 <p>The power flow data (<code>v_0</code>, <code>angle_0</code>, <code>P_0</code>, <code>Q_0</code>) is the PSS/E power
 flow of this operating point. <code>angle_0</code> is in radians, the unit of the parameter, while PSS/E reports
 angles in degrees: the angle of bus <code>LOAD</code>, -0.5762684 degrees in PSS/E, is

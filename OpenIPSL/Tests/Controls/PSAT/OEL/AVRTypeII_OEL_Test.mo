@@ -56,5 +56,10 @@ equation
                                                             color={0,0,127}));
   connect(bus1.p, generator.p) annotation (Line(points={{0,0},{-30,0}}, color={0,0,255}));
   annotation (
-    experiment(StopTime=50));
+    experiment(StopTime=50), Documentation(info="<html>
+<p>
+From 1 s to 21 s a load takes 9 Mvar more (<code>dQ1</code>, in var). The field current then exceeds <code>if_lim</code>, and the limiter
+<code>oXL</code> lowers the voltage reference of the exciter. The step is close to the largest one: with 10 Mvar the system has no solution.
+</p>
+</html>"));
 end AVRTypeII_OEL_Test;

@@ -41,5 +41,13 @@ equation
   connect(pwLineExt.p, infiniteBusExt.p) annotation (Line(points={{-39,30},{-60,30}}, color={0,0,255}));
   connect(breakerPara.s, pwLinePara.n) annotation (Line(points={{-10,-30},{-21,-30}}, color={0,0,255}));
   connect(pwLinePara.p, infiniteBusPara.p) annotation (Line(points={{-39,-30},{-60,-30}}, color={0,0,255}));
-  annotation (experiment(StopTime=1.0));
+  annotation (experiment(StopTime=1.0), Documentation(info="<html>
+<p>
+Two breakers, each between a line and a load. <code>breakerExt</code> follows an external trigger, which opens it for 0.05 s
+every 0.1 s, first at 0.1 s. <code>breakerPara</code> opens at 0.5 s and closes at 0.7 s, as its parameters say.
+</p>
+<p>
+The loads are impedances. A load of constant power has no solution at an open breaker, where the current is zero.
+</p>
+</html>"));
 end TestBreaker;
