@@ -9,11 +9,11 @@ model ST5B "SMIB system to test functionality of ST5B model"
     T_B2=0.01,
     T_UC1=2,
     T_UB1=10,
-    T_UC2=0.1,
+    T_UC2=0,
     T_UB2=0.05,
     T_OC1=0.1,
     T_OB1=2,
-    T_OC2=0.08,
+    T_OC2=0,
     T_OB2=0.08,
     K_C=0.004,
     T_1=0.001,
@@ -68,5 +68,10 @@ equation
   connect(gENROE.p, GEN1.p)
     annotation (Line(points={{-48,0},{-30,0}}, color={0,0,255}));
   annotation (
-experiment(StopTime=10));
+experiment(StopTime=10),
+    Documentation(info="<html>
+<p>The second blocks of the two limiter channels have no lead time constant (<code>T_UC2 = 0</code>,
+<code>T_OC2 = 0</code>) and are limited first-order lags. Neither limiter channel is selected in this test, so
+the response is that of a non-zero <code>T_UC2</code> or <code>T_OC2</code>.</p>
+</html>"));
 end ST5B;

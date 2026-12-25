@@ -69,11 +69,18 @@ model ST5B "ST5B Excitation System [IEEE2005]"
   NonElectrical.Continuous.LeadLagLim imLimitedLeadLag3(
     K=1,
     outMax=V_RMAX/K_R,
-    T1=if abs(T_UC2 - T_UB2) < C.eps then 1 else T_UC2,
-    T2=if abs(T_UC2 - T_UB2) < C.eps then 1 else T_UB2,
+    T1=T_UC2,
+    T2=T_UB2,
     outMin=V_RMIN/K_R,
-    y_start=VR0/K_R) "Second block of the underexcitation channel"
+    y_start=VR0/K_R) if T_UC2 >= C.eps and T_UB2 >= C.eps "Second block of the underexcitation channel, with a lead and a lag time constant"
     annotation (Placement(transformation(extent={{28,-60},{48,-40}})));
+  NonElectrical.Continuous.SimpleLagLim imLimitedLag3(
+    K=1,
+    T=T_UB2,
+    outMax=V_RMAX/K_R,
+    outMin=V_RMIN/K_R,
+    y_start=VR0/K_R) if T_UC2 < C.eps or T_UB2 < C.eps "Second block of the underexcitation channel without a lead time constant: a limited first-order lag"
+    annotation (Placement(transformation(extent={{28,-90},{48,-70}})));
   NonElectrical.Continuous.LeadLagLim imLimitedLeadLag4(
     K=1,
     outMax=V_RMAX/K_R,
@@ -81,15 +88,22 @@ model ST5B "ST5B Excitation System [IEEE2005]"
     T2=T_OB1,
     outMin=V_RMIN/K_R,
     y_start=VR0/K_R) "First block of the overexcitation channel"
-    annotation (Placement(transformation(extent={{0,-110},{20,-90}})));
+    annotation (Placement(transformation(extent={{0,-140},{20,-120}})));
   NonElectrical.Continuous.LeadLagLim imLimitedLeadLag5(
     K=1,
     outMax=V_RMAX/K_R,
-    T1=if abs(T_OC2 - T_OB2) < C.eps then 1 else T_OC2,
-    T2=if abs(T_OC2 - T_OB2) < C.eps then 1 else T_OB2,
+    T1=T_OC2,
+    T2=T_OB2,
     outMin=V_RMIN/K_R,
-    y_start=VR0/K_R) "Second block of the overexcitation channel"
-    annotation (Placement(transformation(extent={{28,-110},{48,-90}})));
+    y_start=VR0/K_R) if T_OC2 >= C.eps and T_OB2 >= C.eps "Second block of the overexcitation channel, with a lead and a lag time constant"
+    annotation (Placement(transformation(extent={{28,-140},{48,-120}})));
+  NonElectrical.Continuous.SimpleLagLim imLimitedLag5(
+    K=1,
+    T=T_OB2,
+    outMax=V_RMAX/K_R,
+    outMin=V_RMIN/K_R,
+    y_start=VR0/K_R) if T_OC2 < C.eps or T_OB2 < C.eps "Second block of the overexcitation channel without a lead time constant: a limited first-order lag"
+    annotation (Placement(transformation(extent={{28,-170},{48,-150}})));
   Modelica.Blocks.Sources.RealExpression uelMargin(y=VUEL - DiffV.y)
     "VUEL, the underexcitation limiter signal, less the voltage error: the two inputs of the high value gate"
     annotation (Placement(transformation(extent={{2,-31},{30,-19}})));
@@ -105,17 +119,17 @@ model ST5B "ST5B Excitation System [IEEE2005]"
         origin={66,-25})));
   Modelica.Blocks.Sources.RealExpression oelMargin(y=hV_Gate.y - VOEL)
     "The output of the high value gate less VOEL, the overexcitation limiter signal: the two inputs of the low value gate"
-    annotation (Placement(transformation(extent={{28,-81},{56,-69}})));
+    annotation (Placement(transformation(extent={{28,-106},{56,-94}})));
   Modelica.Blocks.Logical.Hysteresis oelActive(
     uLow=-hSelect,
     uHigh=hSelect,
     pre_y_start=false) "True while the low value gate passes VOEL"
-    annotation (Placement(transformation(extent={{62,-81},{74,-69}})));
+    annotation (Placement(transformation(extent={{62,-106},{74,-94}})));
   Modelica.Blocks.Logical.Switch selectOEL
     "The overexcitation channel while VOEL is active, otherwise the channel selected before it"
     annotation (Placement(transformation(
         extent={{-10,10},{10,-10}},
-        origin={92,-75})));
+        origin={92,-100})));
   NonElectrical.Continuous.SimpleLagLimVar simpleLagLimVar(
     K=1,
     T=T_1,
@@ -137,25 +151,31 @@ initial equation
   VR0 = Efd0 + K_C*XADIFD;
   V_REF = VR0/K_R + ECOMP;
 equation
+  assert(T_UB2 >= C.eps or T_UC2 < C.eps, "ST5B: a nonzero T_UC2 needs a nonzero T_UB2");
+  assert(T_OB2 >= C.eps or T_OC2 < C.eps, "ST5B: a nonzero T_OC2 needs a nonzero T_OB2");
   connect(VERR1.y, imLimitedLeadLag.u) annotation (Line(points={{-9,0},{-2,0}}, color={0,0,127}));
   connect(imLimitedLeadLag.y, imLimitedLeadLag2.u) annotation (Line(points={{21,0},{26,0}}, color={0,0,127}));
   connect(imLimitedLeadLag1.u, imLimitedLeadLag.u) annotation (Line(points={{-2,-50},{-4,-50},{-4,0},{-2,0}}, color={0,0,127}));
   connect(imLimitedLeadLag1.y, imLimitedLeadLag3.u) annotation (Line(points={{21,-50},{26,-50}}, color={0,0,127}));
-  connect(imLimitedLeadLag4.u, imLimitedLeadLag.u) annotation (Line(points={{-2,-100},{-4,-100},{-4,0},{-2,0}}, color={0,0,127}));
-  connect(imLimitedLeadLag4.y, imLimitedLeadLag5.u) annotation (Line(points={{21,-100},{26,-100}}, color={0,0,127}));
+  connect(imLimitedLeadLag1.y, imLimitedLag3.u) annotation (Line(points={{21,-50},{24,-50},{24,-80},{26,-80}}, color={0,0,127}));
+  connect(imLimitedLeadLag4.u, imLimitedLeadLag.u) annotation (Line(points={{-2,-130},{-4,-130},{-4,0},{-2,0}}, color={0,0,127}));
+  connect(imLimitedLeadLag4.y, imLimitedLeadLag5.u) annotation (Line(points={{21,-130},{26,-130}}, color={0,0,127}));
+  connect(imLimitedLeadLag4.y, imLimitedLag5.u) annotation (Line(points={{21,-130},{24,-130},{24,-160},{26,-160}}, color={0,0,127}));
   connect(imLimitedLeadLag2.y, selectUEL.u3) annotation (Line(points={{49,0},{52,0},{52,-17},{54,-17}}, color={0,0,127}));
   connect(imLimitedLeadLag3.y, selectUEL.u1) annotation (Line(points={{49,-50},{52,-50},{52,-33},{54,-33}}, color={0,0,127}));
+  connect(imLimitedLag3.y, selectUEL.u1) annotation (Line(points={{49,-80},{52,-80},{52,-33},{54,-33}}, color={0,0,127}));
   connect(uelMargin.y, uelActive.u) annotation (Line(points={{31.4,-25},{34.8,-25}}, color={0,0,127}));
   connect(uelActive.y, selectUEL.u2) annotation (Line(points={{48.6,-25},{54,-25}}, color={255,0,255}));
-  connect(selectUEL.y, selectOEL.u3) annotation (Line(points={{77,-25},{78,-25},{78,-67},{80,-67}}, color={0,0,127}));
-  connect(imLimitedLeadLag5.y, selectOEL.u1) annotation (Line(points={{49,-100},{78,-100},{78,-83},{80,-83}}, color={0,0,127}));
-  connect(oelMargin.y, oelActive.u) annotation (Line(points={{57.4,-75},{60.8,-75}}, color={0,0,127}));
-  connect(oelActive.y, selectOEL.u2) annotation (Line(points={{74.6,-75},{80,-75}}, color={255,0,255}));
-  connect(selectOEL.y, K_r.u) annotation (Line(points={{103,-75},{106,-75},{106,-52}}, color={0,0,127}));
+  connect(selectUEL.y, selectOEL.u3) annotation (Line(points={{77,-25},{78,-25},{78,-92},{80,-92}}, color={0,0,127}));
+  connect(imLimitedLeadLag5.y, selectOEL.u1) annotation (Line(points={{49,-130},{78,-130},{78,-108},{80,-108}}, color={0,0,127}));
+  connect(imLimitedLag5.y, selectOEL.u1) annotation (Line(points={{49,-160},{78,-160},{78,-108},{80,-108}}, color={0,0,127}));
+  connect(oelMargin.y, oelActive.u) annotation (Line(points={{57.4,-100},{60.8,-100}}, color={0,0,127}));
+  connect(oelActive.y, selectOEL.u2) annotation (Line(points={{74.6,-100},{80,-100}}, color={255,0,255}));
+  connect(selectOEL.y, K_r.u) annotation (Line(points={{103,-100},{106,-100},{106,-52}}, color={0,0,127}));
   connect(K_r.y, limiter.u) annotation (Line(points={{106,-29},{106,0},{112,0}}, color={0,0,127}));
   connect(limiter.y, VERR2.u2) annotation (Line(points={{135,0},{136,0},{136,6},{138,6}}, color={0,0,127}));
   connect(K_c.y, VERR2.u1) annotation (Line(points={{136,-81},{136,-6},{138,-6}}, color={0,0,127}));
-  connect(XADIFD, K_c.u) annotation (Line(points={{80,-200},{80,-120},{136,-120},{136,-104}}, color={0,0,127}));
+  connect(XADIFD, K_c.u) annotation (Line(points={{80,-200},{80,-180},{136,-180},{136,-104}}, color={0,0,127}));
   connect(VERR2.y, simpleLagLimVar.u) annotation (Line(points={{161,0},{172,0}}, color={0,0,127}));
   connect(simpleLagLimVar.y, EFD) annotation (Line(points={{195,0},{210,0}}, color={0,0,127}));
   connect(high.y, simpleLagLimVar.outMax) annotation (Line(points={{161,62},{192,62},{192,14}}, color={0,0,127}));
@@ -192,8 +212,9 @@ stabilizer signal <code>VOTHSG</code> added, is the input of three channels of t
 <li>the underexcitation channel, with <code>T_UC1</code>, <code>T_UB1</code>, <code>T_UC2</code> and <code>T_UB2</code>;</li>
 <li>the overexcitation channel, with <code>T_OC1</code>, <code>T_OB1</code>, <code>T_OC2</code> and <code>T_OB2</code>.</li>
 </ul>
-<p>The second block of a limiter channel whose two time constants are equal, both zero included, passes its
-input on, limited: data that leave that block out keep working.</p>
+<p>The second block of a limiter channel without a lead time constant (<code>T_UC2</code> or <code>T_OC2</code>
+zero) is a limited first-order lag, and with both time constants zero it passes its input on, limited: data that
+leave that block out keep working. A zero lag time constant there needs a zero lead time constant.</p>
 <p>The regulator gain <code>K_R</code> takes the output of the channel that belongs to the signal the gates pass:</p>
 <ul>
 <li>the overexcitation channel while <code>VOEL</code> is below the output of the high value gate (<code>oelActive.y</code>);</li>
@@ -206,8 +227,8 @@ value of the channel that takes over.</p>
 <p>The two conditions have a hysteresis: a limiter channel is selected once its signal has passed the other
 input of its gate by <code>hSelect</code>, and is left once it has fallen back by <code>hSelect</code> on the
 other side. Without it, a voltage error that stays at a limiter signal while the outputs of the two channels
-differ makes the selection change back and forth at every step of the solver: Dymola reached the end of a
-20 s test after 63,403 changes, System Modeler had written 208,000 rows by 6.37 s. With it the selection then alternates at a finite rate while the voltage error stays near the
+differ can make the selection chatter: in a 20 s test Dymola recorded 63,403 changes of the underexcitation
+selection, and System Modeler had written 208,000 rows by 6.37 s. With it the selection then alternates at a finite rate while the voltage error stays near the
 limiter signal. <code>hSelect</code> has to be greater than zero.</p>
 <p>When no limiter is used, <code>VUEL</code> is connected to a large negative constant and <code>VOEL</code>
 to a large positive one, and the voltage regulator channel stays selected. The initialization assumes that
