@@ -1,5 +1,6 @@
 within OpenIPSL.Electrical.Controls.PSSE.PSS;
 model PSS2A "PSS2A - Dual-Input Stabilizer Model [IEEE1992]"
+  extends Icons.VerifiedModel;
   extends BaseClasses.BasePSS;
   parameter Real T_w1=10 "Washout 1 time constant";
   parameter Real T_w2=10 "Washout 2 time constant";
@@ -106,22 +107,35 @@ equation
 </tr>
 <tr>
 <td><p>Last update</p></td>
-<td><p>2020-09</p></td>
+<td><p>2026-12-23</p></td>
 </tr>
 <tr>
-<td><p>Authors</p></td>
-<td><p><a href=\"https://github.com/tinrabuzin\">@tinrabuzin</a></p>
-    <p><a href=\"https://github.com/GiuseppeLaera\">@GiuseppeLaera</a></p></td>
+<td><p>Author</p></td>
+<td><p>Luigi Vanfretti <a href=\"https://github.com/lvanfretti\">@lvanfretti</a></p></td>
 </tr>
 <tr>
 <td><p>Contact</p></td>
 <td><p>see <a href=\"modelica://OpenIPSL.UsersGuide.Contact\">UsersGuide.Contact</a></p></td>
 </tr>
 </table>
+<p>Revisions:</p>
+<ul>
+<li>2026-12-23: the ramp-tracking filter has order M&middot;N, as in IEEE Std 421.5 and PSS/E (<a href=\"https://github.com/OpenIPSL/OpenIPSL/issues/372\">issue #372</a>); verified against PSS/E 36.2.1 and marked as verified; Documentation of the change, with a figure.</li>
+<li>2025-10-22: Documentation of the ramp-tracking filter&apos;s implementation (<a href=\"https://github.com/OpenIPSL/OpenIPSL/pull/374\">#374</a>).</li>
+<li>2020-04-25: <a href=\"modelica://OpenIPSL.NonElectrical.Continuous.RampTrackingFilter\"><code>RampTrackingFilter</code></a> reimplemented with the M-th lag left unconnected: order M + N - 1 (N + 1 for M = 1), which is M&middot;N for N = 1 and M &gt; 1 (OpenIPSL 2.0.0 to 3.0.1); on 2024-08-15 that lag was connected, order M + N (OpenIPSL 3.1.0), as in <a href=\"modelica://OpenIPSL.UsersGuide.References\">[Laera2022]</a>.</li>
+<li>Earlier versions: <a href=\"https://github.com/tinrabuzin\">@tinrabuzin</a>, <a href=\"https://github.com/GiuseppeLaera\">@GiuseppeLaera</a>.</li>
+</ul>
 </html>", info="<html>
 
-<p>This model uses an implementation of the ramp tracking filter as described in <a href=\"modelica://OpenIPSL.UsersGuide.References\">[Laera2022]</a>, which can be found under <code>OpenIPSL.NonElectrical.Continuous.RampTrackingFilter</code>.</p>
-<p>See <a href=\"modelica://OpenIPSL.UsersGuide.References\">[Laera2022]</a> for the expected behavior of this model.</p>
+<p>The ramp-tracking filter, [(1 + s&middot;T_8) / (1 + s&middot;T_9)<sup>M</sup>]<sup>N</sup>, is <a href=\"modelica://OpenIPSL.NonElectrical.Continuous.RampTrackingFilter\"><code>OpenIPSL.NonElectrical.Continuous.RampTrackingFilter</code></a>; its Documentation says how it was verified against PSS/E.</p>
+
+<h4>Ramp-tracking filter: order M&middot;N</h4>
+<p>The filter has a denominator of order M&middot;N, as in IEEE Std 421.5. PSS/E uses the same transfer function: PSS/E 36.2.1 moves M&middot;N of the eight states of its filter, and its output matches order M&middot;N, as does the PSS/E v.33 output used in <a href=\"modelica://OpenIPSL.UsersGuide.References\">[Laera2022]</a>. For this block the standard and PSS/E agree.</p>
+<p>In OpenIPSL 3.1.0 the filter had order M + N: six lags instead of five for the common M = 5, N = 1. The two orders agree only for M = N = 2 and for the bypass (M = 0 or N = 0). This was pointed out in <a href=\"https://github.com/OpenIPSL/OpenIPSL/issues/372\">issue #372</a>. From OpenIPSL 2.0.0 to 3.0.1 the filter had order M + N - 1 (N + 1 for M = 1), which is M&middot;N only for N = 1 and M &gt; 1; the update of 2024, as in [Laera2022], connected the M-th lag and gave the order M + N. With any other M and N, results of models that use this stabilizer differ from those of OpenIPSL 3.1.0.</p>
+<p>The earlier comparisons with PSS/E did not show the wrong order because the stabilizer has little effect on the machine in <a href=\"modelica://OpenIPSL.Tests.Controls.PSSE.PSS.PSS2A\"><code>OpenIPSL.Tests.Controls.PSSE.PSS.PSS2A</code></a>. There, changing the order moves the field voltage by at most 1.3e-3 pu, just after the fault (Dymola output every 1 ms), which is inside the spread of a comparison with PSS/E. In a network where the stabilizer damps the electromechanical swings, the wrong order gives errors of several percent of the speed deviation.</p>
+<p>The figure shows the stabilizer&apos;s output in that test, with T_w1 = 5 s, M = 5 and N = 1, after a fault at 2 s: PSS/E 36.2.1 (solid), this model with the filter of order M&middot;N and with the order M + N of OpenIPSL 3.1.0 (dashed), and below the absolute error of each against PSS/E.</p>
+<p><img src=\"modelica://OpenIPSL/Resources/images/RampTrackingFilter/PSS2A_VOTHSG.png\" alt=\"PSS2A output VOTHSG against PSS/E 36.2.1, filter of order M*N and of order M + N\"/></p>
+<p><a href=\"modelica://OpenIPSL.Electrical.Controls.PSSE.PSS.PSS2B\"><code>PSS2B</code></a> uses the same filter.</p>
 
 </html>"));
 end PSS2A;
