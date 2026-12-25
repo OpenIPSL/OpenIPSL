@@ -17,13 +17,10 @@ model ULTC "Discrete tap changer based on Hisken"
   Real y2;
   Real y3;
   Real y4;
-  Real y5;
   Real y7;
   Real y6;
   Boolean y2l0 "Loop breaker for when-clauses";
   Boolean y3l0 "Loop breaker for when-clauses";
-  Modelica.Blocks.Logical.ZeroCrossing zeroCrossing(enable = true) annotation (
-    Placement(transformation(extent = {{-8, -12}, {12, 8}})));
   Interfaces.PwPin p annotation (Placement(transformation(extent={{-120,-10},{-100,10}})));
   Interfaces.PwPin n annotation (Placement(transformation(extent={{100,-10},{120,10}})));
 equation
@@ -40,7 +37,6 @@ equation
   y3 - vhigh + vm = 0;
   y6 - m + m_max - m_step / 2 = 0;
   y4 - m + m_min - m_step / 2 = 0;
-  y5 - x1 + Ttap = 0;
   if y2 < 0 or y3 <0 then
     y1 = 1;
   else
@@ -55,11 +51,10 @@ equation
   end if;
   y2l0 = y2 < 0;
   y3l0 = y3 < 0;
-  zeroCrossing.u = y5;
-  when zeroCrossing.y and pre(y2l0) then
+  when x1 > Ttap and pre(y2l0) then
     reinit(x1, 0);
     m = pre(m) + m_step;
-  elsewhen zeroCrossing.y and pre(y3l0) then
+  elsewhen x1 > Ttap and pre(y3l0) then
     reinit(x1, 0);
     m = pre(m) - m_step;
   end when;
