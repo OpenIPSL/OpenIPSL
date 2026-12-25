@@ -58,6 +58,12 @@ equation
 <p>
 DC busbar model for DIgSILENT's implementation of the PV plant.
 </p>
+<p>
+The DC voltage <code>Udc</code> starts at <code>U_start</code>, which every user of the model has to set. It does not start from a
+condition of steady state: at the largest power the array can deliver, that condition does not determine the voltage
+reliably. The start is a steady state when <code>U_start</code> is the voltage at which the array delivers
+<code>P_conv</code>.
+</p>
 </html>", revisions = "<html>
 <table cellspacing=\"1\" cellpadding=\"1\" border=\"1\"><tr>
 <td><p>Model Name</p></td>
@@ -69,7 +75,11 @@ DC busbar model for DIgSILENT's implementation of the PV plant.
 </tr>
 <tr>
 <td><p>Last update</p></td>
-<td><p>January 2021</p></td>
+<td><p>2026-12-25 by <a href=\"https://github.com/hubertus65\">@hubertus65</a>, see Revisions (before: January 2021)</p></td>
+</tr>
+<tr>
+<td><p>Revisions</p></td>
+<td><p>2026-12-25: the DC voltage starts at the new parameter <code>U_start</code> instead of in steady state.</p></td>
 </tr>
 <tr>
 <td><p>Author</p></td>

@@ -120,6 +120,9 @@ A PV Plant implemented according to the DIgSILENT template in PowerFactory.
 </p>
 <p>NOTE 2: Keep in mind that if external irradiance is connected it needs to be matched for the initial active power for steady-state initialization.
 </p>
+<p>NOTE 3: The DC voltage starts at the maximum power point of the array. Without external irradiance the array delivers
+<code>P_0</code> there, so that the plant starts in steady state.
+</p>
 </html>", revisions = "<html>
 <table cellspacing=\"1\" cellpadding=\"1\" border=\"1\"><tr>
 <td><p>Model Name</p></td>
@@ -131,7 +134,12 @@ A PV Plant implemented according to the DIgSILENT template in PowerFactory.
 </tr>
 <tr>
 <td><p>Last update</p></td>
-<td><p>January 2021</p></td>
+<td><p>2026-12-25 by <a href=\"https://github.com/hubertus65\">@hubertus65</a>, see Revisions (before: January 2021)</p></td>
+</tr>
+<tr>
+<td><p>Revisions</p></td>
+<td><p>2026-12-25: the DC voltage starts at the maximum power point of the array. Before, a condition of steady state had to determine
+it, and in Dymola the test <code>DIgSILENT_PV</code> started at 332 V without power instead of 664 V and 300 kW.</p></td>
 </tr>
 <tr>
 <td><p>Author</p></td>

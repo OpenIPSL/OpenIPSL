@@ -89,6 +89,10 @@ equation
 <p>
 Model of a PV Module within a PV array.
 </p>
+<p>
+Without the input <code>E</code> the irradiance is constant: the one at which the power of the module at its maximum power point
+is <code>P_init</code>.
+</p>
 </html>", revisions = "<html>
 <table cellspacing=\"1\" cellpadding=\"1\" border=\"1\"><tr>
 <td><p>Model Name</p></td>
@@ -100,7 +104,12 @@ Model of a PV Module within a PV array.
 </tr>
 <tr>
 <td><p>Last update</p></td>
-<td><p>January 2021</p></td>
+<td><p>2026-12-25 by <a href=\"https://github.com/hubertus65\">@hubertus65</a>, see Revisions (before: January 2021)</p></td>
+</tr>
+<tr>
+<td><p>Revisions</p></td>
+<td><p>2026-12-25: without the input <code>E</code> the irradiance is an algebraic variable with a start value. The initial equation
+<code>der(local_E) = 0</code> is gone; with it the model was structurally singular in Modelon Impact.</p></td>
 </tr>
 <tr>
 <td><p>Author</p></td>
