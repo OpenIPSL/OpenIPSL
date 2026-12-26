@@ -32,19 +32,19 @@ model WT4E1 "Electrical Control for Type 4 Wind Generator"
   parameter Types.PerUnit Iphl=1.11 "Hard active current limit";
   parameter Types.PerUnit Iqhl=1.11 "Hard reactive current limit";
   parameter Boolean PSSEMATCH annotation (choices(choice=false "Use Integrator in Wind Control", choice=true "Ignore Integrator in Wind Control"));
-  Modelica.Blocks.Interfaces.RealInput P(start=p0) annotation (Placement(
+  Modelica.Blocks.Interfaces.RealInput P annotation (Placement(
         transformation(extent={{-210,-10},{-190,10}}), iconTransformation(
         extent={{-20,-20},{20,20}},
         rotation=180,
         origin={180,40})));
-  Modelica.Blocks.Interfaces.RealInput Q(start=q0) annotation (Placement(
+  Modelica.Blocks.Interfaces.RealInput Q annotation (Placement(
         transformation(
         extent={{-10,-10},{10,10}},
         origin={-200,188}), iconTransformation(
         extent={{-20,-20},{20,20}},
         rotation=180,
         origin={180,100})));
-  Modelica.Blocks.Interfaces.RealInput V(start=v0) annotation (Placement(
+  Modelica.Blocks.Interfaces.RealInput V annotation (Placement(
         transformation(extent={{-210,-170},{-190,-150}}), iconTransformation(
         extent={{-20,-20},{20,20}},
         rotation=180,
