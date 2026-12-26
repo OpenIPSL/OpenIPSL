@@ -7,7 +7,7 @@ package Readme "Read me first: linearization of models with delays, in Dymola, O
     annotation (DocumentationClass=true, Documentation(info="<html>
 <h4>The application case in Dymola</h4>
 <p>
-Tested with Dymola 2026x Refresh 1, with the Modelica_LinearSystems2 library that it ships (used only by steps 4 and 5).
+Tested with Dymola 2026x Refresh 1, with the Modelica_LinearSystems2 library that it ships (used only by steps 4, 5 and 7).
 </p>
 <p><strong>1. Compare the two variants in time simulation.</strong>
 Open <a href=\"modelica://OpenIPSL.Examples.LinearizationWithDelays.CompareDelayVariants\">CompareDelayVariants</a>,
@@ -306,7 +306,8 @@ To obtain this table, call
 or run the script of OpenModelica or System Modeler (the last step of each). In any tool, one column is a simulation of
 <a href=\"modelica://OpenIPSL.Examples.LinearizationWithDelays.LinearVsNonlinearDeadband\">LinearVsNonlinearDeadband</a> with
 that <code>dPstep</code>: the four rows are the last values of <code>largestSpeed</code>, <code>errorDeadband</code>,
-<code>errorNoDeadband</code> and <code>ratioPMECH</code>.
+<code>errorNoDeadband</code> and <code>ratioPMECH</code>, the two errors as fractions of the SPEED swing, which the table
+gives in percent (<code>100*errorDeadband</code>, <code>100*errorNoDeadband</code>).
 </p>
 <p>
 The step of 0.1 pu stays within the deadband: PMECH does not move, and the linear model of the plant is right. Beyond the

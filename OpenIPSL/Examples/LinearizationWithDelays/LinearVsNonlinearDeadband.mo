@@ -86,7 +86,8 @@ simulation of these four variables are one column of the table in the Readme:
 </p>
 <ul>
 <li><code>largestSpeed</code>: the disturbance leaves the deadband when it is greater than <code>db</code>;</li>
-<li><code>errorDeadband</code> and <code>errorNoDeadband</code>: the error of each linear model in SPEED;</li>
+<li><code>errorDeadband</code> and <code>errorNoDeadband</code>: the largest error of each linear model in SPEED, as a
+fraction of the SPEED swing (the table gives <code>100*errorDeadband</code> and <code>100*errorNoDeadband</code>, in percent);</li>
 <li><code>ratioPMECH</code>: how much the governor acts, from 0 (inside the deadband) towards 1 (no deadband).</li>
 </ul>
 <p>
