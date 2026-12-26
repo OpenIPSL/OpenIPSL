@@ -105,6 +105,12 @@ the first cell (the <code>package.mo</code> of OpenIPSL and a work folder) and e
 <code>loadFile</code>, change to a work folder with <code>cd</code>, and call <code>runScript</code> with the path of the
 script.</li>
 </ul>
+<p>
+On Windows, OpenModelica 1.27.1 passes the names of the variables of <code>plot</code> to OMPlot in single quotes,
+so a <code>plot</code> run from OMShell or the script opens an error box, &quot;Following variable(s) are not found&quot;; the
+results are written all the same. View them in the OMNotebook, which draws its plots itself, or open the result files in
+the Plotting perspective of OMEdit.
+</p>
 <p>The steps:</p>
 <ol>
 <li><strong>Time simulation</strong> of

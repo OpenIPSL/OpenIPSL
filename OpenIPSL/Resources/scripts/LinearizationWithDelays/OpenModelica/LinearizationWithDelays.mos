@@ -6,6 +6,9 @@
 //   loadFile("C:/path/to/OpenIPSL/package.mo");
 // and change to a folder where the results may be written, with cd("C:/path/to/a/work/folder").
 // Then run it from OMShell, or from an OMNotebook cell, with runScript("C:/path/to/this/LinearizationWithDelays.mos").
+// On Windows, OpenModelica 1.27.1 passes the names of the variables of plot() to OMPlot in single quotes, so each
+// plot() below opens an error box, "Following variable(s) are not found"; the results are written all the same.
+// View them in LinearizationWithDelays.onb, which draws its plots itself, or open the result files in OMEdit (Plotting).
 
 getErrorString();
 setCommandLineOptions("--linearizationDumpLanguage=modelica"); getErrorString();
