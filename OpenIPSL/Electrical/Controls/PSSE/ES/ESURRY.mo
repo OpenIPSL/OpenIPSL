@@ -93,18 +93,13 @@ model ESURRY "AC1A Excitation System"
   Modelica.Blocks.Math.Add add
     annotation (Placement(transformation(extent={{-88,-10},{-68,10}})));
 protected
-  parameter Real Efd0(fixed=false);
-  parameter Real V_REF(fixed=false);
   parameter Real I_REF(fixed=false);
-  parameter Real ECOMP0(fixed=false);
   parameter Real VR0(fixed=false);
   parameter Real Ifd0(fixed=false);
   parameter Real VE0(fixed=false);
   parameter Real VFE0(fixed=false);
 
 initial equation
-  Efd0 = EFD0;
-  ECOMP0 = ECOMP;
   Ifd0 = XADIFD;
   VE0 = invFEX(
     K_C=K_C,
