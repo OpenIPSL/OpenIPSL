@@ -49,7 +49,7 @@ operatingPoint[plant_] := Module[{run, names},
   {{#, run[#, 0.]} & /@ names, {{"dP", 0.}}}];
 
 (* 3. Linearization of the variant with a fixed delay. The symbolic method fails; the numeric method returns a
-   linear model without the delay loop: the delay has no linearization. *)
+   linear model without the delay loop: the delay has no finite-dimensional state-space form. *)
 linFixed = SystemModelLinearize[fixedPlant, operatingPoint[fixedPlant], Method -> "NumericDerivative"];
 Print["Fixed delay: ", Length[Normal[linFixed][[1]]], " states"];
 printTable[TableForm[modes[Normal[linFixed][[1]]]]];

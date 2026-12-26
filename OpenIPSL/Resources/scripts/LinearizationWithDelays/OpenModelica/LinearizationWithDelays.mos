@@ -15,9 +15,10 @@ simulate(OpenIPSL.Examples.LinearizationWithDelays.CompareDelayVariants); getErr
 plot({plantFixedDelay.PMECH, plantPadeDelay.PMECH}, fileName="OpenIPSL.Examples.LinearizationWithDelays.CompareDelayVariants_res.mat"); getErrorString();
 plot({dPMECH.y, dSPEED.y}, fileName="OpenIPSL.Examples.LinearizationWithDelays.CompareDelayVariants_res.mat"); getErrorString();
 
-// 2. Linearization of the variant with a fixed delay. OpenModelica returns a linear model without an error,
-// but its state matrix has an eigenvalue with a positive real part that the plant does not have:
-// the delay has no linearization.
+// 2. Linearization of the variant with a fixed delay. OpenModelica returns a linear model; getErrorString() lists
+// failed derivatives of the governor's min selection, as for every model here, and nothing about the delay.
+// Its state matrix has an eigenvalue with a positive real part that the plant does not have: a fixed delay has
+// no finite-dimensional state-space form, and the linear model leaves it out.
 linearize(OpenIPSL.Examples.LinearizationWithDelays.PlantFixedDelay, stopTime=0); getErrorString();
 loadFile("linearized_model.mo"); getErrorString();
 nxFixed := getParameterValue(linearized_model, "n");

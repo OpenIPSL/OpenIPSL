@@ -111,11 +111,13 @@ script.</li>
 <a href=\"modelica://OpenIPSL.Examples.LinearizationWithDelays.CompareDelayVariants\">CompareDelayVariants</a>
 (<code>simulate</code>, then <code>plot</code>).</li>
 <li><strong>The plant with the fixed delay.</strong> <code>linearize(OpenIPSL.Examples.LinearizationWithDelays.PlantFixedDelay,
-stopTime=0)</code> returns a linear model with 19 states without an error, but its state matrix has an eigenvalue at
+stopTime=0)</code> returns a linear model with 19 states. <code>getErrorString()</code> lists failed derivatives of the
+governor's <code>min</code> selection (<code>SymbolicJacobian</code>), as it does for every model of this example, the plant
+with the Pade approximation included; none of these messages says that the delay was left out. Its state matrix has an eigenvalue at
 +5.714 1/s, which the plant does not have, and its electromechanical pair (1.039 Hz, damping ratio 0.111) is that of
 neither the Pade model (0.981 Hz) nor the plant without a transport lag (1.075 Hz): it is the pair of the machine without
-the governor's response to the speed, because the delayed signal does not vary in the linear model. The fixed delay has no
-linearization, and OpenModelica does not say so.</li>
+the governor's response to the speed, because the delayed signal does not vary in the linear model. A fixed delay has no
+finite-dimensional state-space form, and OpenModelica returns one without the delay and without saying so.</li>
 <li><strong>The plant with the Pade approximation.</strong> <code>linearize</code> writes <code>linearized_model.mo</code>,
 whose parameters <code>A</code>, <code>B</code>, <code>C</code> and <code>D</code> the script reads with
 <code>getParameterValue</code> and puts into a record that extends
@@ -169,7 +171,7 @@ wolframscript -file LinearizationWithDelays.wls C:/path/to/OpenIPSL/package.mo C
 simulation of 1 s and passes to <code>SystemModelLinearize</code>.</li>
 <li><strong>The plant with the fixed delay.</strong> The numeric method (<code>Method -&gt; &quot;NumericDerivative&quot;</code>)
 returns a linear model with 19 states and the same electromechanical pair as OpenModelica (1.039 Hz, damping ratio 0.111),
-without a warning: the delay has no linearization. The symbolic method (<code>&quot;SymbolicDerivative&quot;</code>) fails,
+without a warning: the delay, which has no finite-dimensional state-space form, is left out. The symbolic method (<code>&quot;SymbolicDerivative&quot;</code>) fails,
 for the plant with the Pade approximation as well.</li>
 <li><strong>The plant with the Pade approximation</strong>, numeric method: 21 states, and matrices that differ from those of
 Dymola by at most 2.3e-6 (A), 5.2e-7 (B), 1.3e-7 (C and D). System Modeler orders the outputs by name, as OpenModelica does.</li>
@@ -209,7 +211,8 @@ It shows four things:
 <ol>
 <li>how to compare the two variants in time simulation:
 <a href=\"modelica://OpenIPSL.Examples.LinearizationWithDelays.CompareDelayVariants\">CompareDelayVariants</a>;</li>
-<li>what the tools do with a model that cannot be linearized, and how to linearize the one that can:
+<li>what the tools do with a delay, which has no finite-dimensional state-space form, and how to linearize the plant with its
+approximation:
 <a href=\"modelica://OpenIPSL.Examples.LinearizationWithDelays.PlantFixedDelay\">PlantFixedDelay</a> and
 <a href=\"modelica://OpenIPSL.Examples.LinearizationWithDelays.PlantPadeDelay\">PlantPadeDelay</a>, with the instructions of each
 tool below;</li>
@@ -236,9 +239,9 @@ Wolfram Language script.</li>
 <table border=\"1\" cellspacing=\"0\" cellpadding=\"2\">
 <tr><th>Tool</th><th>Fixed delay</th><th>Pade approximation</th></tr>
 <tr><td>Dymola 2026x Refresh 1</td><td>refused, with a message</td><td>21 states; 0.981 Hz, damping ratio 0.128</td></tr>
-<tr><td>OpenModelica 1.27.1</td><td>19 states, no message; an unstable eigenvalue at +5.714 1/s that the plant does not have</td>
+<tr><td>OpenModelica 1.27.1</td><td>19 states, no message about the delay; an unstable eigenvalue at +5.714 1/s that the plant does not have</td>
 <td>the same eigenvalues</td></tr>
-<tr><td>System Modeler 15.0</td><td>numeric method: 19 states, no message</td>
+<tr><td>System Modeler 15.0</td><td>numeric method: 19 states, no message about the delay</td>
 <td>numeric method: the same matrices</td></tr>
 </table>
 <p>
@@ -254,21 +257,23 @@ three tools agree on the first three columns to two significant digits; the last
 </table>
 <p>
 The linear model reproduces the plant it was obtained from, and the Pade approximation is close to the fixed delay. PMECH
-differs most 0.74 s after the step, while the approximation responds and the delay still holds; SPEED and PELEC differ most
-about a second later (Dymola). How the linear model departs from the plant for larger steps is shown in
+differs most 0.74 s after the step: the approximation responds from the step on, the delay 0.5 s later, and the largest
+difference comes after both have started to respond (Dymola and OpenModelica); SPEED and PELEC differ most about a second
+later (Dymola). How the linear model departs from the plant for larger steps is shown in
 <a href=\"modelica://OpenIPSL.Examples.LinearizationWithDelays.LinearVsNonlinear\">LinearVsNonlinear</a>.
 </p>
 
 <h4>The deadband of the governor</h4>
 <p>
 When <code>db</code> is not zero, GGOV1 passes the speed error through a deadband
-(<a href=\"modelica://Modelica.Blocks.Nonlinear.DeadZone\">DeadZone</a>) of width <code>db</code>: its output is zero while the
-error is smaller than <code>db</code>, and the error minus <code>db</code> beyond it. Unlike the delay it has a slope, but the
+(<a href=\"modelica://Modelica.Blocks.Nonlinear.DeadZone\">DeadZone</a>) between <code>-db</code> and <code>+db</code>, so
+<code>db</code> is half its width: its output is <code>sign(e)*max(abs(e) - db, 0)</code> for a speed error <code>e</code>,
+zero while <code>abs(e)</code> is smaller than <code>db</code>. Unlike the delay it has a slope, but the
 slope depends on where the operating point lies. In steady state the speed error is zero:
 </p>
 <ul>
-<li><code>db = 0</code>, the plant above: the speed error goes straight through, with slope 1. (A <code>DeadZone</code> of width
-zero would have the operating point on its edge, where Dymola and OpenModelica take the slope as 1 and System Modeler as 0,
+<li><code>db = 0</code>, the plant above: the speed error goes straight through, with slope 1. (A <code>DeadZone</code> with
+<code>db = 0</code> would have the operating point on its edge, where Dymola and OpenModelica take the slope as 1 and System Modeler as 0,
 without a message.)</li>
 <li><code>db &gt; 0</code>: the operating point lies in the middle of the deadband, where the slope is 0. A linear model without
 the governor's response to the speed is now the right one, for disturbances that keep the speed within the deadband.</li>
@@ -311,7 +316,7 @@ without the deadband are two cases to study, not one.
 <h4>Before trusting a linear model</h4>
 <p>
 The linear models of the fixed delay obtained with OpenModelica and System Modeler are wrong and were returned without a
-message: they miss the governor's response to the speed. Three checks find such a model, and a fourth applies to one that is right:
+message about the delay: they miss the governor's response to the speed. Three checks find such a model, and a fourth applies to one that is right:
 </p>
 <ul>
 <li>Look for what cannot be differentiated: <code>delay</code>, and blocks at the edge of a switch, such as a deadband of

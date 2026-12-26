@@ -10,7 +10,7 @@ It uses the governor/turbine model
 <code>Teng</code> that can be modelled in two ways (parameter <code>delay</code>):
 </p>
 <ul>
-<li><strong>Fixed Delay</strong> (the default): <code>y = delay(u, Teng)</code>, exact in time simulation but not linearizable;</li>
+<li><strong>Fixed Delay</strong> (the default): <code>y = delay(u, Teng)</code>, exact in time simulation, but with no finite-dimensional state-space form for the linearization;</li>
 <li><strong>Pade Delay</strong>: a second order Pade approximation of the delay, a linear system with two states that a
 Modelica tool can linearize.</li>
 </ul>

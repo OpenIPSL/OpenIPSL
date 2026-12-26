@@ -13,8 +13,9 @@ protected
   Integer ny=size(ss.C, 1) "Number of outputs";
   Data.PlantPadeDelayLinear stored "The stored linear model";
   Integer nxStored=stored.nx "Number of states of the stored record";
-  String names[nx*nx + nx*nu + ny*nx + ny*nu] "Names of the matrix elements of the comparison model";
-  Real values[nx*nx + nx*nu + ny*nx + ny*nu] "Values of the matrix elements";
+  Integer row[stored.ny]={Functions.indexOf(ss.yNames, stored.yNames[i]) for i in 1:stored.ny} "Row of ss.C and ss.D for each output of the comparison model, found by name";
+  String names[nx*nx + nx*nu + stored.ny*nx + stored.ny*nu] "Names of the matrix elements of the comparison model";
+  Real values[nx*nx + nx*nu + stored.ny*nx + stored.ny*nu] "Values of the matrix elements";
   Real ev[nx, 2] "Eigenvalues";
   Integer nZero "Number of zero eigenvalues";
   Integer k "Index";
@@ -37,26 +38,27 @@ algorithm
       values[k] := ss.B[i, j];
     end for;
   end for;
-  for i in 1:ny loop
+  for i in 1:stored.ny loop
     for j in 1:nx loop
       k := k + 1;
       names[k] := "linearData.C[" + String(i) + "," + String(j) + "]";
-      values[k] := ss.C[i, j];
+      values[k] := ss.C[row[i], j];
     end for;
     for j in 1:nu loop
       k := k + 1;
       names[k] := "linearData.D[" + String(i) + "," + String(j) + "]";
-      values[k] := ss.D[i, j];
+      values[k] := ss.D[row[i], j];
     end for;
   end for;
-  if useNewMatrices and nx == nxStored then
+  if useNewMatrices and nx == nxStored and ny == stored.ny then
     Modelica.Utilities.Streams.print("Simulating " + comparisonModel + " with the matrices obtained now.");
     ok := simulateExtendedModel(comparisonModel, stopTime=stopTime, numberOfIntervals=20000,
       method="Dassl", tolerance=1e-6, resultFile="LinearVsNonlinear", initialNames=names, initialValues=values);
   else
     if useNewMatrices then
-      Modelica.Utilities.Streams.print("The plant now has " + String(nx) + " states and the stored record "
-        + String(nxStored) + ": regenerate the record (see the Readme). Simulating with the stored record.");
+      Modelica.Utilities.Streams.print("The plant now has " + String(nx) + " states and " + String(ny)
+        + " outputs, the stored record " + String(nxStored) + " and " + String(stored.ny)
+        + ": regenerate the record (see the Readme). Simulating with the stored record.");
     end if;
     ok := simulateModel(comparisonModel, stopTime=stopTime, numberOfIntervals=20000, method="Dassl",
       tolerance=1e-6, resultFile="LinearVsNonlinear");
@@ -80,6 +82,11 @@ algorithm
 <code>simulateExtendedModel</code> and <code>createPlot</code>, which are shipped with Dymola. The other tools use the
 scripts described in <a href=\"modelica://OpenIPSL.Examples.LinearizationWithDelays.Readme\">Readme</a>.
 </p>
+<p>
+The rows of <code>C</code> and <code>D</code> are passed to the comparison model by the names of the outputs
+(<code>yNames</code> of the linear model and of the stored record), so the plant may declare its outputs in any order;
+an output of the record that the plant does not have stops the function.
+</p>
 <p>The function:</p>
 <ol>
 <li>linearizes <code>plantModel</code> (by default
@@ -102,7 +109,7 @@ OpenIPSL.Examples.LinearizationWithDelays.Analysis.LinearizeAndCompare();
 </pre></blockquote>
 <p>
 Linearizing <a href=\"modelica://OpenIPSL.Examples.LinearizationWithDelays.PlantFixedDelay\">PlantFixedDelay</a> with
-this function fails: the fixed delay has no linearization.
+this function fails: the fixed delay has no finite-dimensional state-space form.
 </p>
 </html>"));
 end LinearizeAndCompare;

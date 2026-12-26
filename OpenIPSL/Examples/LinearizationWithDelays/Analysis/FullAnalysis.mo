@@ -54,7 +54,7 @@ Use it on <a href=\"modelica://OpenIPSL.Examples.LinearizationWithDelays.PlantPa
 or on another model that Dymola can linearize: not on a partial model such as
 <a href=\"modelica://OpenIPSL.Examples.LinearizationWithDelays.BaseClasses.PartialPlant\">BaseClasses.PartialPlant</a>,
 and not on <a href=\"modelica://OpenIPSL.Examples.LinearizationWithDelays.PlantFixedDelay\">PlantFixedDelay</a>, whose
-fixed delay has no linearization.
+fixed delay has no finite-dimensional state-space form.
 </p>
 </html>"));
 end FullAnalysis;
