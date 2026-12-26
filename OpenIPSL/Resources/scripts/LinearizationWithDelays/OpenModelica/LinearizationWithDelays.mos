@@ -1,0 +1,95 @@
+// OpenModelica script of the application case OpenIPSL.Examples.LinearizationWithDelays.
+// Instructions: OpenIPSL.Examples.LinearizationWithDelays.Readme.OpenModelica (the same steps, one by one, are in
+// LinearizationWithDelays.onb, the OMNotebook of this folder).
+//
+// Before running it, load OpenIPSL, for example with
+//   loadFile("C:/path/to/OpenIPSL/package.mo");
+// and change to a folder where the results may be written, with cd("C:/path/to/a/work/folder").
+// Then run it from OMShell, or from an OMNotebook cell, with runScript("C:/path/to/this/LinearizationWithDelays.mos").
+// On Windows, OpenModelica 1.27.1 passes the names of the variables of plot() to OMPlot in single quotes, so each
+// plot() below opens an error box, "Following variable(s) are not found"; the results are written all the same.
+// View them in LinearizationWithDelays.onb, which draws its plots itself, or open the result files in OMEdit (Plotting).
+
+getErrorString();
+setCommandLineOptions("--linearizationDumpLanguage=modelica"); getErrorString();
+
+// 1. Time simulation of the two variants of the plant: fixed delay and Pade approximation.
+simulate(OpenIPSL.Examples.LinearizationWithDelays.CompareDelayVariants); getErrorString();
+plot({plantFixedDelay.PMECH, plantPadeDelay.PMECH}, fileName="OpenIPSL.Examples.LinearizationWithDelays.CompareDelayVariants_res.mat"); getErrorString();
+plot({dPMECH.y, dSPEED.y}, fileName="OpenIPSL.Examples.LinearizationWithDelays.CompareDelayVariants_res.mat"); getErrorString();
+
+// 2. Linearization of the variant with a fixed delay. OpenModelica returns a linear model; getErrorString() lists
+// failed derivatives of the governor's min selection, as for every model here, and nothing about the delay.
+// Its state matrix has an eigenvalue with a positive real part that the plant does not have: a fixed delay has
+// no finite-dimensional state-space form, and the linear model leaves it out.
+linearize(OpenIPSL.Examples.LinearizationWithDelays.PlantFixedDelay, stopTime=0); getErrorString();
+loadFile("linearized_model.mo"); getErrorString();
+nxFixed := getParameterValue(linearized_model, "n");
+loadString("function linearFixedA output Real A[" + nxFixed + "," + nxFixed + "] = "
+  + getParameterValue(linearized_model, "A") + "; end linearFixedA;"); getErrorString();
+OpenIPSL.Examples.LinearizationWithDelays.Functions.modes(linearFixedA()); getErrorString();
+
+// 3. Linearization of the variant with the Pade approximation: input dP, outputs SPEED, PMECH and PELEC.
+// OpenModelica orders the outputs of the linear model by name (see y_PELEC = y[1], ... in linearized_model.mo),
+// so the record lists them as PELEC, PMECH, SPEED; LinearVsNonlinear picks them by these names.
+linearize(OpenIPSL.Examples.LinearizationWithDelays.PlantPadeDelay, stopTime=0); getErrorString();
+loadFile("linearized_model.mo"); getErrorString();
+nx := getParameterValue(linearized_model, "n");
+loadString("record OMPlantPadeDelayLinear \"Linear model of PlantPadeDelay obtained with OpenModelica\"
+  extends OpenIPSL.Examples.LinearizationWithDelays.Data.LinearModel(nx=" + nx + ", nu=1, ny=3,
+    A=" + getParameterValue(linearized_model, "A") + ",
+    B=" + getParameterValue(linearized_model, "B") + ",
+    C=" + getParameterValue(linearized_model, "C") + ",
+    D=" + getParameterValue(linearized_model, "D") + ",
+    xNames=fill(\"\", " + nx + "), uNames={\"dP\"}, yNames={\"PELEC\", \"PMECH\", \"SPEED\"});
+end OMPlantPadeDelayLinear;"); getErrorString();
+loadString("function linearPadeA output Real A[" + nx + "," + nx + "] = "
+  + getParameterValue(linearized_model, "A") + "; end linearPadeA;"); getErrorString();
+OpenIPSL.Examples.LinearizationWithDelays.Functions.modes(linearPadeA()); getErrorString();
+
+// 4. The linear model obtained now against the two nonlinear plants, after the same load step.
+loadString("model OMLinearVsNonlinear \"LinearVsNonlinear with the linear model obtained with OpenModelica\"
+  extends OpenIPSL.Examples.LinearizationWithDelays.LinearVsNonlinear(redeclare OMPlantPadeDelayLinear linearData);
+  annotation (experiment(StopTime=20, Interval=0.001, Tolerance=1e-06));
+end OMLinearVsNonlinear;"); getErrorString();
+simulate(OMLinearVsNonlinear); getErrorString();
+plot({plantFixedDelay.PMECH, plantPadeDelay.PMECH, yLinear[2].y}, fileName="OMLinearVsNonlinear_res.mat"); getErrorString();
+plot({plantFixedDelay.SPEED, plantPadeDelay.SPEED, yLinear[1].y}, fileName="OMLinearVsNonlinear_res.mat"); getErrorString();
+plot({plantFixedDelay.PELEC, plantPadeDelay.PELEC, yLinear[3].y}, fileName="OMLinearVsNonlinear_res.mat"); getErrorString();
+
+// 5. The plant with a deadband of 0.0006 pu. The steady state is in the middle of the deadband, where its slope is zero:
+// the linear model has no governor response to the speed, and holds while the speed stays within the deadband.
+loadString("model OMPlantDeadband \"PlantPadeDelay with a deadband of 0.0006 pu\"
+  extends OpenIPSL.Examples.LinearizationWithDelays.PlantPadeDelay(gGOV1(db=0.0006));
+end OMPlantDeadband;"); getErrorString();
+linearize(OMPlantDeadband, stopTime=0); getErrorString();
+loadFile("linearized_model.mo"); getErrorString();
+loadString("record OMPlantDeadbandLinear \"Linear model of OMPlantDeadband obtained with OpenModelica\"
+  extends OpenIPSL.Examples.LinearizationWithDelays.Data.LinearModel(nx=" + nx + ", nu=1, ny=3,
+    A=" + getParameterValue(linearized_model, "A") + ",
+    B=" + getParameterValue(linearized_model, "B") + ",
+    C=" + getParameterValue(linearized_model, "C") + ",
+    D=" + getParameterValue(linearized_model, "D") + ",
+    xNames=fill(\"\", " + nx + "), uNames={\"dP\"}, yNames={\"PELEC\", \"PMECH\", \"SPEED\"});
+end OMPlantDeadbandLinear;"); getErrorString();
+loadString("function linearDeadbandA output Real A[" + nx + "," + nx + "] = "
+  + getParameterValue(linearized_model, "A") + "; end linearDeadbandA;"); getErrorString();
+OpenIPSL.Examples.LinearizationWithDelays.Functions.modes(linearDeadbandA()); getErrorString();
+loadString("model OMDeadband \"LinearVsNonlinearDeadband with the linear models obtained with OpenModelica\"
+  extends OpenIPSL.Examples.LinearizationWithDelays.LinearVsNonlinearDeadband(
+    redeclare OMPlantDeadbandLinear dataDeadband, redeclare OMPlantPadeDelayLinear dataNoDeadband);
+  annotation (experiment(StopTime=20, Interval=0.001, Tolerance=1e-06));
+end OMDeadband;"); getErrorString();
+// The table of the Readme, one row per load step: load step (pu), largest speed deviation (pu), SPEED error (% of its
+// swing) of the linear model with and of the one without the deadband, swing of PMECH relative to the latter.
+simulate(OMDeadband, simflags="-override=dPstep=0.1"); getErrorString();
+{val(dPstep, 0), val(largestSpeed, 20), 100*val(errorDeadband, 20), 100*val(errorNoDeadband, 20), val(ratioPMECH, 20)}; getErrorString();
+simulate(OMDeadband, simflags="-override=dPstep=0.5"); getErrorString();
+{val(dPstep, 0), val(largestSpeed, 20), 100*val(errorDeadband, 20), 100*val(errorNoDeadband, 20), val(ratioPMECH, 20)}; getErrorString();
+simulate(OMDeadband, simflags="-override=dPstep=1.0"); getErrorString();
+{val(dPstep, 0), val(largestSpeed, 20), 100*val(errorDeadband, 20), 100*val(errorNoDeadband, 20), val(ratioPMECH, 20)}; getErrorString();
+simulate(OMDeadband, simflags="-override=dPstep=0.3"); getErrorString();
+{val(dPstep, 0), val(largestSpeed, 20), 100*val(errorDeadband, 20), 100*val(errorNoDeadband, 20), val(ratioPMECH, 20)}; getErrorString();
+// The responses to the last step, 0.3 pu: SPEED, then PMECH.
+plot({yNonlinear[1], yDeadband.y[1], yNoDeadband.y[1]}, fileName="OMDeadband_res.mat"); getErrorString();
+plot({yNonlinear[2], yDeadband.y[2], yNoDeadband.y[2]}, fileName="OMDeadband_res.mat"); getErrorString();
