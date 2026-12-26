@@ -2,7 +2,7 @@ within OpenIPSL.Examples.LinearizationWithDelays.Analysis;
 function LinearizeAndCompare "Dymola only: linearize PlantPadeDelay, print its modes, and simulate the linear model against the nonlinear plants"
   extends Modelica.Icons.Function;
   input String plantModel="OpenIPSL.Examples.LinearizationWithDelays.PlantPadeDelay" "Nonlinear plant to linearize";
-  input String comparisonModel="OpenIPSL.Examples.LinearizationWithDelays.LinearVsNonlinear" "Model that compares the linear and the nonlinear responses";
+  input String comparisonModel="OpenIPSL.Examples.LinearizationWithDelays.LinearVsNonlinear" "Model that compares the linear and the nonlinear responses; its record linearData must list the outputs in the order of Data.PlantPadeDelayLinear";
   input Types.Time stopTime=20 "Stop time of the comparison";
   input Boolean useNewMatrices=true "Simulate the comparison with the matrices obtained now (true) or with the stored record (false)";
 protected
@@ -13,7 +13,7 @@ protected
   Integer ny=size(ss.C, 1) "Number of outputs";
   Data.PlantPadeDelayLinear stored "The stored linear model";
   Integer nxStored=stored.nx "Number of states of the stored record";
-  Integer row[stored.ny]={Functions.indexOf(ss.yNames, stored.yNames[i]) for i in 1:stored.ny} "Row of ss.C and ss.D for each output of the comparison model, found by name";
+  Integer row[stored.ny] "Row of ss.C and ss.D for each output of the stored record, found by name";
   String names[nx*nx + nx*nu + stored.ny*nx + stored.ny*nu] "Names of the matrix elements of the comparison model";
   Real values[nx*nx + nx*nu + stored.ny*nx + stored.ny*nu] "Values of the matrix elements";
   Real ev[nx, 2] "Eigenvalues";
@@ -25,32 +25,35 @@ algorithm
   Modelica.Utilities.Streams.print("Linearized " + plantModel + ": " + String(nx) + " states, "
     + String(nu) + " input(s), " + String(ny) + " output(s).");
   (ev, nZero) := Functions.printModes(ss.A);
-  k := 0;
-  for i in 1:nx loop
-    for j in 1:nx loop
-      k := k + 1;
-      names[k] := "linearData.A[" + String(i) + "," + String(j) + "]";
-      values[k] := ss.A[i, j];
-    end for;
-    for j in 1:nu loop
-      k := k + 1;
-      names[k] := "linearData.B[" + String(i) + "," + String(j) + "]";
-      values[k] := ss.B[i, j];
-    end for;
-  end for;
-  for i in 1:stored.ny loop
-    for j in 1:nx loop
-      k := k + 1;
-      names[k] := "linearData.C[" + String(i) + "," + String(j) + "]";
-      values[k] := ss.C[row[i], j];
-    end for;
-    for j in 1:nu loop
-      k := k + 1;
-      names[k] := "linearData.D[" + String(i) + "," + String(j) + "]";
-      values[k] := ss.D[row[i], j];
-    end for;
-  end for;
   if useNewMatrices and nx == nxStored and ny == stored.ny then
+    for i in 1:stored.ny loop
+      row[i] := Functions.indexOf(ss.yNames, stored.yNames[i]);
+    end for;
+    k := 0;
+    for i in 1:nx loop
+      for j in 1:nx loop
+        k := k + 1;
+        names[k] := "linearData.A[" + String(i) + "," + String(j) + "]";
+        values[k] := ss.A[i, j];
+      end for;
+      for j in 1:nu loop
+        k := k + 1;
+        names[k] := "linearData.B[" + String(i) + "," + String(j) + "]";
+        values[k] := ss.B[i, j];
+      end for;
+    end for;
+    for i in 1:stored.ny loop
+      for j in 1:nx loop
+        k := k + 1;
+        names[k] := "linearData.C[" + String(i) + "," + String(j) + "]";
+        values[k] := ss.C[row[i], j];
+      end for;
+      for j in 1:nu loop
+        k := k + 1;
+        names[k] := "linearData.D[" + String(i) + "," + String(j) + "]";
+        values[k] := ss.D[row[i], j];
+      end for;
+    end for;
     Modelica.Utilities.Streams.print("Simulating " + comparisonModel + " with the matrices obtained now.");
     ok := simulateExtendedModel(comparisonModel, stopTime=stopTime, numberOfIntervals=20000,
       method="Dassl", tolerance=1e-6, resultFile="LinearVsNonlinear", initialNames=names, initialValues=values);
@@ -85,7 +88,15 @@ scripts described in <a href=\"modelica://OpenIPSL.Examples.LinearizationWithDel
 <p>
 The rows of <code>C</code> and <code>D</code> are passed to the comparison model by the names of the outputs
 (<code>yNames</code> of the linear model and of the stored record), so the plant may declare its outputs in any order;
-an output of the record that the plant does not have stops the function.
+an output of the record that the plant does not have stops the function before the simulation. With
+<code>useNewMatrices=false</code> the outputs are not looked up, and the stored record is simulated as it is.
+</p>
+<p>
+The rows are written in the order of the outputs of the stored record
+<a href=\"modelica://OpenIPSL.Examples.LinearizationWithDelays.Data.PlantPadeDelayLinear\">Data.PlantPadeDelayLinear</a>
+(SPEED, PMECH, PELEC). A <code>comparisonModel</code> whose record <code>linearData</code> lists its outputs in another
+order would receive them in the wrong rows, and the function cannot detect it: give such a model the outputs in the
+order of the stored record.
 </p>
 <p>The function:</p>
 <ol>

@@ -49,7 +49,9 @@ OpenIPSL.Examples.LinearizationWithDelays.Analysis.LinearizeAndCompare();
 It linearizes the plant with <code>Modelica_LinearSystems2.ModelAnalysis.Linearize</code>, prints the modes, simulates
 <code>LinearVsNonlinear</code> with the matrices just obtained (they replace those of the record through the initial values of
 the simulation), and plots SPEED, PMECH and PELEC of the three models. Its inputs select another plant, another comparison
-model, or the stored record.</p>
+model, or the stored record. The plant may declare its outputs in any order, since they are matched by name; a comparison
+model must list the outputs of its record <code>linearData</code> in the order of the stored record (SPEED, PMECH, PELEC),
+which the function cannot check.</p>
 
 <p><strong>5. The full analysis of Modelica_LinearSystems2.</strong> Call
 <a href=\"modelica://OpenIPSL.Examples.LinearizationWithDelays.Analysis.FullAnalysis\">Analysis.FullAnalysis</a> (Call
