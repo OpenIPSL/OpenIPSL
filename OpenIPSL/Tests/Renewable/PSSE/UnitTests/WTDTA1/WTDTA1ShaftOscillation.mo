@@ -110,9 +110,10 @@ library's other tests of WTDTA1, the drive train has no effect on the plant. REE
 through <code>R + jX = 0.01 + j0.1</code> pu lasts from 2 to 2.15 s.
 </p>
 <p>
-After the fault the generator speed oscillates at the frequency <code>Freq1</code> = 2.13 Hz with a damping of 2.3 %, as in
-PSS/E 36.2.1; the largest difference from PSS/E is 2.5e-4 pu. With the same shaft torque on the turbine and on the generator and with a constant
-aerodynamic power, the equations of WTDTA1 before this test was added, the damping was 3.7 % and the difference 7.1e-3 pu.
+After the fault the generator speed oscillates at 2.15 Hz with a damping of 2.4 %, as in PSS/E 36.2.1 (a damped sinusoid with a quadratic
+trend, fitted from 2.6 to 5.5 s); the largest difference from PSS/E is 2.5e-4 pu. The parameter <code>Freq1</code> = 2.132 Hz sets the
+stiffness of the shaft. With the same shaft torque on the turbine and on the generator and with a constant
+aerodynamic power, the equations of WTDTA1 before this test was added, the damping was 4.2 % and the difference 7.1e-3 pu.
 The PSS/E twin is the unit test <code>ut_wtdta1</code>.
 </p>
 <p>

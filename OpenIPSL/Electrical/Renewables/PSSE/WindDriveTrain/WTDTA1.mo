@@ -174,30 +174,37 @@ simple two mass drive train model represents in the WTDTA1 component. Thus, the 
 </p>
 <h4>Equations</h4>
 <p>
-With <code>wt</code> and <code>wg</code> the speed deviations of the turbine and of the generator, <code>Ht = H*Htfrac</code>,
+With <code>dwt</code> and <code>dwg</code> the speed deviations of the turbine and of the generator, <code>Ht = H*Htfrac</code>,
 <code>Hg = H - Ht</code> and <code>w0</code> the synchronous speed, the torque of the shaft is
-<code>Ts = K*twist + Dshaft*(wt - wg)</code> with <code>K = 2*Ht*Hg*(2*pi*Freq1)^2/(H*w0)</code>, and
+<code>Ts = K*twist + Dshaft*(dwt - dwg)</code> with <code>K = 2*Ht*Hg*(2*pi*Freq1)^2/(H*w0)</code>, and
 </p>
 <blockquote>
-<p><code>der(twist) = w0*(wt - wg)</code></p>
-<p><code>2*Ht*der(wt) = Pm - Ts</code></p>
-<p><code>2*Hg*der(wg) = Ts*(1 + wg)/(1 + wt) - Pe/(1 + wg) - DAMP*wg</code></p>
+<p><code>der(twist) = w0*(dwt - dwg)</code></p>
+<p><code>2*Ht*der(dwt) = Pm - Ts</code></p>
+<p><code>2*Hg*der(dwg) = Ts*(1 + dwg)/(1 + dwt) - Pe/(1 + dwg) - DAMP*dwg</code></p>
 </blockquote>
 <p>
-The output <code>wg</code> is the speed <code>1 + wg</code>, the output <code>wt</code> the speed deviation.
+The output <code>wg</code> is the generator speed <code>1 + dwg</code>, the output <code>wt</code> the speed deviation <code>dwt</code> of the turbine.
 </p>
 <p>
-Two terms follow PSS&reg;E and not the usual model of two masses. The shaft acts on the generator with the torque <code>Ts*(1 + wg)/(1 + wt)</code>
-and on the turbine with <code>Ts</code>; in the usual model both are <code>Ts</code>. And the aerodynamic torque stays constant:
-the input <code>Pm</code>, the power at synchronous speed, is used as the torque. PSS&reg;E does so when no aerodynamic model is attached to
-the drive train, and this library has none. In the test WTDTA1ShaftOscillation (<code>Dshaft = 1</code>, 0.4 pu) the shaft oscillation
-has a damping of 2.3 % with these terms, as in PSS&reg;E, and of 3.7 % without them.
+Two terms follow PSS&reg;E and not the usual model of two masses. The shaft acts on the generator with the torque <code>Ts*(1 + dwg)/(1 + dwt)</code>
+and on the turbine with <code>Ts</code>; in the usual model both are <code>Ts</code>. And the input <code>Pm</code> is used as the
+aerodynamic torque, not divided by the speed. In <a href=\"modelica://OpenIPSL.Electrical.Renewables.PSSE.Wind\">Wind</a> it is the initial
+power, so the torque stays constant. PSS&reg;E does so when no aerodynamic model is attached to the drive train, and this library has none.
+In the test WTDTA1ShaftOscillation (<code>Dshaft = 1</code>, 0.4 pu) the shaft oscillation has a damping of 2.4 % with these terms, as in
+PSS&reg;E, and of 4.2 % without them.
 </p>
 <p>
 The first term takes damping away as the power rises, in PSS&reg;E as here. With the default <code>Dshaft = 2</code> the oscillation at
 rated power (1 pu of the machine base) is still damped, lightly enough to be seen: 1.1 % with <code>TOscillation = 0</code> and 3.1 % with
-<code>TOscillation = 1</code> and the controls of the tests below. With <code>Dshaft = 1</code> it grows after a disturbance above about
-0.57 pu and 0.77 pu of the machine base. When the generator speed reaches zero the simulation stops.
+<code>TOscillation = 1</code>. With <code>Dshaft = 1</code> it grows above about 0.57 pu and 0.77 pu of the machine base. These numbers hold
+for the plant of the tests below after a weak fault (<code>R + jX = 0.1 + j1</code> pu, 0.15 s), with the limits <code>Pmax</code> and
+<code>Imax</code> of REECA1 raised to 2 so that they do not act. With the limits of the tests (1 and 1.1), which act at rated power, the
+oscillation still decays with <code>Dshaft = 2</code>. When the generator speed reaches zero the simulation stops.
+</p>
+<p>
+The dampings given here and in the tests are those of a damped sinusoid with a quadratic trend, fitted to the generator speed from 2.6 to
+5.5 s, with the fault from 2 to 2.15 s.
 </p>
 <h4>Comparison with PSS&reg;E</h4>
 <p>
