@@ -65,7 +65,7 @@ model CIM6 "PSSE CIM6 three-phase induction motor model"
   OpenIPSL.Types.PerUnit EQ22 "Intermediate step equation 22";
   OpenIPSL.Types.PerUnit EQ23 "Intermediate step equation 23";
   OpenIPSL.Types.PerUnit EQ24 "Intermediate step equation 24";
-  OpenIPSL.Types.PerUnit Omegar "Rotor angular velocity";
+  OpenIPSL.Types.PerUnit Omegar(start=if Sup then 0 else 1) "Rotor angular velocity";
 
   OpenIPSL.Types.PerUnit Ls "Sum of stator and magnetization reactances";
   OpenIPSL.Types.PerUnit Ll "Stator reactance";
@@ -170,6 +170,8 @@ impedance circuits depending on the selected type.</p>
 TL = T(Aw^2 + B*w + C0 + Dw^E)
 </pre></blockquote>
 
+<p>A steady-state start (<code>Sup = false</code>) can have a second solution, with the motor running backwards. A load torque that grows with the
+square of the speed then accelerates it without limit. The start value of the speed is therefore 1 pu, which leads to the solution of the running motor.</p>
 <p>The modelling of such devices is based, mainly, on the following references:</p>
 <ul>
 <li><p>Siemens: \"PSS&reg;E Model Library\"
