@@ -37,7 +37,7 @@ model ElecDynBlk "Dynamical equations for electrical block of a type 3 wind mach
   parameter Types.PerUnit Pc=0.0160000000000082 "Active Power, PowerFlow";
   parameter Types.PerUnit Qc=0.030527374471207 "Reactive Power, Power Flow";
   parameter Types.PerUnit omega_m0=min(max(0.5*Pc*Sbase/Pnom + 0.5, 0.5), 1);
-  parameter Types.ApparentPower Pnom=10 "Nominal Power";
+  parameter Types.ApparentPower Pnom=10000000 "Nominal Power";
   parameter Types.Voltage Vbase=400000 "Voltage rating";
   parameter Types.Frequency freq=50 "frequency rating";
   parameter Types.PerUnit Rs=0.1 "stator Resistance";
