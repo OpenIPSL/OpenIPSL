@@ -209,7 +209,7 @@ protected
     last_err := 99999.0;
     theta := pimin - 0.005;
     theta_sav := theta "Angle saved.";
-    thetaOUT := pimax "Used if no solution is found";
+    thetaOUT := pimax "Assigned in every case; without a solution the assertion below stops the start";
     stop := false;
     Vw1 := Vw;
     while theta <= pimax - 0.005 and not stop loop
@@ -234,6 +234,8 @@ protected
         end if;
       end if;
     end while;
+    assert(stop, "GE_WT cannot start: no pitch angle between pimin = " + String(pimin) + " and pimax = " + String(pimax)
+       + " degrees gives the mechanical power of " + String(pmech) + " pu at the wind speed of " + String(Vw) + " m/s");
   end get_theta;
 
   Modelica.Blocks.Sources.Constant const(k=qgen) annotation (Placement(transformation(
@@ -384,6 +386,10 @@ equation
 <p>
 <code>pimax</code> and <code>pimin</code> are in radians, as all angles in the library. The pitch control and the Cp polynomial work in degrees inside, so
 the gains <code>Kpp</code>, <code>Kip</code>, <code>Kpc</code> and <code>Kic</code> give degrees and <code>pirat</code> is in degrees per second.
+</p>
+<p>
+At a power of 1 pu or more the model starts at a wind speed of 14 m/s with the pitch angle that gives this power. If that takes a larger angle
+than <code>pimax</code>, the model stops with a message.
 </p>
 </html>", revisions="<html>
 <table cellspacing=\"1\" cellpadding=\"1\" border=\"1\"><tr>
