@@ -70,7 +70,7 @@ model Controller "Plant Control"
     Lv3=Vt3,
     recov=vr_recov) annotation (Placement(transformation(origin={30,110}, extent={{-10,-10},{10,10}})));
   Modelica.Blocks.Math.Product product4 annotation (Placement(transformation(origin={150,-70}, extent={{-10,-10},{10,10}})));
-  Modelica.Blocks.Logical.GreaterThreshold greaterThreshold annotation(
+  Modelica.Blocks.Logical.GreaterThreshold greaterThreshold(threshold=1e-6) "Not 0: the trip factor becomes exactly 0 without crossing it" annotation(
     Placement(transformation(origin = {150, 130}, extent = {{-10, -10}, {10, 10}})));
   Modelica.Blocks.Logical.Switch switch1 annotation(
     Placement(transformation(origin = {184, 130}, extent = {{-10, -10}, {10, 10}})));
@@ -205,5 +205,26 @@ equation
         Text(
           extent={{70,-52},{90,-72}},
           textColor={0,0,0},
-          textString="Iq")}));
+          textString="Iq")}),
+    Documentation(info="<html>
+<p>
+Control of the PVD1 plant: active and reactive power reference, volt/var control, underfrequency droop, current limit, and tripping by
+voltage and frequency.
+</p>
+<p>
+The plant is off while the product of the four trip factors is at most <code>1e-6</code>, that is, from the instant at which the frequency
+passes <code>Ft0</code> or <code>Ft3</code>, or the voltage passes <code>Vt0</code> or <code>Vt3</code>.
+</p>
+</html>", revisions="<html>
+<table cellspacing=\"1\" cellpadding=\"1\" border=\"1\"><tr>
+<td><p>Last update</p></td>
+<td><p>2026-12-28 by <a href=\"https://github.com/hubertus65\">@hubertus65</a>, see Revisions</p></td>
+</tr>
+<tr>
+<td><p>Revisions</p></td>
+<td><p>2026-12-28: the plant trips when the frequency or voltage passes the limit. Before, the comparison was with 0, which the trip factor
+reaches but does not cross, and some tools switched only at the next event: 0.085 s late in the test <code>PVD1</code>.</p></td>
+</tr>
+</table>
+</html>"));
 end Controller;
