@@ -1,24 +1,17 @@
 within OpenIPSL.Electrical.Controls.PSSE.PSS;
 model STABNI "STABNI - Power Sensitive Stabilizer Model Type NI (NVE) [PSSE-MODELS]"
-  parameter Types.PerUnit K=1 "Input low-pass filter gain. It must be equal to or greater than 0";
-  parameter Types.Time T_1=1 "Stabilizer filter time constant. It must be greater than 0";
-  parameter Types.Time T_2=1 "Input low-pass filter time constant. It must be equal to or greater than 0";
-  parameter Types.Time T_0=1 "Stabilizer filter time constant. It must be greater than 0";
-  parameter Types.PerUnit LIMIT=5 "Limit value for stabilizer output";
-  Modelica.Blocks.Interfaces.RealInput PELEC annotation (Placement(
+  parameter Types.PerUnit K=1 "Stabilizer gain. It must be equal to or greater than 0";
+  parameter Types.Time T_1=1 "Lead time constant of the lead-lag. It must be greater than 0";
+  parameter Types.Time T_2=1 "Time constant of the input low-pass filter, not used: PSS/E 36.2.1 does not apply it either (see the Documentation). It must be equal to or greater than 0";
+  parameter Types.Time T_0=1 "Time constant of the two washouts, of the lag of the lead-lag and of the output lag. It must be greater than 0";
+  parameter Types.PerUnit LIMIT=5 "Limit of the stabilizer output (+/-), on the output lag without windup";
+  Modelica.Blocks.Interfaces.RealInput PELEC "Machine electrical power (machine base)" annotation (Placement(
         transformation(extent={{-160,-20},{-120,20}}), iconTransformation(
           extent={{-140,-20},{-100,20}})));
-  Modelica.Blocks.Interfaces.RealOutput VOTHSG annotation (Placement(
+  Modelica.Blocks.Interfaces.RealOutput VOTHSG "Stabilizer output signal" annotation (Placement(
         transformation(extent={{120,-10},{140,10}}), iconTransformation(extent={{100,-10},{120,10}})));
-  Modelica.Blocks.Nonlinear.Limiter limiter(uMax=LIMIT, uMin=-LIMIT)
-    annotation (Placement(transformation(extent={{60,-10},{80,10}})));
 protected
-  parameter Types.PerUnit PELEC0(fixed=false);
-protected
-  NonElectrical.Continuous.SimpleLag imSimpleLag(
-    K=K,
-    T=T_2,
-    y_start=K*PELEC0)
+  Modelica.Blocks.Math.Gain imGain(k=K)
     annotation (Placement(transformation(extent={{-100,-10},{-80,10}})));
   NonElectrical.Continuous.LeadLag imLeadLag(
     K=1,
@@ -38,20 +31,20 @@ protected
     y_start=0,
     initType=Modelica.Blocks.Types.Init.InitialOutput)
     annotation (Placement(transformation(extent={{-40,-10},{-20,10}})));
-  NonElectrical.Continuous.SimpleLag imSimpleLag1(
+  NonElectrical.Continuous.SimpleLagLim imSimpleLag1(
     K=1,
     T=T_0,
-    y_start=0) annotation (Placement(transformation(extent={{20,-10},{40,10}})));
+    y_start=0,
+    outMax=LIMIT,
+    outMin=-LIMIT) annotation (Placement(transformation(extent={{20,-10},{40,10}})));
   Modelica.Blocks.Math.Gain gain(k=-1)
     annotation (Placement(transformation(extent={{96,-10},{116,10}})));
-initial equation
-  PELEC0 = PELEC;
 equation
   connect(VOTHSG, gain.y)
     annotation (Line(points={{130,0},{124,0},{117,0}}, color={0,0,127}));
-  connect(PELEC, imSimpleLag.u)
+  connect(PELEC, imGain.u)
     annotation (Line(points={{-140,0},{-102,0}}, color={0,0,127}));
-  connect(imSimpleLag.y, imDerivativeLag.u)
+  connect(imGain.y, imDerivativeLag.u)
     annotation (Line(points={{-79,0},{-72,0}}, color={0,0,127}));
   connect(imDerivativeLag.y, imDerivativeLag1.u)
     annotation (Line(points={{-49,0},{-45.5,0},{-42,0}}, color={0,0,127}));
@@ -59,10 +52,8 @@ equation
     annotation (Line(points={{-19,0},{-15.5,0},{-12,0}}, color={0,0,127}));
   connect(imLeadLag.y, imSimpleLag1.u)
     annotation (Line(points={{11,0},{14.5,0},{18,0}}, color={0,0,127}));
-  connect(limiter.y, gain.u)
-    annotation (Line(points={{81,0},{88,0},{94,0}}, color={0,0,127}));
-  connect(limiter.u, imSimpleLag1.y)
-    annotation (Line(points={{58,0},{41,0}}, color={0,0,127}));
+  connect(imSimpleLag1.y, gain.u)
+    annotation (Line(points={{41,0},{94,0}}, color={0,0,127}));
   annotation (
     Diagram(coordinateSystem(extent={{-120,-40},{120,
             40}})),
@@ -78,14 +69,33 @@ equation
           extent={{48,20},{90,-20}},
           textColor={28,108,200},
           textString="VOTHSG")}),
-    Documentation(revisions="<html>
+    Documentation(info="<html>
+<p>Power sensitive stabilizer of type NI (NVE). The machine electrical power <code>PELEC</code>, on the machine base,
+passes through the gain <code>K</code>, two washouts <code>s T_0/(1 + s T_0)</code>, the lead-lag
+<code>(1 + s T_1)/(1 + s T_0)</code> and the output lag <code>1/(1 + s T_0)</code>, which is limited to
+<code>&plusmn;LIMIT</code> without windup; the output <code>VOTHSG</code> is its negative. This is the block diagram
+of the PSS/E Model Library (section STABNI) as PSS/E 36.2.1 computes it, with two differences from the diagram
+that runs of PSS/E 36.2.1 show:</p>
+<ul>
+<li>The input low-pass filter <code>K/(1 + s T_2)</code> of the diagram is not in the signal path: PSS/E 36.2.1
+computes its state but feeds <code>K PELEC</code> to the rest of the chain, and its output <code>VOTHSG</code> is
+the same for every <code>T_2</code>. The model does the same, so that a PSS/E data set gives the PSS/E result;
+<code>T_2</code> is kept as a parameter for the data's sake and is not used.</li>
+<li>The limit acts on the state of the output lag (the fifth state, \"Output\"), without windup: the output
+leaves the limit as soon as the lag's input turns back.</li>
+</ul>
+<p>Verified against PSS/E 36.2.1 with
+<a href=\"modelica://OpenIPSL.Tests.Controls.PSSE.PSS.STABNI\">Tests.Controls.PSSE.PSS.STABNI</a> and
+<a href=\"modelica://OpenIPSL.Tests.Controls.PSSE.PSS.STABNIMachineBase\">Tests.Controls.PSSE.PSS.STABNIMachineBase</a>.</p>
+</html>",
+      revisions="<html>
 <table cellspacing=\"1\" cellpadding=\"1\" border=\"1\"><tr>
 <td><p>Reference</p></td>
 <td><p>PSS&reg;E Manual</p></td>
 </tr>
 <tr>
 <td><p>Last update</p></td>
-<td><p>2015-08-03 </p></td>
+<td><p>2026-12-28</p></td>
 </tr>
 <tr>
 <td><p>Author</p></td>
