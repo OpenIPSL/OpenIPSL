@@ -15,6 +15,9 @@ protected
   Real b "Auxiliary variable, derivation";
   Real x(start=-v_0/Tfv);
   Types.Angle phi(start=angle_0) "Voltage angle through a first-order lag of time constant Tft";
+initial equation
+  der(x) = 0 "The voltage magnitude filter starts at rest, as in PSAT: x = -v/Tfv";
+  der(phi) = 0 "The voltage angle filter starts at rest, as in PSAT: deltaw = 0";
 equation
   a = v/v_0;
   der(x) = ((-v/Tfv) - x)/Tfv;
@@ -34,6 +37,11 @@ of the voltage phasor rotated by -&phi;. The angle <code>anglev</code> of the ba
 network without an infinite bus whose frequency differs from <code>fn</code> - and a filter on it
 turns each jump into a spurious frequency spike of about 1/(fn&middot;Tft) pu. &theta; - &phi; stays
 small: it would wrap only for a frequency deviation above 1/(2fn&middot;Tft) pu.</p>
+<p>Both filters start at rest, as in PSAT: the initial equations <code>der(x) = 0</code> and
+<code>der(phi) = 0</code> give <code>x = -v/Tfv</code> and <code>deltaw = 0</code> at the power flow.
+Without them each tool chose which states to start at their start values, and a tool that left <code>phi</code>
+free had, with <code>Kpf = Kqf = 0</code>, nothing that determined <code>deltaw</code>: it could start the load off
+the power flow, or not at all.</p>
 </html>", revisions="<html>
 <table cellspacing=\"1\" cellpadding=\"1\" border=\"1\">
 <tr>
@@ -42,7 +50,7 @@ small: it would wrap only for a frequency deviation above 1/(2fn&middot;Tft) pu.
 </tr>
 <tr>
 <td><p>Last update</p></td>
-<td>2015-09</td>
+<td>2026-12-28 (first version 2015-09)</td>
 </tr>
 <tr>
 <td><p>Author</p></td>
