@@ -1,5 +1,5 @@
 within OpenIPSL.Tests.ThreePhase;
-model IEEE13 "Initial conditions (power-flow) calculation of IEEE4 bus system, in full three-phase formulation"
+model IEEE13 "Initial conditions (power-flow) calculation of IEEE13 bus system, in full three-phase formulation"
   extends Modelica.Icons.Example;
   inner OpenIPSL.Electrical.SystemBase SysData(fn=60) annotation (Placement(
         transformation(
@@ -16,8 +16,8 @@ model IEEE13 "Initial conditions (power-flow) calculation of IEEE4 bus system, i
     V_B=1.05,
     V_C=1.0687,
     angle_A=0,
-    angle_B=-120,
-    angle_C=120) annotation (Placement(transformation(
+    angle_B=-2*Modelica.Constants.pi/3,
+    angle_C=2*Modelica.Constants.pi/3) annotation (Placement(transformation(
         origin={38,88},
         extent={{-10,-10},{10,10}})));
   Electrical.ThreePhase.Buses.Bus_3Ph Bus632
@@ -66,12 +66,12 @@ model IEEE13 "Initial conditions (power-flow) calculation of IEEE4 bus system, i
         rotation=90)));
   Electrical.ThreePhase.Loads.WyeLoad_3Ph SpotLoad634(
     ModelType=0,
-    P_a=0.160,
-    P_b=0.120,
-    P_c=0.12,
-    Q_a=0.110,
-    Q_b=0.09,
-    Q_c=0.09) annotation (Placement(transformation(
+    P_a=160000,
+    P_b=120000,
+    P_c=120000,
+    Q_a=110000,
+    Q_b=90000,
+    Q_c=90000) annotation (Placement(transformation(
         origin={204,268},
         extent={{-10,-10},{10,10}},
         rotation=180)));
@@ -98,39 +98,39 @@ model IEEE13 "Initial conditions (power-flow) calculation of IEEE4 bus system, i
         rotation=90)));
   Electrical.ThreePhase.Loads.WyeLoad_3Ph SpotLoad675(
     ModelType=0,
-    P_a=0.485,
-    P_b=0.068,
-    P_c=0.290,
-    Q_a=0.19,
-    Q_b=0.06,
-    Q_c=0.212) annotation (Placement(transformation(
+    P_a=485000,
+    P_b=68000,
+    P_c=290000,
+    Q_a=190000,
+    Q_b=60000,
+    Q_c=212000) annotation (Placement(transformation(
         origin={382,256},
         extent={{-10,-10},{10,10}},
         rotation=180)));
   Electrical.ThreePhase.Loads.WyeLoad_3Ph DistLoad671(
     ModelType=0,
-    P_a=0.0085,
-    P_b=0.033,
-    P_c=0.0585,
-    Q_a=0.005,
-    Q_b=0.019,
-    Q_c=0.034) annotation (Placement(transformation(
+    P_a=8500,
+    P_b=33000,
+    P_c=58500,
+    Q_a=5000,
+    Q_b=19000,
+    Q_c=34000) annotation (Placement(transformation(
         origin={310,50},
         extent={{-10,-10},{10,10}})));
   Electrical.ThreePhase.Loads.WyeLoad_3Ph DisLoad632(
     ModelType=0,
-    P_a=0.0085,
-    P_b=0.033,
-    P_c=0.0585,
-    Q_a=0.005,
-    Q_b=0.019,
-    Q_c=0.034) annotation (Placement(transformation(
+    P_a=8500,
+    P_b=33000,
+    P_c=58500,
+    Q_a=5000,
+    Q_b=19000,
+    Q_c=34000) annotation (Placement(transformation(
         origin={226,50},
         extent={{-10,-10},{10,10}})));
   Electrical.ThreePhase.Banks.CapacitorBank_3Ph CapBank675(
-    Q_a=0.2,
-    Q_b=0.2,
-    Q_c=0.2) annotation (Placement(transformation(
+    Q_a=200000,
+    Q_b=200000,
+    Q_c=200000) annotation (Placement(transformation(
         origin={420,226},
         extent={{-10,-10},{10,10}},
         rotation=90)));
@@ -177,8 +177,8 @@ model IEEE13 "Initial conditions (power-flow) calculation of IEEE4 bus system, i
   Electrical.ThreePhase.Buses.Bus_2Ph Bus645(
     V_1=1,
     V_2=1,
-    angle_1=-120,
-    angle_2=120) annotation (Placement(transformation(
+    angle_1=-2*Modelica.Constants.pi/3,
+    angle_2=2*Modelica.Constants.pi/3) annotation (Placement(transformation(
         origin={166,16},
         extent={{-10,-10},{10,10}},
         rotation=-90)));
@@ -195,15 +195,15 @@ model IEEE13 "Initial conditions (power-flow) calculation of IEEE4 bus system, i
   Electrical.ThreePhase.Buses.Bus_2Ph Bus646(
     V_1=1,
     V_2=1,
-    angle_1=-120,
-    angle_2=120) annotation (Placement(transformation(
+    angle_1=-2*Modelica.Constants.pi/3,
+    angle_2=2*Modelica.Constants.pi/3) annotation (Placement(transformation(
         origin={166,-62},
         extent={{-10,-10},{10,10}},
         rotation=-90)));
   Electrical.ThreePhase.Loads.WyeLoad_1Ph SpotLoad645(
-    AngA=-120,
-    P_a=0.17,
-    Q_a=0.125,
+    AngA=-2*Modelica.Constants.pi/3,
+    P_a=170000,
+    Q_a=125000,
     VA=1) annotation (Placement(transformation(
         origin={200,6},
         extent={{-10,-10},{10,10}},
@@ -227,7 +227,7 @@ model IEEE13 "Initial conditions (power-flow) calculation of IEEE4 bus system, i
     Gsercc=0.3069) annotation (Placement(transformation(
         origin={422,88},
         extent={{-14,-10},{14,10}})));
-  Electrical.ThreePhase.Buses.Bus_2Ph Bus684(angle_2=120) annotation (Placement(
+  Electrical.ThreePhase.Buses.Bus_2Ph Bus684(angle_2=2*Modelica.Constants.pi/3) annotation (Placement(
         transformation(
         origin={390,12},
         extent={{-10,-10},{10,10}},
@@ -252,12 +252,12 @@ model IEEE13 "Initial conditions (power-flow) calculation of IEEE4 bus system, i
   Electrical.ThreePhase.Loads.WyeLoad_1Ph SpotLoad652(
     C_pa=100,
     ModelType=1,
-    P_a=0.128,
-    Q_a=0.086) annotation (Placement(transformation(
+    P_a=128000,
+    Q_a=86000) annotation (Placement(transformation(
         origin={484,-10},
         extent={{-10,-10},{10,10}},
         rotation=90)));
-  Electrical.ThreePhase.Buses.Bus_1Ph Bus611(angle_1=120) annotation (Placement(
+  Electrical.ThreePhase.Buses.Bus_1Ph Bus611(angle_1=2*Modelica.Constants.pi/3) annotation (Placement(
         transformation(
         origin={386,-62},
         extent={{-10,-10},{10,10}},
@@ -268,15 +268,15 @@ model IEEE13 "Initial conditions (power-flow) calculation of IEEE4 bus system, i
         extent={{-14,-10},{14,10}},
         rotation=-90)));
   Electrical.ThreePhase.Loads.WyeLoad_1Ph SpotLoad611(
-    AngA=120,
+    AngA=2*Modelica.Constants.pi/3,
     B_pa=100,
     ModelType=1,
-    P_a=0.17,
-    Q_a=0.08) annotation (Placement(transformation(
+    P_a=170000,
+    Q_a=80000) annotation (Placement(transformation(
         origin={386,-88},
         extent={{-10,-10},{10,10}})));
-  Electrical.ThreePhase.Banks.CapacitorBank_1Ph CapacitorBank611(AngA=120, Q_a=
-        0.1) annotation (Placement(transformation(
+  Electrical.ThreePhase.Banks.CapacitorBank_1Ph CapacitorBank611(AngA=2*Modelica.Constants.pi/3, Q_a=
+        100000) annotation (Placement(transformation(
         origin={420,-78},
         extent={{-10,-10},{10,10}})));
   Electrical.ThreePhase.Branches.Lines.Line_3Ph LRG60_632(
@@ -301,33 +301,33 @@ model IEEE13 "Initial conditions (power-flow) calculation of IEEE4 bus system, i
         origin={76,88},
         extent={{-10,-10},{10,10}})));
   Electrical.ThreePhase.Loads.DeltaLoad_3Ph SpotLoad671(
-    P_ab=0.385,
-    P_bc=0.385,
-    P_ca=0.385,
-    Q_ab=0.22,
-    Q_bc=0.22,
-    Q_ca=0.22) annotation (Placement(transformation(
+    P_ab=385000,
+    P_bc=385000,
+    P_ca=385000,
+    Q_ab=220000,
+    Q_bc=220000,
+    Q_ca=220000) annotation (Placement(transformation(
         origin={344,50},
         extent={{-10,-10},{10,10}})));
   Electrical.ThreePhase.Loads.DeltaLoad_2Ph SpotLoad692(
-    AngA=120,
+    AngA=2*Modelica.Constants.pi/3,
     AngB=0,
     B_ab=100,
     ModelType=1,
-    P_ab=0.17,
-    Q_ab=0.151,
+    P_ab=170000,
+    Q_ab=151000,
     VA=1,
     VB=1) annotation (Placement(transformation(
         origin={420,154},
         extent={{-10,-10},{10,10}},
         rotation=90)));
   Electrical.ThreePhase.Loads.DeltaLoad_2Ph SpotLoad646(
-    AngA=-120,
-    AngB=120,
+    AngA=-2*Modelica.Constants.pi/3,
+    AngB=2*Modelica.Constants.pi/3,
     C_ab=100,
     ModelType=1,
-    P_ab=0.23,
-    Q_ab=0.132) annotation (Placement(transformation(
+    P_ab=230000,
+    Q_ab=132000) annotation (Placement(transformation(
         origin={166,-88},
         extent={{-10,-10},{10,10}})));
 equation
@@ -518,5 +518,7 @@ equation
 <p>This example is not a dynamic system, and therefore the voltages and angles from all buses are static during the simulation.
 The simulation just calculates the initialization variables, which are the solution for the three-phase power flow.
 The results can be verified against any tool that calculates a three-phase power-flow.</p>
+<p>The voltages agree with the published solution of the IEEE 13 Node Test Feeder of the
+<a href=\"https://cmte.ieee.org/pes-testfeeders/resources/\">IEEE PES Test Feeders</a> within 0.0002 pu and 0.02 degrees.</p>
 </html>"));
 end IEEE13;
