@@ -4,9 +4,9 @@ model Turbine_Model "Type 3 wind turbine model"
   parameter Types.ApparentPower WT_base=1000000;
   parameter Real Kpp=1;
   parameter Real Kip=1;
-  parameter Types.TimeAging pirat=1;
-  parameter Types.Angle pimax=1;
-  parameter Types.Angle pimin=1;
+  parameter Real pirat=1 "Maximum rate of the pitch angle, in deg/s";
+  parameter Modelica.Units.NonSI.Angle_deg pimax=1 "Maximum pitch angle";
+  parameter Modelica.Units.NonSI.Angle_deg pimin=1 "Minimum pitch angle";
   parameter Types.TimeAging pwrat=1;
   parameter Types.PerUnit pwmax=1;
   parameter Types.PerUnit pwmin=1;
@@ -22,8 +22,8 @@ model Turbine_Model "Type 3 wind turbine model"
   parameter Real Ktg=1;
   parameter Real KI=1;
   parameter Real wndtge_kp=1;
-  parameter Types.PerUnit wt_x0_0=1;
-  parameter Types.PerUnit wt_x1_0=1;
+  parameter Modelica.Units.NonSI.Angle_deg wt_x0_0=1 "Initial pitch angle";
+  parameter Modelica.Units.NonSI.Angle_deg wt_x1_0=1 "Initial integral part of the pitch control";
   parameter Types.PerUnit wt_x2_0=1;
   parameter Types.PerUnit wt_x3_0=1;
   parameter Types.PerUnit wt_x4_0=1;

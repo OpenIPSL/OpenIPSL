@@ -13,13 +13,13 @@ model GE_WT "Type 3 wind turbine machine from GE"
   parameter Types.Frequency freq=60 "Steady state Frequency of the power system";
   parameter Integer poles=3 "Number of pole pairs";
   parameter Types.Time Tp=0.3 "Time Constant Pitch command";
-  parameter Real Kpp=150.0 "Pitch Control gain";
-  parameter Real Kip=25.0 "Gain of integrator of Pitch Control";
-  parameter Real Kpc=3.0 "Pitch Compensation gain";
-  parameter Real Kic=30.0 "Gain of integrator of Pitch Compensation";
+  parameter Real Kpp=150.0 "Pitch Control gain, in degrees";
+  parameter Real Kip=25.0 "Gain of integrator of Pitch Control, in degrees";
+  parameter Real Kpc=3.0 "Pitch Compensation gain, in degrees";
+  parameter Real Kic=30.0 "Gain of integrator of Pitch Compensation, in degrees";
   parameter Types.Angle pimax=0.47123889803 "Maximum pitch angle";
   parameter Types.Angle pimin=0.0 "minimum pitch angle";
-  parameter Types.TimeAging pirat=10.0 "maximum variation rate of pitch angle";
+  parameter Real pirat=10.0 "maximum variation rate of pitch angle, in deg/s";
   parameter Types.PerUnit pwmax=1.12 "Maximal power taken from the wind";
   parameter Types.PerUnit pwmin=0.1 "Minimal power taken from the wind";
   parameter Types.TimeAging pwrat=0.45 "maximum variation rate of power taken from the wind";
@@ -65,8 +65,8 @@ model GE_WT "Type 3 wind turbine machine from GE"
     Kpc=Kpc,
     Kpp=Kpp,
     Kptrq=Kptrq,
-    pimax=pimax,
-    pimin=pimin,
+    pimax=pimax_deg,
+    pimin=pimin_deg,
     pirat=pirat,
     pwmax=pwmax,
     pwmin=pwmin,
@@ -159,6 +159,7 @@ protected
     last_err := 99999.0;
     lambda := 15 + 0.001;
     lambda_save := lambda "Added to rectify compilation issue"; 
+    lambdaOUT := lambda "Used if no solution is found";
     stop := false;
     while lambda >= 2.001 and not stop loop
       lambda := lambda - 0.001;
@@ -208,6 +209,7 @@ protected
     last_err := 99999.0;
     theta := pimin - 0.005;
     theta_sav := theta "Angle saved.";
+    thetaOUT := pimax "Used if no solution is found";
     stop := false;
     Vw1 := Vw;
     while theta <= pimax - 0.005 and not stop loop
@@ -241,8 +243,10 @@ protected
   parameter Real wbase=2*Modelica.Constants.pi*freq/poles;
   parameter Types.PerUnit pelec=_P0/WT_base;
   parameter Types.PerUnit pmech=pelec;
-  parameter Types.PerUnit wt_x0_0(fixed=false);
-  parameter Types.PerUnit wt_x1_0(fixed=false);
+  parameter Modelica.Units.NonSI.Angle_deg pimax_deg=Modelica.Units.Conversions.to_deg(pimax) "Maximum pitch angle in degrees";
+  parameter Modelica.Units.NonSI.Angle_deg pimin_deg=Modelica.Units.Conversions.to_deg(pimin) "Minimum pitch angle in degrees";
+  parameter Modelica.Units.NonSI.Angle_deg wt_x0_0(fixed=false);
+  parameter Modelica.Units.NonSI.Angle_deg wt_x1_0(fixed=false);
   parameter Types.PerUnit wt_x2_0(fixed=false);
   parameter Types.PerUnit wt_x3_0(fixed=false);
   parameter Types.PerUnit wt_x4_0(fixed=false);
@@ -263,7 +267,7 @@ protected
   parameter Real wndtge_spdwmn(fixed=false);
   parameter Real wndtge_kp(fixed=false) "Power coefficient";
   parameter Real cp(fixed=false);
-  parameter Real theta(fixed=false);
+  parameter Modelica.Units.NonSI.Angle_deg theta(fixed=false);
   parameter Real Vw(fixed=false);
   parameter Real genbc_k_speed(fixed=false);
   parameter Real wndtge_spdw1(fixed=false);
@@ -287,9 +291,9 @@ initial algorithm
   ex_x1_0 := ge_x0_0;
   wndtge_spd0 := if pmech < 0.75 then ((-0.67*pmech) + 1.42)*pmech + 0.51 else
     genbc_k_speed;
-  theta := pimin;
+  theta := pimin_deg;
   lambda := get_Vw(
-    pimin,
+    pimin_deg,
     Kl,
     wndtge_kp,
     genbc_k_speed,
@@ -313,8 +317,8 @@ initial algorithm
       wndtge_kp,
       genbc_k_speed,
       pmech,
-      pimin,
-      pimax);
+      pimin_deg,
+      pimax_deg);
     cp := cp_init(lambda, theta);
     Vw := Kl*genbc_k_speed/lambda;
   end if;
@@ -376,14 +380,23 @@ equation
         extent={{-148.5,-105.0},{148.5,105.0}},
         preserveAspectRatio=true,
         grid={5,5})),
-    Documentation(revisions="<html>
+    Documentation(info="<html>
+<p>
+<code>pimax</code> and <code>pimin</code> are in radians, as all angles in the library. The pitch control and the Cp polynomial work in degrees inside, so
+the gains <code>Kpp</code>, <code>Kip</code>, <code>Kpc</code> and <code>Kic</code> give degrees and <code>pirat</code> is in degrees per second.
+</p>
+</html>", revisions="<html>
 <table cellspacing=\"1\" cellpadding=\"1\" border=\"1\"><tr>
 <td><p>Reference</p></td>
 <td><p>GE Wind Turbine Generator<a href=\"http://doi.org/10.1109/PES.2003.1267470\"> http://doi.org/10.1109/PES.2003.1267470</a></p></td>
 </tr>
 <tr>
 <td><p>Last update</p></td>
-<td><p>2015-07</p></td>
+<td><p>2026-12-28 by <a href=\"https://github.com/hubertus65\">@hubertus65</a>, see Revisions (before: 2015-07)</p></td>
+</tr>
+<tr>
+<td><p>Revisions</p></td>
+<td><p>2026-12-28: the pitch control works in degrees again. The limits of the pitch angle were changed to radians in 2020, but the Cp polynomial, the gains and the rate limit were not, so that the pitch angle stayed within 0.47 degrees and could not limit the power</p></td>
 </tr>
 <tr>
 <td><p>Author</p></td>
