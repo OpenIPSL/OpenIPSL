@@ -59,13 +59,13 @@ model MeasurementBus "Three-phase active and reactive power measurement bus"
 equation
   // Equations for Phase A
   Pa = -(p1.vr*p1.ir + p1.vi*p1.ii)*S_p;
-  Qa = -(p1.vr*p1.ii - p1.vi*p1.ir)*S_p;
+  Qa = -(p1.vi*p1.ir - p1.vr*p1.ii)*S_p;
   // Equations for Phase B
   Pb = -(p2.vr*p2.ir + p2.vi*p2.ii)*S_p;
-  Qb = -(p2.vr*p2.ii - p2.vi*p2.ir)*S_p;
+  Qb = -(p2.vi*p2.ir - p2.vr*p2.ii)*S_p;
   // Equations for Phase C
   Pc = -(p3.vr*p3.ir + p3.vi*p3.ii)*S_p;
-  Qc = -(p3.vr*p3.ii - p3.vi*p3.ir)*S_p;
+  Qc = -(p3.vi*p3.ir - p3.vr*p3.ii)*S_p;
   connect(p4, p1) annotation (Line(points={{-90,90},{90,90}}, color={0,0,255}));
   connect(p5, p2) annotation (Line(points={{-90,0},{90,0}}, color={0,0,255}));
   connect(p6, p3) annotation (Line(points={{-90,-90},{90,-90}}, color={0,0,255}));
@@ -91,5 +91,15 @@ equation
 <li><em><strong>pb</strong></em> and <em><strong>qb</strong></em> returns the active and reactive power, respectively, in phase B. </li>
 <li><em><strong>pc</strong></em> and <em><strong>qc</strong></em> returns the active and reactive power, respectively, in phase C. </li>
 </ul>
+</html>", revisions="<html>
+<table cellspacing=\"1\" cellpadding=\"1\" border=\"1\"><tr>
+<td><p>Last update</p></td>
+<td><p>2026-12-28 by <a href=\"https://github.com/hubertus65\">@hubertus65</a>, see Revisions</p></td>
+</tr>
+<tr>
+<td><p>Revisions</p></td>
+<td><p>2026-12-28: the sign of the reactive power is corrected. It is positive if reactive power is passed on from the input to the output pins, as the active power.</p></td>
+</tr>
+</table>
 </html>"));
 end MeasurementBus;
