@@ -181,5 +181,16 @@ square of the speed then accelerates it without limit. The start value of the sp
 <a href=\"modelica://OpenIPSL.UsersGuide.References\">[PSSEMotor]</a>.</p>
 </li>
 </ul>
+</html>", revisions="<html>
+<table cellspacing=\"1\" cellpadding=\"1\" border=\"1\">
+<tr>
+<td><p>Last update</p></td>
+<td><p>2026-12-28 by <a href=\"https://github.com/hubertus65\">@hubertus65</a>, see Revisions</p></td>
+</tr>
+<tr>
+<td><p>Revisions</p></td>
+<td><p>2026-12-28: start value of the speed, 1 pu, or 0 for a start-up from standstill. Before, a tool that iterates on the speed could start with the motor running backwards.</p></td>
+</tr>
+</table>
 </html>"));
 end CIM6;
