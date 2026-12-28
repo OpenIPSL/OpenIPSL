@@ -1,5 +1,6 @@
 within OpenIPSL.Electrical.Controls.PSSE.PSS;
 model STABNI "STABNI - Power Sensitive Stabilizer Model Type NI (NVE) [PSSE-MODELS]"
+  extends Icons.VerifiedModel;
   parameter Types.PerUnit K=1 "Stabilizer gain. It must be equal to or greater than 0";
   parameter Types.Time T_1=1 "Lead time constant of the lead-lag. It must be greater than 0";
   parameter Types.Time T_2=1 "Time constant of the input low-pass filter, not used: PSS/E 36.2.1 does not apply it either (see the Documentation). It must be equal to or greater than 0";
