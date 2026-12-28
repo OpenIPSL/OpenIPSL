@@ -9,7 +9,7 @@ model MotorTypeIII "Induction Machine - Order III"
     final enableQ_0=true,
     final enableP_0=true,
     final enableS_b=true);
-  parameter Integer Sup=1 "Start up control" annotation (Dialog(group=
+  parameter Integer Sup=1 "Start-up control (no effect: the start-up of PSAT is not implemented)" annotation (Dialog(group=
           "Machine parameters"), choices(choice=0, choice=1));
   parameter Types.PerUnit Rs=0.01 "Stator resistance"
     annotation (Dialog(group="Machine parameters"));
@@ -29,7 +29,7 @@ model MotorTypeIII "Induction Machine - Order III"
     annotation (Dialog(group="Machine parameters"));
   parameter Types.PerUnit c=0.00 "3rd coefficient of tau_m(w)"
     annotation (Dialog(group="Machine parameters"));
-  parameter Types.Time tup=0 "Start up time"
+  parameter Types.Time tup=0 "Start-up time (no effect: the start-up of PSAT is not implemented)"
     annotation (Dialog(group="Machine parameters"));
   Types.PerUnit v(start=v_0) "Bus voltage magnitude";
   Types.PerUnit anglev(start=angle_0) "Bus voltage angle";
@@ -113,7 +113,12 @@ equation
           extent={{-57.2101,-15.0},{57.2101,15.0}},
           fontName="Arial",
           textString="%name",
-          textColor={0,0,0})}), Documentation(revisions="<html>
+          textColor={0,0,0})}), Documentation(info="<html>
+<p>
+The start-up of PSAT is not implemented: <code>Sup</code> and <code>tup</code> have no effect, and the motor is always connected and running at
+the start.
+</p>
+</html>", revisions="<html>
 <table cellspacing=\"1\" cellpadding=\"1\" border=\"1\">
 <tr>
 <td><p>Reference</p></td>
