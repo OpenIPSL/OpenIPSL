@@ -91,7 +91,7 @@ import OpenIPSL.NonElectrical.Functions.SE;
   Modelica.Blocks.Math.Add DiffV2
     annotation (Placement(transformation(extent={{150,108},{130,128}})));
   NonElectrical.Nonlinear.Div0block
-                                div0block
+                                div0block(keepSign=false)
                                          annotation (Placement(transformation(
         extent={{-10,-10},{10,10}},
         rotation=-90,

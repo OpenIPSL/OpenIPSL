@@ -62,8 +62,9 @@ Voltage Drop"),Text(
     Documentation(info="<html>
 <p>The output is <code>EFD = V_EX*FEX(K_C*XADIFD/V_EX)</code>. The division uses
 <a href=\"modelica://OpenIPSL.NonElectrical.Nonlinear.Div0block\">Div0block</a>, so that an exciter voltage
-<code>V_EX</code> of 0 gives <code>EFD = 0</code> instead of a division by zero. Any other <code>V_EX</code>, a
-negative one included, gives the same <code>EFD</code> as before.</p>
+<code>V_EX</code> of 0 gives <code>EFD = 0</code> instead of a division by zero. A <code>V_EX</code> of at least
+<code>Modelica.Constants.small</code> in magnitude, a negative one included, gives the same <code>EFD</code> as
+before.</p>
 </html>", revisions="<html>
 <ul>
 <li>2026-12-29: the division protected against a zero divisor with <code>Div0block</code> (before:

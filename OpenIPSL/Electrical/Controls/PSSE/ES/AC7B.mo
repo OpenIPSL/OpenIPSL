@@ -163,7 +163,6 @@ parameter Real Ifd0(fixed=false);
 parameter Real VE0(fixed=false);
 parameter Real VT0(fixed=false);
 parameter Real Efd0(fixed=false);
-parameter Real max_lim0(fixed=false);
 parameter Real y_start_int_PID(fixed=false);
 parameter Real y_start_int_PI(fixed=false);
 
@@ -185,7 +184,6 @@ initial equation
   V_REF = ECOMP0;
   VT0 = VT;
   Ifd0 = XADIFD;
-  max_lim0 = OpenIPSL.NonElectrical.Functions.div0protect(VFE_MAX - K_D*Ifd0, K_E + SE(VE0,S_EE_1,S_EE_2,E_1,E_2));
   y_start_int_PID = VR0;
   y_start_int_PI = VA0;
 
@@ -305,38 +303,41 @@ equation
 </tr>
 <tr>
 <td><p>Revisions</p></td>
-<td><p>2026-12-29: the three divisions of the model are protected against a zero divisor with
-<code>Div0block</code> and <code>div0protect</code>: <code>K_C*XADIFD/VE</code> in
-<code>rectifierCommutationVoltageDrop</code>, and the upper limit <code>(VFE_MAX - K_D*XADIFD)/(K_E + SE(VE))</code>
-of the exciter voltage <code>VE</code>, in <code>division</code> and in the initial equation of <code>max_lim0</code>.
-A <code>VE</code> of 0 makes the first divisor 0, and the second as well when <code>K_E = 0</code>. Dymola 2026x
-reported the first at the start of CampusA's <code>GUnitTest.CTG2</code> and recovered. A divisor other than 0 gives
-the same result as before.</p>
+<td><p>2026-12-29: the two divisions of the model are protected against a zero divisor with
+<code>Div0block</code>: <code>K_C*XADIFD/VE</code> in <code>rectifierCommutationVoltageDrop</code>, and the upper
+limit <code>(VFE_MAX - K_D*XADIFD)/(K_E + SE(VE))</code> of the exciter voltage <code>VE</code> in
+<code>division</code>. A <code>VE</code> of 0 makes the first divisor 0, and the second as well when
+<code>K_E = 0</code>. Dymola 2026x reported the first at the start of CampusA's <code>GUnitTest.CTG2</code> and
+recovered; with <code>K_E = 0</code> the model did not start in Dymola and OpenModelica. A divisor of at least
+<code>Modelica.Constants.small</code> in magnitude gives the same result as before. The parameter
+<code>max_lim0</code>, unused since 2026-12-12, is removed with its initial equation. <code>EFD</code> of
+<code>rotatingExciterWithDemagnetizationVarLim</code> starts from <code>invFEX(K_C, 1, 1)</code> when
+<code>E_1</code> is below 1 pu, as it is without saturation data, where <code>invFEX(K_C, E_1, E_1)</code> would
+start it at 0. With the changes of 2026-12-12 and of this date, in the simulated models that use <code>AC7B</code>
+the field voltage moved by at most 2.7e-4 pu (OpenModelica 1.27.1, DASSL at a tolerance of 1e-6, CampusA's
+<code>GUnitTest.CTG2</code>) and in Dymola 2026x by at most 1.5e-11 pu. The exception is
+OpenModelica's <code>GUnitTest.STG2</code>: after the fault its field voltage now settles at 1.48 pu, as in Dymola
+and as OpenModelica's own run of the earlier version does at tolerances of 1e-5 and 1e-7, where at 1e-6 it stayed
+at 2.80 pu.</p>
 <p>2026-12-12: three start values no longer come from parameters that are computed at initialization.
 The output <code>y</code> of <code>TransducerDelay</code> starts from 1 pu (before: <code>ECOMP0</code>),
-<code>EFD</code> of <code>rotatingExciterWithDemagnetizationVarLim</code> from
+<code>EFD</code> of <code>rotatingExciterWithDemagnetizationVarLim</code> from the estimate
 <code>invFEX(K_C, E_1, E_1)</code> (before: <code>VE0</code>), the exciter voltage that gives the field voltage
-<code>E_1</code> with a field current of the same value, or from <code>invFEX(K_C, 1, 1)</code> when <code>E_1</code>
-is below 1 pu, as it is without saturation data, and its <code>outMax</code> from the parameter <code>VFE_MAX</code>
-(before: <code>max_lim0</code>). <code>ECOMP0</code>, <code>VE0</code> and <code>max_lim0</code> are computed from the
-terminal voltage and the field current at t = 0, so they are solved in the same nonlinear block of initial equations
-as the network, the machine and these three variables, and Wolfram System Modeler 15.0 refuses a start value
-computed in the block of the variable it starts. The new values come from the exciter's data and are known before
-that block. The initial field voltage <code>Efd0</code> is not used: a tool can evaluate the start value while
-<code>Efd0</code> is still 0, and with the divisions protected Dymola then started CTG2 with no field voltage (0
-instead of 2.443 pu). A field voltage is no start value for <code>EFD</code> by itself either: with <code>K_C</code>
-above 1 it puts the input of <code>FEX</code> above 1, where <code>FEX</code> is 0 and flat, and Modelon Impact does
-not initialize a test with <code>K_C = 1.1</code> from <code>Efd0</code>. A start value is only the first guess of the
-solver, and these three change no equation: at t = 0 the output of <code>TransducerDelay</code> is still
-<code>ECOMP</code>, the integrator of the exciter is still set to <code>VE0</code> within its limits, and
-<code>outMax</code> is still computed from <code>VFE_MAX</code>. The solution of the model stays the same, but a tool
-can reach it along another path, so its results can still differ by its numerical error: with both changes, in the
-simulated models that use <code>AC7B</code> the field voltage moved by at most 1.5e-4 pu (OpenModelica 1.27.1, DASSL
-at a tolerance of 1e-6, the unit <code>CTB</code> of <code>CampusA.CampusGridA</code>) and in Dymola 2026x by at most
-1.5e-11 pu. The exception is OpenModelica's
-<code>GUnitTest.STG2</code>: after the fault its field voltage now settles at 1.48 pu, as in Dymola and as
-OpenModelica's own run of the earlier version does at tolerances of 1e-5 and 1e-7, where at 1e-6 it stayed at
-2.80 pu.</p></td>
+<code>E_1</code> with a field current of the same value, and its <code>outMax</code> from the parameter
+<code>VFE_MAX</code> (before: <code>max_lim0</code>). <code>ECOMP0</code>, <code>VE0</code> and <code>max_lim0</code>
+are computed from the terminal voltage and the field current at t = 0, so they are solved in the same nonlinear block
+of initial equations as the network, the machine and these three variables, and Wolfram System Modeler 15.0 refuses
+a start value computed in the block of the variable it starts. The new values come from the exciter's data and are
+known before that block. The initial field voltage <code>Efd0</code> is not used: a tool can evaluate the start value
+while <code>Efd0</code> is still 0, and with the divisions protected Dymola then started CTG2 with no field voltage
+(0 instead of 2.443 pu). A field voltage is no start value for <code>EFD</code> by itself either: with
+<code>K_C</code> above 1 it puts the input of <code>FEX</code> above 1, where <code>FEX</code> is 0 and flat, and
+Modelon Impact does not initialize a test with <code>K_C = 1.1</code> from <code>Efd0</code>. A start value is only
+the first guess of the solver, and these three change no equation: at t = 0 the output of
+<code>TransducerDelay</code> is still <code>ECOMP</code>, the integrator of the exciter is still set to
+<code>VE0</code> within its limits, and <code>outMax</code> is still computed from <code>VFE_MAX</code>. The solution
+of the model stays the same, but a tool can reach it along another path, so its results can still differ by its
+numerical error.</p></td>
 </tr>
 <tr>
 <td><p>Author</p></td>

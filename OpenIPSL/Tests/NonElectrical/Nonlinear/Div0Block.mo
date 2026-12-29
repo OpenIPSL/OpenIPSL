@@ -14,6 +14,8 @@ model Div0Block "Test the block Div0Block"
   Modelica.Blocks.Sources.RealExpression den2(y=-2.0)
     annotation (Placement(transformation(extent={{-60,-82},{-40,-62}})));
 equation
+  assert(abs(div0block1.y*Modelica.Constants.small - 1) < 1e-9, "1/0 must give 1/Modelica.Constants.small");
+  assert(abs(div0block2.y + 0.5) < 1e-9, "1/(-2) must give -0.5");
   connect(num.y, div0block1.u1)
     annotation (Line(points={{-39,12},{-24,12}}, color={0,0,127}));
   connect(den.y, div0block1.u2)
@@ -23,7 +25,8 @@ equation
   connect(den2.y, div0block2.u2)
     annotation (Line(points={{-39,-72},{-24,-72}}, color={0,0,127}));
   annotation (Documentation(info="<html>
-<p>Two cases of <a href=\"modelica://OpenIPSL.NonElectrical.Nonlinear.Div0block\">Div0block</a>:</p>
+<p>Two cases of <a href=\"modelica://OpenIPSL.NonElectrical.Nonlinear.Div0block\">Div0block</a>, each checked by an
+<code>assert</code>:</p>
 <ul>
 <li><code>div0block1</code> divides 1 by 0 and gives <code>1/Modelica.Constants.small</code> (4.5e307 with the Modelica
 Standard Library 4.0.0);</li>

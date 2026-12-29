@@ -66,7 +66,7 @@ model AC8B "AC8B Excitation System [IEEE2005]"
   Modelica.Blocks.Math.Add DiffV3
     annotation (Placement(transformation(extent={{120,0},{100,20}})));
   NonElectrical.Nonlinear.Div0block
-                                div0block
+                                div0block(keepSign=false)
                                          annotation (Placement(transformation(
         extent={{-10,10},{10,-10}},
         rotation=180,
