@@ -122,7 +122,9 @@ A PV Plant implemented according to the DIgSILENT template in PowerFactory.
 </p>
 <p>NOTE 3: The DC voltage starts at the maximum power point of the array. Without external irradiance the array delivers
 <code>P_0</code> there, so that the plant starts in steady state. With <code>P_0 = 0</code> the maximum power point is at 0 V, and the
-plant starts at <code>U_min</code>, the lowest voltage the controller asks for.
+plant starts at <code>U_min</code>, the lowest voltage the controller asks for. The same holds for a power so small that the maximum power
+point is below <code>U_min</code>, less than about 0.2 % of the rated power with the default data: then the start is not steady, and the
+power falls below <code>P_0</code> within some 10 ms.
 </p>
 </html>", revisions = "<html>
 <table cellspacing=\"1\" cellpadding=\"1\" border=\"1\"><tr>
