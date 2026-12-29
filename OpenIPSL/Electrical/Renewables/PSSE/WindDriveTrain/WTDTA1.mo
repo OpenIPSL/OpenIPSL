@@ -5,7 +5,6 @@ model WTDTA1 "Generic Drive Train Model for Type 3 and Type 4 Wind Machines"
 
   import Modelica.Constants.pi;
 
-  parameter Modelica.Units.SI.Frequency fn = SysData.fn "System nominal frequency (50 or 60 Hz)";
   parameter Modelica.Units.SI.Time H = 5.3 "Total inertia constant (No predefined range)";
   parameter OpenIPSL.Types.PerUnit DAMP = 0 "Machine damping factor (No predefined range)";
   parameter Real Htfrac = 0.92 "Turbine inertia fraction, Ht/H (No predefined range)";
