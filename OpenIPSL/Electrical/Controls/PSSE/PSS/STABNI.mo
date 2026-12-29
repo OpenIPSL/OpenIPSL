@@ -5,7 +5,7 @@ model STABNI "STABNI - Power Sensitive Stabilizer Model Type NI (NVE) [PSSE-MODE
   parameter Types.Time T_1=1 "Lead time constant of the lead-lag. It must be greater than 0";
   parameter Types.Time T_2=1 "Time constant of the input low-pass filter, not used: PSS/E 36.2.1 does not apply it either (see the Documentation). It must be equal to or greater than 0";
   parameter Types.Time T_0=1 "Time constant of the two washouts, of the lag of the lead-lag and of the output lag. It must be greater than 0";
-  parameter Types.PerUnit LIMIT=5 "Limit of the stabilizer output (+/-), on the output lag without windup";
+  parameter Types.PerUnit LIMIT=5 "Limit of the stabilizer output (+/-), on the state of the output lag, without windup";
   Modelica.Blocks.Interfaces.RealInput PELEC "Machine electrical power (machine base)" annotation (Placement(
         transformation(extent={{-160,-20},{-120,20}}), iconTransformation(
           extent={{-140,-20},{-100,20}})));
@@ -32,7 +32,7 @@ protected
     y_start=0,
     initType=Modelica.Blocks.Types.Init.InitialOutput)
     annotation (Placement(transformation(extent={{-40,-10},{-20,10}})));
-  NonElectrical.Continuous.SimpleLagLim imSimpleLag1(
+  NonElectrical.Continuous.LagLimWindupGuard imSimpleLag1(
     K=1,
     T=T_0,
     y_start=0,
@@ -82,8 +82,9 @@ that runs of PSS/E 36.2.1 show:</p>
 computes its state but feeds <code>K PELEC</code> to the rest of the chain, and its output <code>VOTHSG</code> is
 the same for every <code>T_2</code>. The model does the same, so that a PSS/E data set gives the PSS/E result;
 <code>T_2</code> is kept as a parameter for the data's sake and is not used.</li>
-<li>The limit acts on the state of the output lag (the fifth state, \"Output\"), without windup: the output
-leaves the limit as soon as the lag's input turns back.</li>
+<li>The limit acts on the state of the output lag (the fifth state, \"Output\"), without windup: the state stops
+at the limit, and leaves it when the lag's input crosses back inside the limit
+(<a href=\"modelica://OpenIPSL.NonElectrical.Continuous.LagLimWindupGuard\">LagLimWindupGuard</a>).</li>
 </ul>
 <p>Verified against PSS/E 36.2.1 with
 <a href=\"modelica://OpenIPSL.Tests.Controls.PSSE.PSS.STABNI\">Tests.Controls.PSSE.PSS.STABNI</a> and

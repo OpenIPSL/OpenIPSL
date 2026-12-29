@@ -85,8 +85,10 @@ of <a href=\"modelica://OpenIPSL.Tests.Controls.PSSE.PSS.IEEEST\">Tests.Controls
 <a href=\"modelica://OpenIPSL.Tests.BaseClasses.SMIB\">SMIB</a>, the network of the library's PSS/E tests. Its
 output enters the exciter's voltage error (<code>VOTHSG</code>). The fault of <code>SMIB</code> at bus
 <code>FAULT</code> from 2 s to 2.15 s drives the stabilizer to both limits (<code>LIMIT = 0.05</code> pu) for about
-1 s in all, so that the washouts, the lead-lag and the limit without windup are all exercised. <code>T_2</code> is
-not zero, so the test also shows that it has no effect, as in PSS/E 36.2.1.</p>
+1 s in all, so that the washouts, the lead-lag and the limit without windup are all exercised.</p>
+<p><code>T_2</code> has no effect, as in PSS/E 36.2.1: with the limit out of reach (<code>LIMIT = 10</code> pu)
+PSS/E gives the same <code>VOTHSG</code> to the last digit for <code>T_2 = 0.05</code> s and 0.2 s, and the model does
+not use it.</p>
 <p>Simulate it for 10 s and plot <code>sTABNI.VOTHSG</code> against the stabilizer output <code>VOTHSG</code> of the
 machine at bus <code>GEN1</code> in PSS/E, and <code>gENROE.SPEED</code> against its <code>SPEED</code>.</p>
 <h4>Why this test exists</h4>
