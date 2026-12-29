@@ -12,7 +12,7 @@ model NegCurLogic "Negative current logic block"
 equation
   Crowbar_V = -RC_rfd*XadIfd;
   Efd = if RC_rfd > 0 and XadIfd < 0 then max(Crowbar_V, Vd) else Vd
-    "With negative field current, the larger of the crowbar and the regulator voltage";
+    "With a crowbar and negative field current, the larger of the crowbar and the regulator voltage";
   annotation (
     Icon(graphics={Rectangle(
           extent={{-100,100},{100,-100}},

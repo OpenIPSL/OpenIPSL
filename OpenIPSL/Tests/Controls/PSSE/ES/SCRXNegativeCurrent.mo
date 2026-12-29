@@ -60,7 +60,7 @@ equation
 Shows the negative current logic of <a href=\"modelica://OpenIPSL.Electrical.Controls.PSSE.ES.SCRX\">SCRX</a> without a crowbar
 (<code>r_cr_fd = 0</code>): the exciter carries negative field current. The voltage reference drops by 0.5 pu at 1 s and the
 machine loses its field. The field current is negative from 1.3 s to 1.7 s and again from 2.0 s, and the field voltage stays
-the regulator's, between -7 and -10 pu, all the while. The run ends at 2.5 s: later the field is reversed and the terminal
+the regulator's, between -7.0 and -10.1 pu, all the while. The run ends at 2.5 s: later the field is reversed and the terminal
 voltage grows beyond any realistic value, in PSS/E too.
 </p>
 <p>
