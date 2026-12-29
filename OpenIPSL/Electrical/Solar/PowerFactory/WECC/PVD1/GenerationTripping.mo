@@ -21,9 +21,9 @@ equation
   if noEvent(u < Lv0) then
     TrpLow = 0.0 "Trip below threshold";
   elseif noEvent(u < Lv1) then
-    TrpLow = noEvent(max(0, umin - Lv0 + (if u <= umin then 0 else recov*(u - umin))))/(Lv1 - Lv0) "umin can pass Lv0 by a step of the solver";
+    TrpLow = noEvent(max(umin, Lv0) - Lv0 + recov*max(0, u - max(umin, Lv0)))/(Lv1 - Lv0) "umin can pass Lv0 by a step of the solver";
   else
-    TrpLow = if noEvent(umin >= Lv1) then 1.0 else noEvent(max(0, umin - Lv0 + recov*(Lv1 - umin)))/(Lv1 - Lv0);
+    TrpLow = if noEvent(umin >= Lv1) then 1.0 else noEvent(max(umin, Lv0) - Lv0 + recov*(Lv1 - max(umin, Lv0)))/(Lv1 - Lv0);
   end if;
   
   when (u <= Lv1) and (umin > Lv1) then
@@ -33,9 +33,9 @@ equation
   if noEvent(u > Lv3) then
     TrpHigh = 0 "Tripping for high values of the input signal";
   elseif noEvent(u > Lv2) then
-    TrpHigh = noEvent(max(0, Lv3 - umax + (if u >= umax then 0 else recov*(umax - u))))/(Lv3 - Lv2) "umax can pass Lv3 by a step of the solver";
+    TrpHigh = noEvent(Lv3 - min(umax, Lv3) + recov*max(0, min(umax, Lv3) - u))/(Lv3 - Lv2) "umax can pass Lv3 by a step of the solver";
   else
-    TrpHigh = if noEvent(umax <= Lv2) then 1.0 else noEvent(max(0, Lv3 - umax + recov*(umax - Lv2)))/(Lv3 - Lv2);
+    TrpHigh = if noEvent(umax <= Lv2) then 1.0 else noEvent(Lv3 - min(umax, Lv3) + recov*(min(umax, Lv3) - Lv2))/(Lv3 - Lv2);
   end if;
  
   when (u >= Lv2) and (umax < Lv2) then
@@ -60,8 +60,9 @@ The lowest and the highest input so far are tracked with the time constant <code
 reconnects when the input returns.
 </p>
 <p>
-2026-12-28: the outputs are never negative. The tracked values can pass <code>Lv0</code> and <code>Lv3</code> by a step of the solver.
-With a fixed step of 1 ms two factors became -1.5 and -0.71, their product positive, and a plant without recovery reconnected.
+2026-12-28: the tracked values can pass <code>Lv0</code> and <code>Lv3</code> by a step of the solver and count as <code>Lv0</code> and
+<code>Lv3</code> then. With a fixed step of 1 ms two outputs became -1.5 and -0.71, their product positive, and a plant without recovery
+reconnected; with <code>recov = 0.5</code> less than half of it did.
 </p>
 </html>"));
 end GenerationTripping;
