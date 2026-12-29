@@ -322,9 +322,9 @@ OpenIPSL #424): the moment falls where the solver's step puts it. 4 of the 18 ru
 <li><code>LagLimWindupGuard</code> with its limits as events (the default): Dymola and OpenModelica match PSAT in all 12
 of their runs (<code>x1</code> within 3.4e-3 pu, as with <code>SimpleLagLim</code>), the two tools agree within 5e-5 pu and
 the two output grids within 3.4e-5 pu, with 15 to 21 state events where <code>SimpleLagLim</code> has 43 to 49.
-System Modeler 15.0 is 0.05 to 0.25 pu off PSAT in 4 of its 6 runs: it activates the release at an instant at which
-the release condition is still false, and the state stays at the limit. This is a fault of the tool;
-<code>useWindupGuard = false</code> avoids it there.</li>
+In System Modeler 15.0 this form was 0.05 to 0.25 pu off PSAT in 4 of its 6 runs, its state staying at the limit,
+because the bodies of the guard's when-clauses read their relations without events. Since OpenIPSL #446 the guard
+reads Booleans declared outside the when-clauses, and System Modeler matches PSAT as well.</li>
 <li><code>SimpleLagLim</code>: matches PSAT in all 18 runs, but its state winds up past the limit and is reset at an
 event each time the input turns back.</li>
 </ul>
