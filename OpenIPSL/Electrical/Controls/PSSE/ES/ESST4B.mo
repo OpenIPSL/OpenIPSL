@@ -81,7 +81,7 @@ model ESST4B "ST4B Excitation System [IEEE2005]"
       K_C=K_C)
     annotation (Placement(transformation(extent={{40,-120},{60,-100}})));
 protected
-  Modelica.Blocks.Interfaces.RealOutput VE
+  Modelica.Blocks.Interfaces.RealOutput VE(start=K_P) "Potential circuit voltage; its start value is its value at 1 pu terminal voltage and no current, away from 0, where the derivative of abs is undefined"
     annotation (Placement(transformation(extent={{10,-120},{30,-100}})));
   Complex V_T;
   Complex I_T;
@@ -211,7 +211,9 @@ equation
 <code>V_RMAX</code> and <code>V_RMIN</code>, <code>V_MMAX</code> and <code>V_MMIN</code>, as in PSS&reg;E;
 before, they stopped at these limits divided by <code>K_PR</code> and <code>K_PM</code>, earlier than PSS&reg;E for a gain
 above 1 and later for a gain below 1, and <code>K_PM = 0</code> divided by zero. With <code>K_IM = 0</code> the inner integrator starts at 0 and the
-outer one at <code>K_G*Efd0 + VA0/K_PM</code>, as in PSS&reg;E. Tests:
+outer one at <code>K_G*Efd0 + VA0/K_PM</code>, as in PSS&reg;E; the potential circuit voltage <code>VE</code> has a start
+value of <code>K_P</code>, without which OpenModelica 1.28.0 does not initialize the changed model in
+<a href=\"modelica://OpenIPSL.Examples.Microgrids.UniversityCampus.CampusA.CampusGridA\">CampusGridA</a>. Tests:
 <a href=\"modelica://OpenIPSL.Tests.Controls.PSSE.ES.ESST4BLimits\">Tests.Controls.PSSE.ES.ESST4BLimits</a> and
 <a href=\"modelica://OpenIPSL.Tests.Controls.PSSE.ES.ESST4BNoInnerIntegral\">Tests.Controls.PSSE.ES.ESST4BNoInnerIntegral</a>;
 see <a href=\"https://github.com/OpenIPSL/OpenIPSL/pull/516\">OpenIPSL #516</a>.</p></td>
