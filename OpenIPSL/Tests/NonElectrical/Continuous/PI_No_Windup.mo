@@ -32,6 +32,11 @@ model PI_No_Windup "PI_No_Windup and PID_No_Windup held at their limits, release
     V_RMIN=-1,
     y_start_int=0) annotation (Placement(transformation(extent={{0,-50},{20,-30}})));
 equation
+  when terminal() then
+    assert(abs(holdAndRelease.integral.y + 0.75) < 1e-3, "holdAndRelease must end at -0.75");
+    assert(abs(followLimit.integral.y - 0.5962) < 1e-3, "followLimit must end at 0.5962");
+    assert(abs(followLimitPID.integral.y - 0.6044) < 1e-3, "followLimitPID must end at 0.6044");
+  end when;
   connect(stepInput.y, holdAndRelease.u)
     annotation (Line(points={{-39,40},{-2,40}}, color={0,0,127}));
   connect(fallingInput.y, followLimit.u)
@@ -52,7 +57,7 @@ the output stays on the upper limit; from about 5.6 s on the state makes up for 
 ends at <code>1 - fallingInput.y</code>, 0.5962.</li>
 <li><code>followLimitPID</code>: the same with a derivative part; the state ends at 0.6044.</li>
 </ul>
-<p>These end values are those of an ideal hold, to four digits. The taper of the blocks (<code>T_aw</code> = 1e-4 s)
+<p>These end values are those of an ideal hold, to four digits, and the test checks them at the end of the run. The taper of the blocks (<code>T_aw</code> = 1e-4 s)
 keeps the states 2.5e-5 to 4.6e-5 from them. A state more than 1e-3 from them winds up at a limit or is not released
 from it; a run that does not finish shows a hold that goes on and off without end.</p>
 </html>"));
