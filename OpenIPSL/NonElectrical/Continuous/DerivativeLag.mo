@@ -18,11 +18,11 @@ block DerivativeLag "Derivative lag transfer function block"
     annotation (Placement(transformation(extent={{-8,-10},{12,10}})));
 protected
   parameter Types.Time T_dummy=if abs(T) < Modelica.Constants.eps
-       then 1000 else T "Time constant of TF: T, or 1000 s when T = 0 (TF.y is then not used)";
+       then 1000 else T "Time constant of TF: T, or 1000 s when abs(T) < Modelica.Constants.eps (TF.y is then not used)";
   parameter Real K_dummy=if abs(K) < Modelica.Constants.eps
-       then 1 else K "Gain of TF: K, or 1 when K = 0 (TF then keeps a defined initial state)";
+       then 1 else K "Gain of TF: K, or 1 when abs(K) < Modelica.Constants.eps (TF then keeps a defined initial state)";
   parameter Real k_out=if abs(K) < Modelica.Constants.eps
-       then 0 else 1 "Factor on the output of TF: 0 when K = 0, otherwise 1";
+       then 0 else 1 "Factor on the output of TF: 0 when abs(K) < Modelica.Constants.eps, otherwise 1";
 equation
   if abs(par1.y) < Modelica.Constants.eps then
     y = u;
@@ -46,13 +46,12 @@ Icon(graphics={Text(
     Documentation(info="<html>
 <p>Derivative lag (wash-out) block with the transfer function</p>
 <p>y = K s / (1 + s T) u</p>
-<p>Two parameter values are handled apart:</p>
+<p>Two parameter values are handled apart, in this order; a value smaller in magnitude than
+<code>Modelica.Constants.eps</code> counts as zero:</p>
 <ul>
 <li>T = 0: the block passes its input through, y = u, whatever K is. This is how the PSS/E models
 that set K = T bypass a wash-out stage with a zero time constant.</li>
-<li>K = 0 with T &gt; 0: the output is zero, y = 0, as the transfer function gives. A gain smaller in
-magnitude than <code>Modelica.Constants.eps</code> counts as zero, as it did before for the internal
-gain: the true output is then smaller than the gain times the input's rate of change. The internal
+<li>K = 0 with T not 0: the output is zero, y = 0, as the transfer function gives. The internal
 transfer function runs with a gain of 1, so that its state still has a defined initial value, and its
 output is multiplied by zero. <code>y_start</code> then initializes only that internal transfer function:
 the block's output is zero from the start, whatever <code>y_start</code> is.</li>
