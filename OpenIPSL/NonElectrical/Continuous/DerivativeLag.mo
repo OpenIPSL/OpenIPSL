@@ -18,14 +18,16 @@ block DerivativeLag "Derivative lag transfer function block"
     annotation (Placement(transformation(extent={{-8,-10},{12,10}})));
 protected
   parameter Types.Time T_dummy=if abs(T) < Modelica.Constants.eps
-       then 1000 else T "Lead time constant";
-  parameter Types.Time K_dummy=if abs(K) < Modelica.Constants.eps
-       then 1 else K "Lead time constant";
+       then 1000 else T "Time constant of TF: T, or 1000 s when T = 0 (TF.y is then not used)";
+  parameter Real K_dummy=if abs(K) < Modelica.Constants.eps
+       then 1 else K "Gain of TF: K, or 1 when K = 0 (TF then keeps a defined initial state)";
+  parameter Real k_out=if abs(K) < Modelica.Constants.eps
+       then 0 else 1 "Factor on the output of TF: 0 when K = 0, otherwise 1";
 equation
   if abs(par1.y) < Modelica.Constants.eps then
     y = u;
   else
-    y = TF.y;
+    y = k_out*TF.y;
   end if;
   connect(TF.u, u)
     annotation (Line(points={{-10,0},{-120,0}}, color={0,0,127}));
@@ -40,5 +42,17 @@ Icon(graphics={Text(
           thickness=0.5),Text(
           extent={{-60,-20},{60,-80}},
           textColor={0,0,255},
-          textString="1+sT")}));
+          textString="1+sT")}),
+    Documentation(info="<html>
+<p>Derivative lag (wash-out) block with the transfer function</p>
+<p>y = K s / (1 + s T) u</p>
+<p>Two parameter values are handled apart:</p>
+<ul>
+<li>T = 0: the block passes its input through, y = u, whatever K is. This is how the PSS/E models
+that set K = T bypass a wash-out stage with a zero time constant.</li>
+<li>K = 0 with T &gt; 0: the output is zero, y = 0, as the transfer function gives. The internal
+transfer function then runs with a gain of 1, so that its state still has a defined initial
+value, and its output is multiplied by zero.</li>
+</ul>
+</html>"));
 end DerivativeLag;
