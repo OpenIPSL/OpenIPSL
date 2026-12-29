@@ -1,5 +1,6 @@
 within OpenIPSL.Electrical.FACTS.PSAT;
 model STATCOM "Static Synchronous Compensator (PSAT)"
+  extends OpenIPSL.Icons.VerifiedModelPSAT;
   extends OpenIPSL.Electrical.Essentials.pfComponent(
     final enabledisplayPF=false,
     final enableQ_0=true,
@@ -149,6 +150,8 @@ and the STATCOM.
 </blockquote>
 <p><strong>Limiter.</strong> <code>useWindupGuard = true</code> (the default) limits the current with <a href=\"modelica://OpenIPSL.NonElectrical.Continuous.LagLimWindupGuard\">LagLimWindupGuard</a>, PSAT's non-windup limit (<code>@STclass/fcall.m</code>, <code>fm_windup</code>); <code>false</code> uses <a href=\"modelica://OpenIPSL.NonElectrical.Continuous.SimpleLagLim\">SimpleLagLim</a>, as before the option. The two give the same output to within 3e-5 pu; their state and the events differ. The <a href=\"modelica://OpenIPSL.Electrical.FACTS.PSAT.TCSC\">TCSC</a> has the same default. <code>SimpleLagLim</code>'s anti-windup relation is zero at rest, and System Modeler makes an event of each of its sign changes: with it the STATCOM at rest stops after thousands of events in System Modeler, with the guard it runs.</p>
 <p>The input <code>v_POD</code> adds to the voltage reference (a power oscillation damper, or a reference step).</p>
+<h4>Verification</h4>
+<p>Verified against PSAT 2.1.11 (the teal frame of <a href=\"modelica://OpenIPSL.Icons.VerifiedModelPSAT\">VerifiedModelPSAT</a>; see <a href=\"modelica://OpenIPSL.UsersGuide.Testing\">UsersGuide.Testing</a>): in the PSAT unit tests regulating a bus voltage on the single-machine network of <a href=\"modelica://OpenIPSL.Tests.BaseClasses.SMIBPSAT\">SMIBPSAT</a>: a fault and a line opened and closed again, small and large steps of the load and of the voltage reference, a reactive load pulse, and a reactor and a capacitor switched at its bus, which drive it to its current limits, in Dymola, OpenModelica and System Modeler. Library tests: <a href=\"modelica://OpenIPSL.Tests.FACTS.PSAT.STATCOM_LagLimWindupGuard\">STATCOM_LagLimWindupGuard</a>, <a href=\"modelica://OpenIPSL.Tests.FACTS.PSAT.STATCOM_SimpleLagLim\">STATCOM_SimpleLagLim</a>, <a href=\"modelica://OpenIPSL.Tests.FACTS.STATCOM_Test\">STATCOM_Test</a>. The equations have a second root at zero voltage, which the model keeps as it is. The unit tests use the default <code>useWindupGuard = true</code>, and none uses a lag with the time constant <code>Tr = 0</code>.</p>
 </html>", revisions="<html>
 <table cellspacing=\"2\" cellpadding=\"0\" border=\"1\"><tr>
 <td><p>Reference</p></td>
@@ -156,7 +159,7 @@ and the STATCOM.
 </tr>
 <tr>
 <td><p>Last update</p></td>
-<td><p>2020-10-30</p></td>
+<td><p>2026-12-28</p></td>
 </tr>
 <tr>
 <td><p>Author</p></td>

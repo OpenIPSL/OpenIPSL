@@ -1,5 +1,6 @@
 within OpenIPSL.Electrical.Branches.PSAT;
 model ThreeWindingTransformer "Three winding transformer model from PSAT"
+  extends OpenIPSL.Icons.VerifiedModelPSAT;
   outer OpenIPSL.Electrical.SystemBase SysData;
   OpenIPSL.Interfaces.PwPin b1
     annotation (Placement(transformation(extent={{-120,-10},{-100,10}}), iconTransformation(extent={{-120,-10},{-100,10}})));
@@ -101,14 +102,17 @@ equation
           extent={{-100,140},{100,80}},
           textColor={0,0,255},
           textString="%name")}),
-    Documentation(revisions="<html>
+    Documentation(info="<html>
+<h4>Verification</h4>
+<p>Verified against PSAT 2.1.11 (the teal frame of <a href=\"modelica://OpenIPSL.Icons.VerifiedModelPSAT\">VerifiedModelPSAT</a>; see <a href=\"modelica://OpenIPSL.UsersGuide.Testing\">UsersGuide.Testing</a>): in the PSAT unit tests with an off-nominal tap and a load on the tertiary, on the single-machine network with a series branch: a fault and a line opened and closed again, in Dymola, OpenModelica and System Modeler. Library test: <a href=\"modelica://OpenIPSL.Tests.Branches.PSAT.ThreeWindingTransformer_Test\">ThreeWindingTransformer_Test</a>.</p>
+</html>", revisions="<html>
 <table cellspacing=\"1\" cellpadding=\"1\" border=\"1\"><tr>
 <td><p>Reference</p></td>
 <td><p>PSAT Manual 2.1.8</p></td>
 </tr>
 <tr>
 <td><p>Last update</p></td>
-<td><p>2015-07-15</p></td>
+<td><p>2026-12-28</p></td>
 </tr>
 <tr>
 <td><p>Author</p></td>

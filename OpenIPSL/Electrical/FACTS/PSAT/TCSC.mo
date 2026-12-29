@@ -1,5 +1,6 @@
 within OpenIPSL.Electrical.FACTS.PSAT;
 model TCSC "Thyristor Controlled Series Compensator (PSAT), constant power flow control only"
+  extends OpenIPSL.Icons.VerifiedModelPSAT;
   extends Essentials.pfComponent(
     final enabledisplayPF=false,
     final enableangle_0=false,
@@ -329,6 +330,8 @@ event each time the input turns back.</li>
 </ul>
 <p>The <a href=\"modelica://OpenIPSL.Electrical.FACTS.PSAT.STATCOM\">STATCOM</a> has the same default; there
 <code>SimpleLagLim</code>'s anti-windup relation, zero at rest, stops System Modeler.</p>
+<h4>Verification</h4>
+<p>Verified against PSAT 2.1.11 (the teal frame of <a href=\"modelica://OpenIPSL.Icons.VerifiedModelPSAT\">VerifiedModelPSAT</a>; see <a href=\"modelica://OpenIPSL.UsersGuide.Testing\">UsersGuide.Testing</a>): in the PSAT unit tests in its reactance and firing-angle forms, with constant power flow control, on the single-machine network with a series branch: a fault and a line opened and closed again, on another rating than the system base, and with a stiff flow loop, in Dymola, OpenModelica and System Modeler. Library tests: <a href=\"modelica://OpenIPSL.Tests.FACTS.PSAT.tcsc_alpha_4bus\">tcsc_alpha_4bus</a>, <a href=\"modelica://OpenIPSL.Tests.FACTS.PSAT.TCSC_LagLimWindupGuard\">TCSC_LagLimWindupGuard</a>, <a href=\"modelica://OpenIPSL.Tests.FACTS.PSAT.TCSC_SimpleLagLim\">TCSC_SimpleLagLim</a>, <a href=\"modelica://OpenIPSL.Tests.FACTS.TCSC_Test\">TCSC_Test</a>. Only the control mode of this model, constant power flow measured at the sending end, is covered; PSAT's other modes are not modelled. The unit tests use the default <code>useWindupGuard = true</code>, and none uses a lag with the time constant <code>Tr = 0</code>.</p>
 </html>", revisions="<html>
 <table cellspacing=\"2\" cellpadding=\"0\" border=\"1\"><tr>
 <td><p>Reference</p></td>
@@ -336,7 +339,7 @@ event each time the input turns back.</li>
 </tr>
 <tr>
 <td><p>Last update</p></td>
-<td><p>2020-11-04</p></td>
+<td><p>2026-12-28</p></td>
 </tr>
 <tr>
 <td><p>Author</p></td>

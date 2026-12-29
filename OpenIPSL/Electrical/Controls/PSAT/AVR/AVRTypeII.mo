@@ -1,5 +1,6 @@
 within OpenIPSL.Electrical.Controls.PSAT.AVR;
 model AVRTypeII "PSAT AVR Type 2"
+  extends OpenIPSL.Icons.VerifiedModelPSAT;
 
   Modelica.Blocks.Interfaces.RealInput v "Generator terminal voltage [pu]"
     annotation (Placement(transformation(extent={{-140,-80},{-100,-40}}),
@@ -178,7 +179,7 @@ equation
 </tr>
 <tr>
 <td><p>Last update</p></td>
-<td>2015-09</td>
+<td>2026-12-28</td>
 </tr>
 <tr>
 <td><p>Author</p></td>
@@ -205,5 +206,7 @@ Its output is the same, but its state runs past the limit until the input turns 
 <a href=\"modelica://OpenIPSL.Tests.Controls.PSAT.AVR.AVRTypeII_LagLimWindupGuard\">AVRTypeII_LagLimWindupGuard</a> and
 <a href=\"modelica://OpenIPSL.Tests.Controls.PSAT.AVR.AVRTypeII_SimpleLagLim\">AVRTypeII_SimpleLagLim</a> show the
 difference.</p>
+<h4>Verification</h4>
+<p>Verified against PSAT 2.1.11 (the teal frame of <a href=\"modelica://OpenIPSL.Icons.VerifiedModelPSAT\">VerifiedModelPSAT</a>; see <a href=\"modelica://OpenIPSL.UsersGuide.Testing\">UsersGuide.Testing</a>): in the PSAT unit tests on the single-machine network of <a href=\"modelica://OpenIPSL.Tests.BaseClasses.SMIBPSAT\">SMIBPSAT</a>, with a fourth-order machine: a fault and a line opened and closed again, and small and large steps of the voltage reference, and in five of the six tests of the PSAT stabilizers, in Dymola, OpenModelica and System Modeler. Library tests: <a href=\"modelica://OpenIPSL.Tests.Controls.PSAT.AVR.AVRTypeII_Test\">AVRTypeII_Test</a>, <a href=\"modelica://OpenIPSL.Tests.Controls.PSAT.AVR.AVRTypeII_LagLimWindupGuard\">AVRTypeII_LagLimWindupGuard</a>. The unit tests use the default <code>useWindupGuard = true</code>. No test uses <code>Ta = 0</code>, where the model and PSAT differ: PSAT then uses 0.1 s with a warning, while the model has no lag.</p>
 </html>"));
 end AVRTypeII;

@@ -1,5 +1,6 @@
 within OpenIPSL.Electrical.Loads.PSAT;
 model ZIP "ZIP Load"
+  extends OpenIPSL.Icons.VerifiedModelPSAT;
   extends BaseClasses.baseLoad;
   parameter Types.PerUnit Pz=0.33 "Conductance";
   parameter Types.PerUnit Pi=0.33 "Active current";
@@ -14,7 +15,10 @@ equation
   P = P_0/S_b*(Pz*a^2 + Pi*a + Pp);
   Q = Q_0/S_b*(Qz*a^2 + Qi*a + Qp);
   annotation (
-    Documentation(revisions="<html>
+    Documentation(info="<html>
+<h4>Verification</h4>
+<p>Verified against PSAT 2.1.11 (the teal frame of <a href=\"modelica://OpenIPSL.Icons.VerifiedModelPSAT\">VerifiedModelPSAT</a>; see <a href=\"modelica://OpenIPSL.UsersGuide.Testing\">UsersGuide.Testing</a>): in the PSAT unit tests on the lines of <a href=\"modelica://OpenIPSL.Tests.BaseClasses.SMIBPSAT\">SMIBPSAT</a>, with a machine in place of the infinite bus: a fault and a line opened and closed again, in Dymola, OpenModelica and System Modeler. Library test: <a href=\"modelica://OpenIPSL.Tests.Loads.PSAT.LoadTestZip\">LoadTestZip</a>.</p>
+</html>", revisions="<html>
 <table cellspacing=\"1\" cellpadding=\"1\" border=\"1\">
 <tr>
 <td><p>Reference</p></td>
@@ -22,7 +26,7 @@ equation
 </tr>
 <tr>
 <td><p>Last update</p></td>
-<td>2015-09</td>
+<td>2026-12-28</td>
 </tr>
 <tr>
 <td><p>Author</p></td>

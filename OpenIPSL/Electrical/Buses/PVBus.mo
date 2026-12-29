@@ -1,6 +1,7 @@
 within OpenIPSL.Electrical.Buses;
 model PVBus
   "PV bus: constant active power and terminal voltage magnitude, reactive power free (a PV generator without machine data, as PSAT simulates it)"
+  extends OpenIPSL.Icons.VerifiedModelPSAT;
   extends OpenIPSL.Electrical.Essentials.pfComponent(
     final enabledisplayPF=true,
     final enablefn=false,
@@ -66,5 +67,7 @@ equation
 <p>PV bus model as implemented in PSAT for time domain simulation. When performing time domain simulations in PSAT, if a dynamic component is not declared along a PV bus, PSAT will model the following behavior in time domain: the active power injected is held at <code>P_0</code> and the terminal voltage magnitude at <code>v_0</code>. Meanwhile, the reactive power is computed to provide whatever the network needs, without limits. These are PSAT&apos;s two equations for such a bus (<code>PVclass</code>, <code>gcall</code> and <code>Gycall</code>, with <code>Settings.pv2pq = 0</code>, the default). The model has no states and no internal variables: two equations on the pin. Only the active power and the voltage magnitude are held; <code>angle_0</code> and <code>Q_0</code> give the start values of the pin&apos;s voltage angle and current, from the power flow, which are initial guesses: the network&apos;s equations decide the values. <a href=\"modelica://OpenIPSL.Electrical.Buses.InfiniteBus\">InfiniteBus</a> holds the voltage magnitude and angle instead; this bus holds the magnitude and the active power.</p>
 <p><strong>Note:</strong> If a model includes only PV buses and an infinite bus, a network has no states, and after an abrupt event (e.g., fault) its algebraic equations can have several solutions; which one a tool reaches then depends on its iteration variables. To address this issue, the companion component <a href=\"modelica://OpenIPSL.Electrical.Events.PwFaultSmooth\">PwFaultSmooth</a> clears a fault so that the solution is followed continuously. It is recommended you replace <a href=\"modelica://OpenIPSL.Electrical.Events.PwFault\">PwFault</a> with the companion <a href=\"modelica://OpenIPSL.Electrical.Events.PwFaultSmooth\">PwFaultSmooth</a>, except for a bolted fault (R = X = 0), which PwFaultSmooth does not allow.</p>
 <p>With <code>displayPF = true</code> the icon shows the active power injected, in MW, with an arrow for its direction, and the terminal voltage magnitude in pu, as <a href=\"modelica://OpenIPSL.Electrical.Buses.InfiniteBus\">InfiniteBus</a> shows its power flow.</p>
+<h4>Verification</h4>
+<p>Verified against PSAT 2.1.11 (the teal frame of <a href=\"modelica://OpenIPSL.Icons.VerifiedModelPSAT\">VerifiedModelPSAT</a>; see <a href=\"modelica://OpenIPSL.UsersGuide.Testing\">UsersGuide.Testing</a>): in the PSAT unit tests on the network of <a href=\"modelica://OpenIPSL.Tests.BaseClasses.SMIBPSAT\">SMIBPSAT</a>, with the PV bus in place of the machine: a fault and a line opened and closed again, and small and large steps of the load, in Dymola, OpenModelica and System Modeler. Library test: <a href=\"modelica://OpenIPSL.Tests.Buses.PVBus_SMIBPSAT\">PVBus_SMIBPSAT</a>.</p>
 </html>"));
 end PVBus;

@@ -1,5 +1,6 @@
 within OpenIPSL.Electrical.Loads.PSAT;
 model ThermostaticallyControlled "Thload - Thermostatically Controlled Load"
+  extends OpenIPSL.Icons.VerifiedModelPSAT;
   extends OpenIPSL.Electrical.Loads.PSAT.BaseClasses.baseLoad;
   parameter Real Kl=2 "Ceiling conductance output, ratio of Gmax to G0 (PSAT: K_L)";
   parameter Real Kp=10 "Gain of the proportional controller, pu/degC on the system base (PSAT: K_p)";
@@ -133,5 +134,7 @@ ambient temperature, column 7 of <code>Thload.con</code>), and Table 16.7 gives 
 For more information see <a href=\"modelica://OpenIPSL.UsersGuide.References\">[Milano2013]</a>,
 section \"16.6 Thermostatically Controlled Load\".
 </p>
+<h4>Verification</h4>
+<p>Verified against PSAT 2.1.11 (the teal frame of <a href=\"modelica://OpenIPSL.Icons.VerifiedModelPSAT\">VerifiedModelPSAT</a>; see <a href=\"modelica://OpenIPSL.UsersGuide.Testing\">UsersGuide.Testing</a>): in the PSAT unit tests on the lines of <a href=\"modelica://OpenIPSL.Tests.BaseClasses.SMIBPSAT\">SMIBPSAT</a>, with a machine in place of the infinite bus: a fault and a line opened and closed again, in Dymola, OpenModelica and System Modeler. Library test: <a href=\"modelica://OpenIPSL.Tests.Loads.PSAT.LoadTestThLoad\">LoadTestThLoad</a>. Not compared: the limits of the conductance, the ceiling <code>Gmax</code>, because PSAT itself stops when the load reaches it, and the floor <code>Gmin</code> = 0, which no test reaches.</p>
 </html>"));
 end ThermostaticallyControlled;
