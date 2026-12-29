@@ -89,7 +89,8 @@ low voltage power logic of REGCA1 is off, its low voltage active current managem
 voltage reactive current management above 2 pu, so that the currents are limited by REECB1. The tests change
 <code>pqflag</code>, <code>Kqv</code>, <code>Vdip</code>, <code>Vup</code> and <code>Xf</code>, and choose the control
 with <code>QFunctionality</code> and the gains of the two PI controllers. <code>vref0</code> and <code>Tiq</code> are
-parameters too, as in the base class of the REECA1 tests; no test changes them yet.
+parameters too, as in the base class of the REECA1 tests, changed by
+<a href=\"modelica://OpenIPSL.Tests.Renewable.PSSE.UnitTests.REECB1.REECB1VoltageInjection\">REECB1VoltageInjection</a>.
 </p>
 </html>"));
 end SMIBREECB1;
