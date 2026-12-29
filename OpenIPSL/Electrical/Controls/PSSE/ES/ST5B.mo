@@ -79,7 +79,7 @@ model ST5B "ST5B Excitation System [IEEE2005]"
     T=T_UB2,
     outMax=V_RMAX/K_R,
     outMin=V_RMIN/K_R,
-    y_start=VR0/K_R) "Second block of the underexcitation channel without a lead time constant: a limited first-order lag"
+    y_start=VR0/K_R) "Second block of the underexcitation channel when T_UC2 or T_UB2 is zero: a limited first-order lag, or with a zero T_UB2 a limited pass-through"
     annotation (Placement(transformation(extent={{28,-90},{48,-70}})));
   NonElectrical.Continuous.LeadLagLim imLimitedLeadLag4(
     K=1,
@@ -102,17 +102,17 @@ model ST5B "ST5B Excitation System [IEEE2005]"
     T=T_OB2,
     outMax=V_RMAX/K_R,
     outMin=V_RMIN/K_R,
-    y_start=VR0/K_R) "Second block of the overexcitation channel without a lead time constant: a limited first-order lag"
+    y_start=VR0/K_R) "Second block of the overexcitation channel when T_OC2 or T_OB2 is zero: a limited first-order lag, or with a zero T_OB2 a limited pass-through"
     annotation (Placement(transformation(extent={{28,-170},{48,-150}})));
   Modelica.Blocks.Math.Add uelChannel(
     k1=if T_UC2 >= C.eps and T_UB2 >= C.eps then 1 else 0,
     k2=if T_UC2 >= C.eps and T_UB2 >= C.eps then 0 else 1)
-    "Output of the underexcitation channel: the lead-lag second block, or the lag one without a lead time constant"
+    "Output of the underexcitation channel: the lead-lag second block, or the lag one when T_UC2 or T_UB2 is zero"
     annotation (Placement(transformation(extent={{54,-56},{64,-44}})));
   Modelica.Blocks.Math.Add oelChannel(
     k1=if T_OC2 >= C.eps and T_OB2 >= C.eps then 1 else 0,
     k2=if T_OC2 >= C.eps and T_OB2 >= C.eps then 0 else 1)
-    "Output of the overexcitation channel: the lead-lag second block, or the lag one without a lead time constant"
+    "Output of the overexcitation channel: the lead-lag second block, or the lag one when T_OC2 or T_OB2 is zero"
     annotation (Placement(transformation(extent={{54,-136},{64,-124}})));
   Modelica.Blocks.Sources.RealExpression uelMargin(y=VUEL - DiffV.y)
     "VUEL, the underexcitation limiter signal, less the voltage error: the two inputs of the high value gate"
@@ -161,8 +161,6 @@ initial equation
   VR0 = Efd0 + K_C*XADIFD;
   V_REF = VR0/K_R + ECOMP;
 equation
-  assert(T_UB2 >= C.eps or T_UC2 < C.eps, "ST5B: a nonzero T_UC2 needs a nonzero T_UB2");
-  assert(T_OB2 >= C.eps or T_OC2 < C.eps, "ST5B: a nonzero T_OC2 needs a nonzero T_OB2");
   connect(VERR1.y, imLimitedLeadLag.u) annotation (Line(points={{-9,0},{-2,0}}, color={0,0,127}));
   connect(imLimitedLeadLag.y, imLimitedLeadLag2.u) annotation (Line(points={{21,0},{26,0}}, color={0,0,127}));
   connect(imLimitedLeadLag1.u, imLimitedLeadLag.u) annotation (Line(points={{-2,-50},{-4,-50},{-4,0},{-2,0}}, color={0,0,127}));
@@ -225,8 +223,9 @@ stabilizer signal <code>VOTHSG</code> added, is the input of three channels of t
 <li>the overexcitation channel, with <code>T_OC1</code>, <code>T_OB1</code>, <code>T_OC2</code> and <code>T_OB2</code>.</li>
 </ul>
 <p>The second block of a limiter channel without a lead time constant (<code>T_UC2</code> or <code>T_OC2</code>
-zero) is a limited first-order lag, and with both time constants zero it passes its input on, limited: data that
-leave that block out keep working. A zero lag time constant there needs a zero lead time constant.</p>
+zero) is a limited first-order lag. With a zero lag time constant (<code>T_UB2</code> or <code>T_OB2</code>) it
+passes its input on, limited, whatever its lead time constant, as PSS/E 36.2.1 does: data that leave that block
+out keep working.</p>
 <p>The regulator gain <code>K_R</code> takes the output of the channel that belongs to the signal the gates pass:</p>
 <ul>
 <li>the overexcitation channel while <code>VOEL</code> is below the output of the high value gate (<code>oelActive.y</code>);</li>
@@ -241,7 +240,8 @@ input of its gate by <code>hSelect</code>, and is left once it has fallen back b
 other side. Without it, a voltage error that stays at a limiter signal while the outputs of the two channels
 differ can make the selection chatter: in a 20 s test Dymola recorded 63,403 changes of the underexcitation
 selection, and System Modeler had written 208,000 rows by 6.37 s. With it the selection then alternates at a finite rate while the voltage error stays near the
-limiter signal. <code>hSelect</code> has to be greater than zero.</p>
+limiter signal. Within <code>hSelect</code> of a takeover the gates can already pass one limiter signal while
+the selection still holds the other channel. <code>hSelect</code> has to be greater than zero.</p>
 <p>When no limiter is used, <code>VUEL</code> is connected to a large negative constant and <code>VOEL</code>
 to a large positive one, and the voltage regulator channel stays selected. The initialization assumes that
 the voltage regulator channel is selected.</p>
