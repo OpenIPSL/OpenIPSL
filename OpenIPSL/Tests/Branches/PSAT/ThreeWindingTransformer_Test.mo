@@ -29,8 +29,8 @@ model ThreeWindingTransformer_Test "Simple model for testing three-winding trans
     ra=0.001,
     x1d=0.302,
     M=10,
-    P_0=80124.48966387101,
-    Q_0=59251.697676828,
+    P_0=8012448.966387101,
+    Q_0=5925169.7676828,
     Sn=370000000,
     v_0=1,
     V_b=400000,
@@ -46,8 +46,8 @@ model ThreeWindingTransformer_Test "Simple model for testing three-winding trans
     dP2=0,
     dQ1=1e6,
     dQ2=-1e6,
-    P_0=40000,
-    Q_0=20000) annotation (Placement(transformation(extent={{80,-10},{100,10}})));
+    P_0=4000000,
+    Q_0=2000000) annotation (Placement(transformation(extent={{80,-10},{100,10}})));
   OpenIPSL.Electrical.Loads.PSAT.PQvar lOADPQ1(
     t_start_1=0,
     t_end_1=0,
@@ -57,8 +57,8 @@ model ThreeWindingTransformer_Test "Simple model for testing three-winding trans
     dQ1=0,
     dP2=0,
     dQ2=0,
-    P_0=40000,
-    Q_0=40000) annotation (Placement(transformation(extent={{80,-50},{100,-30}})));
+    P_0=4000000,
+    Q_0=4000000) annotation (Placement(transformation(extent={{80,-50},{100,-30}})));
   Electrical.Branches.PSAT.ThreeWindingTransformer threeWindingTransformer annotation (Placement(transformation(extent={{28,-10},{48,10}})));
   OpenIPSL.Electrical.Buses.Bus Bus1
     annotation (Placement(transformation(extent={{-32,-10},{-12,10}})));
@@ -133,6 +133,7 @@ equation
 <p>
 The reactive power of the load <code>lOADPQ</code> at the second winding is 1 Mvar higher from 5 s to 8 s and 1 Mvar lower from
 8 s to 12 s (0.01 pu on 100 MVA); the parameters <code>dQ1</code> and <code>dQ2</code> are in var.
+The loads are 4 + j2 and 4 + j4 MVA, 0.04 pu each in active power; the power flow of the machine belongs to them.
 </p>
 </html>", revisions="<html>
 <table cellspacing=\"2\" cellpadding=\"1\" border=\"1\"><tr>
