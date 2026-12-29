@@ -79,8 +79,8 @@ of the PSS/E Model Library (section STABNI) as PSS/E 36.2.1 computes it, with tw
 that runs of PSS/E 36.2.1 show:</p>
 <ul>
 <li>The input low-pass filter <code>K/(1 + s T_2)</code> of the diagram is not in the signal path: PSS/E 36.2.1
-computes its state but feeds <code>K PELEC</code> to the rest of the chain, and its output <code>VOTHSG</code> is
-the same for every <code>T_2</code>. The model does the same, so that a PSS/E data set gives the PSS/E result;
+computes its state but feeds <code>K PELEC</code> to the rest of the chain: its output <code>VOTHSG</code> is
+the same to the last digit for <code>T_2 = 0.05</code> s and 0.2 s. The model feeds <code>K PELEC</code> as well;
 <code>T_2</code> is kept as a parameter for the data's sake and is not used.</li>
 <li>The limit acts on the state of the output lag (the fifth state, \"Output\"), without windup: the state stops
 at the limit, and leaves it when the lag's input crosses back inside the limit
@@ -88,7 +88,10 @@ at the limit, and leaves it when the lag's input crosses back inside the limit
 </ul>
 <p>Verified against PSS/E 36.2.1 with
 <a href=\"modelica://OpenIPSL.Tests.Controls.PSSE.PSS.STABNI\">Tests.Controls.PSSE.PSS.STABNI</a> and
-<a href=\"modelica://OpenIPSL.Tests.Controls.PSSE.PSS.STABNIMachineBase\">Tests.Controls.PSSE.PSS.STABNIMachineBase</a>.</p>
+<a href=\"modelica://OpenIPSL.Tests.Controls.PSSE.PSS.STABNIMachineBase\">Tests.Controls.PSSE.PSS.STABNIMachineBase</a>:
+with the data of these two tests, <code>VOTHSG</code> differs from PSS/E's by less than PSS/E's own runs at time
+steps of 0.25 ms and 0.125 ms differ from each other (rms over 10 s). With faster data (a large <code>K</code>, a small <code>T_0</code>) the difference grows at the instants when
+the output leaves or reaches its limit, and there it depends on PSS/E's time step.</p>
 </html>",
       revisions="<html>
 <table cellspacing=\"1\" cellpadding=\"1\" border=\"1\"><tr>
