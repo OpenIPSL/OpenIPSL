@@ -48,7 +48,8 @@ protected
   NonElectrical.Continuous.SimpleLag VR(
     K=K_A,
     T=T_A,
-    y_start=VR0)
+    y_start=VR0,
+    y(start=Efd0))
     annotation (Placement(transformation(extent={{-12,-10},{8,10}})));
 initial equation
   if SWITCH then
@@ -93,7 +94,19 @@ equation
 </tr>
 <tr>
 <td><p>Last update</p></td>
-<td>2016-04-29</td>
+<td>2026-12-27 (first version 2016-04-29)</td>
+</tr>
+<tr>
+<td><p>Revisions</p></td>
+<td><p>2026-12-27: the output <code>y</code> of <code>VR</code> takes the initial field voltage <code>Efd0</code> as
+its start value (<code>y(start=Efd0)</code>); before, it took <code>y_start = VR0</code> from the block's default
+<code>y(start=y_start)</code>. <code>VR0</code> is computed at initialization from <code>Efd0</code> and
+<code>ECOMP0</code>, so it is solved in the same nonlinear block of initial equations as the network, the machine
+and <code>y</code> itself, and Wolfram System Modeler 15.0 refuses a start value computed in the block of the
+variable it starts. <code>Efd0</code> is known before that block. A start value is only the first guess of the
+solver and no equation changes: the state of the lag is still set to <code>VR0</code>. In the library's test of
+<code>EXNI</code> the results of Dymola 2026x did not move, and those of OpenModelica 1.27.1 moved by at most
+3.8e-10.</p></td>
 </tr>
 <tr>
 <td><p>Author</p></td>
