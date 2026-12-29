@@ -1,4 +1,6 @@
 PSSTypeI_SimpleLagLim
 PSSTypeI_LagLimWindupGuard
+PSSTypeII_SMIBPSAT
+PSSTypeII_Kw0_SMIBPSAT
 PSSTypeIII_SimpleLagLim
 PSSTypeIII_LagLimWindupGuard
