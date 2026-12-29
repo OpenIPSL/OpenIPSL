@@ -108,7 +108,7 @@ model IEEE_9_Buses_Statcom "IEEE (WSCC) 9-bus 3-machine test system with STATCOM
     annotation (Placement(transformation(extent={{-130,80},{-110,100}})));
   OpenIPSL.Electrical.Buses.Bus B7
     annotation (Placement(transformation(extent={{-90,80},{-70,100}})));
-  OpenIPSL.Electrical.Buses.Bus B8(v_0=1.025) annotation (Placement(
+  OpenIPSL.Electrical.Buses.Bus B8(v_0=1.01588258176039) annotation (Placement(
         transformation(
         extent={{-10,-10},{10,10}},
         origin={0,90})));

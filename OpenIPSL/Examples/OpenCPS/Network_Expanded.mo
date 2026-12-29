@@ -52,7 +52,7 @@ model Network_Expanded "Extended network for testing resynchronization of a gene
     P_0=10102800,
     Q_0=5758300)
     annotation (Placement(transformation(extent={{130,30},{120,50}})));
-  OpenIPSL.Electrical.Buses.Bus B4(angle_0=-0.1075140447, v_0=0.9291416)
+  OpenIPSL.Electrical.Buses.Bus B4(angle_0=-0.00960250483, v_0=0.9893408)
     annotation (Placement(transformation(
         extent={{-10,-10},{10,10}},
         rotation=90,

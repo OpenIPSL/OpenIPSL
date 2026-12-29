@@ -38,7 +38,7 @@ model IEEE_14_Buses "IEEE 14-bus 5-machine base test system"
         rotation=90,
         origin={-47,19})));
   OpenIPSL.Electrical.Buses.Bus B7(
-    v_0=1.09,
+    v_0=1.03602,
     V_b=13800) annotation (Placement(transformation(
         extent={{-15,-15},{15,15}},
         rotation=90,
