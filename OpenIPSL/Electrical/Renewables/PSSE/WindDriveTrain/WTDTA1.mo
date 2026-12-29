@@ -210,7 +210,11 @@ The dampings given here and in the tests are those of a damped sinusoid with a q
 <p>
 The equations were found from the states of WTDTA1 in PSS&reg;E 36.2.1, in five cases with different inertias and dampings. The tests
 <a href=\"modelica://OpenIPSL.Tests.Renewable.PSSE.UnitTests.WTDTA1.WTDTA1ShaftOscillation\">WTDTA1ShaftOscillation</a> and
-<a href=\"modelica://OpenIPSL.Tests.Renewable.PSSE.UnitTests.WTDTA1.WTDTA1Damping\">WTDTA1Damping</a> run two of them.
+<a href=\"modelica://OpenIPSL.Tests.Renewable.PSSE.UnitTests.WTDTA1.WTDTA1Damping\">WTDTA1Damping</a> run two of them after a fault,
+<a href=\"modelica://OpenIPSL.Tests.Renewable.PSSE.UnitTests.WTDTA1.WTDTA1PowerReference\">WTDTA1PowerReference</a> runs a step of the
+active power reference and
+<a href=\"modelica://OpenIPSL.Tests.Renewable.PSSE.UnitTests.WTDTA1.WTDTA1LoadChange\">WTDTA1LoadChange</a> a change of load.
+The largest difference of the generator speed from PSS&reg;E is 2.5e-4 pu, after the fault.
 </p>
 <p>The modelling of such devices is based, mainly, on the following references:</p>
 <ul>
@@ -219,5 +223,21 @@ The equations were found from the states of WTDTA1 in PSS&reg;E 36.2.1, in five 
 <li>WECC: \"Wind Power Plant Dynamic Modeling Guideline\"
 <a href=\"modelica://OpenIPSL.UsersGuide.References\">[WECCWind]</a>.</li>
 </ul>
+</html>", revisions="<html>
+<table cellspacing=\"1\" cellpadding=\"1\" border=\"1\">
+<tr>
+<td><p>Reference</p></td>
+<td><p>PSS&reg;E 36.2.1</p></td>
+</tr>
+<tr>
+<td><p>Last update</p></td>
+<td><p>2026-12-28</p></td>
+</tr>
+<tr>
+<td><p>Revisions</p></td>
+<td><p>2026-12-28: the torque of the shaft on the generator and the constant aerodynamic torque as in PSS&reg;E, the default
+<code>Dshaft</code> 2 instead of 1, four tests against PSS&reg;E and the verified mark</p></td>
+</tr>
+</table>
 </html>"));
 end WTDTA1;
