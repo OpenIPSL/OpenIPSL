@@ -214,7 +214,7 @@ The equations were found from the states of WTDTA1 in PSS&reg;E 36.2.1, in five 
 <a href=\"modelica://OpenIPSL.Tests.Renewable.PSSE.UnitTests.WTDTA1.WTDTA1PowerReference\">WTDTA1PowerReference</a> runs a step of the
 active power reference and
 <a href=\"modelica://OpenIPSL.Tests.Renewable.PSSE.UnitTests.WTDTA1.WTDTA1LoadChange\">WTDTA1LoadChange</a> a change of load.
-The largest difference of the generator speed from PSS&reg;E is 2.5e-4 pu, after the fault.
+The largest difference of the generator speed from PSS&reg;E is 2.4e-4 pu, after the fault.
 </p>
 <p>The modelling of such devices is based, mainly, on the following references:</p>
 <ul>
