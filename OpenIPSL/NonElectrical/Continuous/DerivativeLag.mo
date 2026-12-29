@@ -50,10 +50,12 @@ Icon(graphics={Text(
 <ul>
 <li>T = 0: the block passes its input through, y = u, whatever K is. This is how the PSS/E models
 that set K = T bypass a wash-out stage with a zero time constant.</li>
-<li>K = 0 with T &gt; 0: the output is zero, y = 0, as the transfer function gives. The internal
-transfer function then runs with a gain of 1, so that its state still has a defined initial
-value, and its output is multiplied by zero. The output is then zero from the start, and
-<code>y_start</code> is not used.</li>
+<li>K = 0 with T &gt; 0: the output is zero, y = 0, as the transfer function gives. A gain smaller in
+magnitude than <code>Modelica.Constants.eps</code> counts as zero, as it did before for the internal
+gain: the true output is then smaller than the gain times the input's rate of change. The internal
+transfer function runs with a gain of 1, so that its state still has a defined initial value, and its
+output is multiplied by zero. <code>y_start</code> then initializes only that internal transfer function:
+the block's output is zero from the start, whatever <code>y_start</code> is.</li>
 </ul>
 </html>"));
 end DerivativeLag;

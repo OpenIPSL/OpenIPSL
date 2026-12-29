@@ -13,6 +13,7 @@ field voltage <code>machine.vf</code>, against <code>PSSTypeII_SMIBPSAT</code>.<
 <h4>Why this test exists</h4>
 <p>It is the library twin of the PSAT 2.1.11 unit test <code>ut_pss_type2_kw0</code>. Until the fix of
 <code>NonElectrical.Continuous.DerivativeLag</code> that added this test (OpenIPSL pull request #564), a gain of zero in that block was replaced
-by one, so this test gave a stabilizer output with the gain 1/<code>Tw</code> where PSAT gives none.</p>
+by one: with <code>Kw = 0</code> the washout became <code>s/(1 + sTw)</code> instead of zero, and its output went on
+through the two lead-lag stages and the limiter, so this test gave a stabilizer output where PSAT gives none.</p>
 </html>"));
 end PSSTypeII_Kw0_SMIBPSAT;

@@ -74,7 +74,7 @@ initial value of the AVR's voltage reference. Two disturbances: the fault of <co
 voltage <code>machine.vf</code> and the terminal voltage <code>machine.v</code>. Compared with PSAT 2.1.11 in
 Dymola, OpenModelica and System Modeler, the largest difference of <code>pss.vs</code> is 3.1e-5 pu and of
 <code>machine.v</code> 4.3e-5 pu, measured as the distance to PSAT's trajectory after allowing a shift of up to
-20 ms in time. The stabilizer stays inside its limits of &plusmn;0.1 pu: its output goes from -0.059 pu to 0.053 pu.</p>
+20 ms in time, on a 10 ms grid, with PSAT integrating at its fixed step of 2 ms. The stabilizer stays inside its limits of &plusmn;0.1 pu: its output goes from -0.059 pu to 0.053 pu.</p>
 <h4>Why this test exists</h4>
 <p>It is the library twin of the PSAT 2.1.11 unit test <code>ut_pss_type2</code>: the same network, operating point,
 machine, regulator, stabilizer and disturbances, so its trajectories can be compared with PSAT's directly. Until this

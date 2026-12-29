@@ -7,8 +7,7 @@ model MNLEX2_KF2_0
       StopTime=10,
       Interval=0.001,
       Tolerance=1e-06,
-      __Dymola_fixedstepsize=0.001,
-      __Dymola_Algorithm="Rkfix2"),
+      __Dymola_Algorithm="Dassl"),
     Documentation(info="<html>
 <p><a href=\"modelica://OpenIPSL.Tests.Controls.PSSE.UEL.MNLEX2\">Tests.Controls.PSSE.UEL.MNLEX2</a> - a GENROU with
 EXAC1 and the minimum excitation limiter MNLEX2 at <code>GEN1</code> of
@@ -21,9 +20,13 @@ rate feedback, once replaced a gain of zero by one: with <code>K_F2 = 0</code> i
 <code>VUEL</code>, and <code>VUEL</code> never reached its limit. The fix and this test are OpenIPSL pull request #564.</p>
 <p>In a PSS/E 36.2 run of its twin (time steps of 0.25 and 0.125 ms) the rate feedback state stays at 0 and
 <code>VUEL</code> sits at its limit <code>MEL_MAX</code> = 18 for 0.178 s after the fault. This test does the same in
-Dymola and OpenModelica. Outside the instants of the fault switching, <code>VUEL</code> is within 8.7e-3 pu of PSS/E at
-PSS/E's own time points, and <code>eXAC1_1.EFD</code> within 8.9e-3 pu, less than the 1.4e-2 pu by which the two PSS/E
-time steps differ.</p>
+Dymola, OpenModelica and System Modeler with Dassl at a tolerance of 1e-6. Against the PSS/E run at 0.25 ms, on
+PSS/E's integration times and leaving out 1.995-2.03 s and 2.695-2.73 s (the fault switching),
+<code>VUEL</code> differs by at most 0.19 pu, on its fall at 2.942 s where it changes by 711 pu/s (0.3 ms in time;
+root mean square 8.3e-3 pu), and <code>eXAC1_1.EFD</code> by at most 5.9e-3 pu. The two PSS/E time steps differ from
+each other by 0.48 pu and 2.7e-2 pu.</p>
+<p>The test uses Dassl, unlike <code>MNLEX2</code>: with that test's fixed step Rkfix2 at 1 ms, Dymola holds
+<code>VUEL</code> at 17.94 pu, just under the limit, for most of the 0.178 s.</p>
 <p>What to plot:</p>
 <ul>
 <li><code>mNLEX2.VUEL</code>, against the limit <code>mNLEX2.MEL_MAX</code>: it reaches 18 shortly after the fault is
