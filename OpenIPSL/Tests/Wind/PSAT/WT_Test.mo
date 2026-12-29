@@ -2,7 +2,6 @@ within OpenIPSL.Tests.Wind.PSAT;
 model WT_Test "Simple system to test the functionality of type-3 wind turbine model from PSAT"
   extends Modelica.Icons.Example;
   OpenIPSL.Electrical.Wind.PSAT.PSAT_Type_3.PSAT_WT dfig_Turbine(
-    V_b=1,
     angle_0=0.00161587015139445,
     P_0=0.016,
     Q_0=-0.002086945,
