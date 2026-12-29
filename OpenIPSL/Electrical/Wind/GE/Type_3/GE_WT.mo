@@ -404,7 +404,8 @@ than <code>pimax</code>, the model stops with a message.
 <td><p>Revisions</p></td>
 <td><p>2026-12-28: the pitch control works in degrees again. The limits of the pitch angle were changed to radians in 2020, but the Cp polynomial, the gains and the rate limit were not, so that the pitch angle stayed within 0.47 degrees and could not limit the power.
 The default of <code>_Ang0</code> is the angle of the power flow again, 0.4212 rad: in 2020 it was divided by 57.3, although it was in radians, and the power started at 1.13 instead of 1.62 pu of <code>SYS_base</code>.
-The reactive power stays at <code>_Q0</code>: the command was in per unit, but was divided by <code>Qbase</code> in var, so that it was zero. It is in var now, and the default of <code>Qbase</code> is <code>GEN_base</code> (before: 50 MVA), the base of the measured reactive power</p></td>
+The reactive power stays at <code>_Q0</code>: the command was in per unit, but was divided by <code>Qbase</code> in var, so that it was zero. It is in var now, and the default of <code>Qbase</code> is <code>GEN_base</code> (before: 50 MVA), the base of the measured reactive power.
+The integrator of the excitation voltage stops at the limits in all tools, see <code>lim_exc_s1</code></p></td>
 </tr>
 <tr>
 <td><p>Author</p></td>

@@ -8,7 +8,9 @@ model lim_exc_s1 "Exciter limiter model for wind machine"
       choice=0,
       choice=1,
       choice=2));
-  Modelica.Blocks.Interfaces.RealInput Efd "Input: Excitation voltage"
+  parameter Types.Time T_aw(min=Modelica.Constants.eps)=0.01
+    "Type 1: beyond a limit the outward rate falls to zero over T_aw times that rate";
+  Modelica.Blocks.Interfaces.RealInput Efd "Type 1: excitation voltage before its limits"
     annotation (Placement(
       transformation(
         extent={{-140.0,40.0},{-100.0,80.0}},
@@ -25,9 +27,9 @@ model lim_exc_s1 "Exciter limiter model for wind machine"
         origin={0.0,0.0},
         extent={{-140.0,-80.0},{-100.0,-40.0}})));
   Modelica.Blocks.Interfaces.RealOutput y
-    "Output: saturated excitation voltage" annotation (Placement(transformation(
+    "Type 1: rate for the integrator; type 2: limited excitation voltage" annotation (Placement(transformation(
           extent={{100,-10},{120,10}})));
-  Modelica.Blocks.Interfaces.RealInput Vref "Reference Voltage " annotation (
+  Modelica.Blocks.Interfaces.RealInput Vref "Type 1: rate of the excitation voltage; type 2: excitation voltage before its limits" annotation (
       Placement(
       transformation(
         origin={0.0,-58.0},
@@ -38,11 +40,8 @@ model lim_exc_s1 "Exciter limiter model for wind machine"
 equation
   
   if typpe == 1 then  
-    if (Efd >= Vt + xiqmax and Vref >= 0) or (Efd <= Vt + xiqmin and Vref <= 0) then
-      y = 0 "First check out of limits. if so, set to 0. otherwise, pass through the voltage reference";
-    else
-      y = Vref;
-    end if;
+    y = min(max(Vref, min(0, Vref + (Vt + xiqmin - Efd)/T_aw)), max(0, Vref + (Vt + xiqmax - Efd)/T_aw))
+      "Passes the rate Vref; beyond a limit its outward part falls to zero";
   elseif typpe == 2 then
     if Vref >= Vt + xiqmax then
       y = Vt + xiqmax;
@@ -66,9 +65,17 @@ equation
           fontName="Arial")}),
     Documentation(info="<html>
 <p>
-Block has two continuous Real input vectors u1 and u2 and one
-continuous Real output vector y.
-All vectors have the same number of elements.
+Limits of the excitation voltage, <code>Vt + xiqmin</code> to <code>Vt + xiqmax</code>, in two parts:
+</p>
+<ul>
+<li><code>typpe = 1</code>, before the integrator: passes the rate <code>Vref</code>, but holds the integrator when its output
+<code>Efd</code> is beyond a limit and the rate points outwards. The rate falls to zero over <code>T_aw</code> times the rate, so
+that no comparison with the limit decides. A rate that points inwards passes at once.</li>
+<li><code>typpe = 2</code>, after the integrator: limits the excitation voltage <code>Vref</code>.</li>
+</ul>
+<p>
+2026-12-28: type 1 takes the voltage before the limits. It took the limited voltage before and compared it for equality with the
+limit. OpenModelica did not find them equal, and the integrator ran on during a fault.
 </p>
 </html>"));
 end lim_exc_s1;
