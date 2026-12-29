@@ -87,6 +87,8 @@ output enters the exciter's voltage error (<code>VOTHSG</code>). The fault of <c
 <code>FAULT</code> from 2 s to 2.15 s drives the stabilizer to both limits (<code>LIMIT = 0.05</code> pu) for about
 1 s in all, so that the washouts, the lead-lag and the limit without windup are all exercised. <code>T_2</code> is
 not zero, so the test also shows that it has no effect, as in PSS/E 36.2.1.</p>
+<p>Simulate it for 10 s and plot <code>sTABNI.VOTHSG</code> against the stabilizer output <code>VOTHSG</code> of the
+machine at bus <code>GEN1</code> in PSS/E, and <code>gENROE.SPEED</code> against its <code>SPEED</code>.</p>
 <h4>Why this test exists</h4>
 <p>Until OpenIPSL/OpenIPSL#245 named it, no example or test used <code>STABNI</code>. With the same data, PSS/E
 36.2.1 and this test give the stabilizer output <code>VOTHSG</code> within 1e-4 pu (rms over 10 s), less than

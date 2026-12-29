@@ -99,6 +99,12 @@ leaves the limit as soon as the lag's input turns back.</li>
 <td><p>2026-12-28</p></td>
 </tr>
 <tr>
+<td><p>Revisions</p></td>
+<td><p>2026-12-28: as PSS/E 36.2.1, the input low-pass filter with <code>T_2</code> is out of the signal path, and the
+output lag is limited without windup; before, the input was filtered and the lag's output was clipped after it.
+Verified against PSS/E 36.2.1.</p></td>
+</tr>
+<tr>
 <td><p>Author</p></td>
 <td><p><a href=\"https://github.com/tinrabuzin\">@tinrabuzin</a></p></td>
 </tr>
