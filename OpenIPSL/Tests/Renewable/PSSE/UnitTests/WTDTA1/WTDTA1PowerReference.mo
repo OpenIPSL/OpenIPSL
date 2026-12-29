@@ -159,7 +159,7 @@ and falls back at 5 s. REGCA1, REECA1 and WTDTA1 are connected here as in
 </p>
 <p>
 The torque of the turbine stays, so both speeds fall while the reference is up, and the oscillation of the shaft lies on top. The largest
-difference of the generator speed from PSS/E 36.2.1 is 8.5e-5 pu, with <code>DAMP = 2</code> 3.9e-5 pu. With the equations of WTDTA1 before
+difference of the generator speed from PSS/E 36.2.1 is 5.6e-5 pu, with <code>DAMP = 2</code> 3.4e-5 pu. With the equations of WTDTA1 before
 the correction of its torques it was 7.7e-3 pu. In PSS/E the event is a step of the power reference of the renewable machine, with the data of the
 unit test <code>ut_wtdta1</code>.
 </p>
