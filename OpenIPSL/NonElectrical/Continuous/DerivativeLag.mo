@@ -52,7 +52,8 @@ Icon(graphics={Text(
 that set K = T bypass a wash-out stage with a zero time constant.</li>
 <li>K = 0 with T &gt; 0: the output is zero, y = 0, as the transfer function gives. The internal
 transfer function then runs with a gain of 1, so that its state still has a defined initial
-value, and its output is multiplied by zero.</li>
+value, and its output is multiplied by zero. The output is then zero from the start, and
+<code>y_start</code> is not used.</li>
 </ul>
 </html>"));
 end DerivativeLag;
