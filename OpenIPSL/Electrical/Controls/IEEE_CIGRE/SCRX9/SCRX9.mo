@@ -144,10 +144,10 @@ Verr = V_REF - ECOMP + VOTHSG + VUEL + VOEL     (VRef = V_REF - VR0/K = ECOMP0, 
 is the error signal of the native model, the reference keeps the native value <code>V_REF</code>, and the first step
 at time zero returns <code>EFD = Efd0</code>. Two differences remain, both inside the vendor code: the DLL adds
 <code>VOEL</code> (the PSS/E convention, VS = VOTHSG + VUEL + VOEL) where <code>PSSE.ES.SCRX</code> subtracts it, and with
-<code>r_cr_fd &gt; 0</code> and a negative field current the DLL uses the crowbar voltage where the native negative
-current logic, like PSS/E, uses the larger of the crowbar voltage and the regulator output. With
-<code>r_cr_fd = 0</code> both keep the regulator output (the DLL also declares the range [0.001, 100] for
-<code>r_cr_fd</code>, and the adapter warns about 0). If <code>OControl0</code> lies outside [EMin, EMax] the DLL clips it and prints a warning; the
+a negative field current the DLL uses the crowbar voltage when <code>r_cr_fd &gt; 1e-8</code>, where the native negative
+current logic, like PSS/E, uses the larger of the crowbar voltage and the regulator output for every
+<code>r_cr_fd &gt; 0</code>. With <code>r_cr_fd = 0</code> both keep the regulator output (the DLL declares the range
+[0.001, 100] for <code>r_cr_fd</code>, and the adapter warns about a value outside it). If <code>OControl0</code> lies outside [EMin, EMax] the DLL clips it and prints a warning; the
 initial state is then not a steady state, as in the native model.
 </p>
 <h4>Fixed-step contract</h4>
