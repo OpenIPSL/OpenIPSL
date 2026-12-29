@@ -11,7 +11,7 @@ model Electrical_Control "Type 3 wind machine electrical control"
   parameter Types.PerUnit xiqmax=1;
   parameter Types.PerUnit xiqmin=1;
   Modelica.Blocks.Interfaces.RealInput Qgen
-    "Reactive Power produced by the Generator, in per unit of Qbase" annotation (Placement(
+    "Reactive power produced by the generator, in per unit of the generator base" annotation (Placement(
       transformation(
         extent={{-102.0,54.0},{-62.0,94.0}},
         origin={-148.0,42.372}),

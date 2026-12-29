@@ -8,8 +8,8 @@ model lim_exc_s1 "Exciter limiter model for wind machine"
       choice=0,
       choice=1,
       choice=2));
-  parameter Types.Time T_aw(min=Modelica.Constants.eps)=0.01
-    "Type 1: beyond a limit the outward rate falls to zero over T_aw times that rate";
+  parameter Types.PerUnit dEfd(min=Modelica.Constants.eps)=1e-3
+    "Type 1: beyond a limit the outward rate falls to zero over this range of the excitation voltage";
   Modelica.Blocks.Interfaces.RealInput Efd "Type 1: excitation voltage before its limits"
     annotation (Placement(
       transformation(
@@ -40,7 +40,7 @@ model lim_exc_s1 "Exciter limiter model for wind machine"
 equation
   
   if typpe == 1 then  
-    y = min(max(Vref, min(0, Vref + (Vt + xiqmin - Efd)/T_aw)), max(0, Vref + (Vt + xiqmax - Efd)/T_aw))
+    y = max(Vref, 0)*min(1, max(0, 1 + (Vt + xiqmax - Efd)/dEfd)) + min(Vref, 0)*min(1, max(0, 1 + (Efd - Vt - xiqmin)/dEfd))
       "Passes the rate Vref; beyond a limit its outward part falls to zero";
   elseif typpe == 2 then
     if Vref >= Vt + xiqmax then
@@ -69,8 +69,8 @@ Limits of the excitation voltage, <code>Vt + xiqmin</code> to <code>Vt + xiqmax<
 </p>
 <ul>
 <li><code>typpe = 1</code>, before the integrator: passes the rate <code>Vref</code>, but holds the integrator when its output
-<code>Efd</code> is beyond a limit and the rate points outwards. The rate falls to zero over <code>T_aw</code> times the rate, so
-that no comparison with the limit decides. A rate that points inwards passes at once.</li>
+<code>Efd</code> is beyond a limit and the rate points outwards. The rate falls to zero over the range <code>dEfd</code>
+beyond the limit, so that no comparison with the limit decides. A rate that points inwards passes at once.</li>
 <li><code>typpe = 2</code>, after the integrator: limits the excitation voltage <code>Vref</code>.</li>
 </ul>
 <p>
