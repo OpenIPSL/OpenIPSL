@@ -24,5 +24,12 @@ equation
         Text(
           extent={{-100,-60},{100,-100}},
           textColor={238,46,47},
-          textString="div0protect")}));
+          textString="div0protect")}),
+    Documentation(info="<html>
+<p>The output is <code>y = u1/u2</code>, computed with
+<a href=\"modelica://OpenIPSL.NonElectrical.Functions.div0protect\">div0protect</a>, so that it never divides by
+zero: a divisor <code>u2</code> whose magnitude is below <code>Modelica.Constants.small</code> is replaced by that
+constant with the sign of <code>u2</code>, and <code>u2 = 0</code> counts as positive. Every other divisor, negative
+ones included, gives <code>u1/u2</code>.</p>
+</html>"));
 end Div0block;

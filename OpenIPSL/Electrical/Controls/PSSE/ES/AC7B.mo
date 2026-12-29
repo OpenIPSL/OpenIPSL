@@ -310,8 +310,8 @@ equation
 <code>rectifierCommutationVoltageDrop</code>, and the upper limit <code>(VFE_MAX - K_D*XADIFD)/(K_E + SE(VE))</code>
 of the exciter voltage <code>VE</code>, in <code>division</code> and in the initial equation of <code>max_lim0</code>.
 A <code>VE</code> of 0 makes the first divisor 0, and the second as well when <code>K_E = 0</code>. Dymola 2026x
-reported the first at the start of CampusA's <code>GUnitTest.CTG2</code> and recovered. With a positive divisor the
-result is the same as before.</p>
+reported the first at the start of CampusA's <code>GUnitTest.CTG2</code> and recovered. A divisor other than 0 gives
+the same result as before.</p>
 <p>2026-12-12: three start values no longer come from parameters that are computed at initialization.
 The output <code>y</code> of <code>TransducerDelay</code> starts from 1 pu (before: <code>ECOMP0</code>),
 <code>EFD</code> of <code>rotatingExciterWithDemagnetizationVarLim</code> from
@@ -331,8 +331,9 @@ solver, and these three change no equation: at t = 0 the output of <code>Transdu
 <code>ECOMP</code>, the integrator of the exciter is still set to <code>VE0</code> within its limits, and
 <code>outMax</code> is still computed from <code>VFE_MAX</code>. The solution of the model stays the same, but a tool
 can reach it along another path, so its results can still differ by its numerical error: with both changes, in the
-simulated models that use <code>AC7B</code> the field voltage moved by at most 1.0e-4 pu (OpenModelica 1.27.1, DASSL
-at a tolerance of 1e-6, CampusA's <code>GUnitTest.CTG2</code>). The exception is OpenModelica's
+simulated models that use <code>AC7B</code> the field voltage moved by at most 1.5e-4 pu (OpenModelica 1.27.1, DASSL
+at a tolerance of 1e-6, the unit <code>CTB</code> of <code>CampusA.CampusGridA</code>) and in Dymola 2026x by at most
+1.5e-11 pu. The exception is OpenModelica's
 <code>GUnitTest.STG2</code>: after the fault its field voltage now settles at 1.48 pu, as in Dymola and as
 OpenModelica's own run of the earlier version does at tolerances of 1e-5 and 1e-7, where at 1e-6 it stayed at
 2.80 pu.</p></td>
