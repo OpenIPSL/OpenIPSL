@@ -33,7 +33,7 @@ equation
   connect(fieldCurrent.y, noCrowbar.XadIfd)
     annotation (Line(points={{-59,-69},{-20,-69},{-20,66},{-3,66}}, color={0,0,127}));
   assert(abs(noCrowbar.Efd + 10) < 1e-6, "Without a crowbar, Efd is not the regulator voltage");
-  assert(abs(nearZeroRatio.Efd) < 1e-6, "With a crowbar ratio near zero, Efd is not the crowbar voltage");
+  assert(abs(nearZeroRatio.Efd - 1e-18) < 1e-24, "With a crowbar ratio near zero, Efd is not the crowbar voltage");
   assert(abs(crowbar.Efd - 10) < 1e-6, "With a crowbar, Efd is not the crowbar voltage");
   assert(abs(highRegulatorVoltage.Efd - 15) < 1e-6, "With a crowbar and a higher regulator voltage, Efd is not the regulator voltage");
   annotation (

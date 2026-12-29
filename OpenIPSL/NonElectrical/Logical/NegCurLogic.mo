@@ -51,6 +51,6 @@ current can then stay at zero while <code>Efd</code> switches between the two vo
 </html>", revisions="<html>
 <p>2026-12-28: the field voltage with negative field current as in PSS/E 36.2.1. Before, <code>Efd</code> was the crowbar
 voltage as long as the field current was negative, also when it was below <code>Vd</code>, and zero for
-<code>RC_rfd = 0</code>.</p>
+<code>abs(RC_rfd) &lt; Modelica.Constants.eps</code>, so also for <code>RC_rfd = 0</code>.</p>
 </html>"));
 end NegCurLogic;
