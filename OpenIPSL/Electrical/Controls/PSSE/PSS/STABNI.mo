@@ -1,6 +1,5 @@
 within OpenIPSL.Electrical.Controls.PSSE.PSS;
 model STABNI "STABNI - Power Sensitive Stabilizer Model Type NI (NVE) [PSSE-MODELS]"
-  extends Icons.VerifiedModel;
   parameter Types.PerUnit K=1 "Stabilizer gain. It must be equal to or greater than 0";
   parameter Types.Time T_1=1 "Lead time constant of the lead-lag. It must be greater than 0";
   parameter Types.Time T_2=1 "Time constant of the input low-pass filter, not used: PSS/E 36.2.1 does not apply it either (see the Documentation). It must be equal to or greater than 0";
@@ -86,7 +85,7 @@ the same to the last digit for <code>T_2 = 0.05</code> s and 0.2 s. The model fe
 at the limit, and leaves it when the lag's input crosses back inside the limit
 (<a href=\"modelica://OpenIPSL.NonElectrical.Continuous.LagLimWindupGuard\">LagLimWindupGuard</a>).</li>
 </ul>
-<p>Verified against PSS/E 36.2.1 with
+<p>Compared with PSS/E 36.2.1 in
 <a href=\"modelica://OpenIPSL.Tests.Controls.PSSE.PSS.STABNI\">Tests.Controls.PSSE.PSS.STABNI</a> and
 <a href=\"modelica://OpenIPSL.Tests.Controls.PSSE.PSS.STABNIMachineBase\">Tests.Controls.PSSE.PSS.STABNIMachineBase</a>:
 with the data of these two tests, and with the fault applied and cleared at the same instants in both,
@@ -107,7 +106,7 @@ the output leaves or reaches its limit, and there it depends on PSS/E's time ste
 <td><p>Revisions</p></td>
 <td><p>2026-12-28: as PSS/E 36.2.1, the input low-pass filter with <code>T_2</code> is out of the signal path, and the
 output lag is limited without windup; before, the input was filtered and the lag's output was clipped after it.
-Verified against PSS/E 36.2.1.</p></td>
+Compared with PSS/E 36.2.1.</p></td>
 </tr>
 <tr>
 <td><p>Author</p></td>
