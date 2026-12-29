@@ -10,6 +10,8 @@ model ST5B "ST5B Excitation System [IEEE2005]"
   parameter Types.PerUnit V_RMAX=10 "Maximum regulator output";
   parameter Types.PerUnit V_RMIN=-10 "Minimum regulator output";
   parameter Types.Time T_1=0.58 "Thyristor bridge firing control equivalent time constant";
+  parameter Types.Time T_aw=1e-4 "Time constant with which the lag at the regulator output settles on its limits, at most T_1 is used (explicit solver with a fixed step longer than the default: twice the step, and a step not longer than T_1)"
+    annotation (Dialog(tab="Advanced"));
   parameter Types.PerUnit K_C=0.3 "Rectifier loading factor proportional to commutating reactance";
   parameter Types.Time T_UC1=1 "UEL regulator numerator (lead) time constant (first block)";
   parameter Types.Time T_UB1=1 "UEL regulator denominator (lag) time constant (first block)";
@@ -89,6 +91,7 @@ model ST5B "ST5B Excitation System [IEEE2005]"
     annotation (Placement(transformation(extent={{50,-100},{70,-80}})));
   NonElectrical.Continuous.SimpleLagLimVar simpleLagLimVar(
     K=1,
+    T_aw=T_aw,
     T=T_1,
     y_start=Efd0)
     annotation (Placement(transformation(extent={{174,-10},{194,10}})));

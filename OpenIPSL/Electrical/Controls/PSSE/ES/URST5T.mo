@@ -10,6 +10,8 @@ model URST5T "IEEE Proposed Type ST5B Excitation System [IEEE2005]"
   parameter Real V_RMAX=10 "Maximum regulator output";
   parameter Real V_RMIN=-10 "Minimum regulator output";
   parameter Real T_1=0.58 "Thyristor bridge firing control equivalent time constant";
+  parameter Types.Time T_aw=1e-4 "Time constant with which the lag at the regulator output settles on its limits, at most T_1 is used (explicit solver with a fixed step longer than the default: twice the step, and a step not longer than T_1)"
+    annotation (Dialog(tab="Advanced"));
   parameter Real K_C=0.3 "Rectifier loading factor proportional to commutating reactance";
   Modelica.Blocks.Math.Add VERR1 annotation (Placement(transformation(
         extent={{-10,-10},{10,10}},
@@ -55,6 +57,7 @@ model URST5T "IEEE Proposed Type ST5B Excitation System [IEEE2005]"
         origin={150,90})));
   NonElectrical.Continuous.SimpleLagLimVar simpleLagLimVar(
     K=1,
+    T_aw=T_aw,
     T=T_1,
     y_start=VR0)
     annotation (Placement(transformation(extent={{130,-10},{150,10}})));

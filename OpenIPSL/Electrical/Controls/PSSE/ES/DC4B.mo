@@ -13,6 +13,8 @@ model DC4B "DC4B Excitation System [IEEE2005]"
   parameter Types.PerUnit V_RMIN=-7 "Minimum regulator output";
   parameter Types.PerUnit K_A=10.8 "Voltage regulator gain";
   parameter Types.Time T_A=0.01 "Voltage regulator time constant (sec)";
+  parameter Types.Time T_aw=1e-4 "Time constant with which the lag at the regulator output settles on its limits, at most T_A is used (explicit solver with a fixed step longer than the default: twice the step, and a step not longer than T_A)"
+    annotation (Dialog(tab="Advanced"));
   parameter Types.PerUnit K_E=1 "Exciter field proportional constant";
   parameter Types.Time T_E=0.8 "Exciter field time constant";
   parameter Types.PerUnit K_F=0.03 "Rate feedback excitation system stabilizer gain";
@@ -97,6 +99,7 @@ model DC4B "DC4B Excitation System [IEEE2005]"
         origin={-110,-70})));
   NonElectrical.Continuous.SimpleLagLimVar simpleLagLimVar(
     K=K_A,
+    T_aw=T_aw,
     T=T_A,
     y_start=VR0)
     annotation (Placement(transformation(extent={{76,52},{96,72}})));
