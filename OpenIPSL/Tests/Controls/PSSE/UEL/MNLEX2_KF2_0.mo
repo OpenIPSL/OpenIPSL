@@ -18,7 +18,7 @@ limiter output is the limited lag of its input alone.</p>
 <p>The test exists because
 <a href=\"modelica://OpenIPSL.NonElectrical.Continuous.DerivativeLag\">DerivativeLag</a>, which MNLEX2 uses for the
 rate feedback, once replaced a gain of zero by one: with <code>K_F2 = 0</code> it fed back <code>s/(1 + sT_F2)</code> of
-<code>VUEL</code>, and <code>VUEL</code> never reached its limit.</p>
+<code>VUEL</code>, and <code>VUEL</code> never reached its limit. The fix and this test are OpenIPSL pull request #564.</p>
 <p>In a PSS/E 36.2 run of its twin (time steps of 0.25 and 0.125 ms) the rate feedback state stays at 0 and
 <code>VUEL</code> sits at its limit <code>MEL_MAX</code> = 18 for 0.178 s after the fault. This test does the same in
 Dymola and OpenModelica. Outside the instants of the fault switching, <code>VUEL</code> is within 8.7e-3 pu of PSS/E at

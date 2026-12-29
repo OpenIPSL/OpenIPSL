@@ -78,6 +78,6 @@ Dymola, OpenModelica and System Modeler, the largest difference of <code>pss.vs<
 <h4>Why this test exists</h4>
 <p>It is the library twin of the PSAT 2.1.11 unit test <code>ut_pss_type2</code>: the same network, operating point,
 machine, regulator, stabilizer and disturbances, so its trajectories can be compared with PSAT's directly. Until this
-test, <code>PSSTypeII</code> had no test in the library.</p>
+test, <code>PSSTypeII</code> had no test in the library. It was added in OpenIPSL pull request #564.</p>
 </html>"));
 end PSSTypeII_SMIBPSAT;
