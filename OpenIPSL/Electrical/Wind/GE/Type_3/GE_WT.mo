@@ -3,7 +3,7 @@ model GE_WT "Type 3 wind turbine machine from GE"
   import Modelica.Constants.pi;
   import Modelica.Constants.eps;
   parameter Types.PerUnit _V0=1.03 "Terminal Voltage from Power Flow";
-  parameter Types.Angle _Ang0=0.00735136412 "Terminal Angle from Power Flow";
+  parameter Types.Angle _Ang0=0.421202138172605 "Terminal Angle from Power Flow";
   parameter Types.ActivePower _P0=162000000 "Active Power from Power Flow";
   parameter Types.ReactivePower _Q0=-37049223.1185345 "Reactive Power from Power Flow";
   parameter Types.ApparentPower GEN_base=180000000 "Base Power from the Electrical Generator";
@@ -402,7 +402,8 @@ than <code>pimax</code>, the model stops with a message.
 </tr>
 <tr>
 <td><p>Revisions</p></td>
-<td><p>2026-12-28: the pitch control works in degrees again. The limits of the pitch angle were changed to radians in 2020, but the Cp polynomial, the gains and the rate limit were not, so that the pitch angle stayed within 0.47 degrees and could not limit the power</p></td>
+<td><p>2026-12-28: the pitch control works in degrees again. The limits of the pitch angle were changed to radians in 2020, but the Cp polynomial, the gains and the rate limit were not, so that the pitch angle stayed within 0.47 degrees and could not limit the power.
+The default of <code>_Ang0</code> is the angle of the power flow again, 0.4212 rad: in 2020 it was divided by 57.3, although it was in radians, and the power started at 1.13 instead of 1.62 pu of <code>SYS_base</code></p></td>
 </tr>
 <tr>
 <td><p>Author</p></td>
