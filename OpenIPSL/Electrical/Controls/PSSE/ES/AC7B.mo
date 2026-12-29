@@ -82,7 +82,7 @@ reactances";
     S_EE_2=S_EE_2,
     Efd0=VE0,
     K_D=K_D,
-    EFD(start=Efd0),
+    EFD(start=invFEX(K_C=K_C, Efd0=Efd0, Ifd0=Efd0)),
     outMax(start=VFE_MAX))
              annotation (Placement(transformation(extent={{52,-50},{82,-20}})));
   Modelica.Blocks.Sources.Constant lowLim(k=VE_MIN)
@@ -307,9 +307,12 @@ equation
 <td><p>Revisions</p></td>
 <td><p>2026-12-12: three start values no longer come from parameters that are computed at initialization.
 The output <code>y</code> of <code>TransducerDelay</code> starts from 1 pu (before: <code>ECOMP0</code>),
-<code>EFD</code> of <code>rotatingExciterWithDemagnetizationVarLim</code> from the initial field voltage
-<code>Efd0</code> (before: <code>VE0</code>) and its <code>outMax</code> from the parameter
-<code>VFE_MAX</code> (before: <code>max_lim0</code>).
+<code>EFD</code> of <code>rotatingExciterWithDemagnetizationVarLim</code> from
+<code>invFEX(K_C, Efd0, Efd0)</code> (before: <code>VE0</code>), the value of <code>VE0</code> with the field current
+of the steady state, which equals the initial field voltage <code>Efd0</code>, and its <code>outMax</code> from the
+parameter <code>VFE_MAX</code> (before: <code>max_lim0</code>). <code>Efd0</code> itself is no start value for
+<code>EFD</code>: with <code>K_C</code> above 1 it puts the input of <code>FEX</code> above 1, where
+<code>FEX</code> is 0 and flat, and Modelon Impact does not initialize a test with <code>K_C = 1.1</code> from it.
 <code>ECOMP0</code>, <code>VE0</code> and <code>max_lim0</code> are computed from the terminal voltage and the field
 current at t = 0, so they are solved in the same nonlinear block of initial equations as the network, the machine
 and these three variables, and Wolfram System Modeler 15.0 refuses a start value computed in the block of the
