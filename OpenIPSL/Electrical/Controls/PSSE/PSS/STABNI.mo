@@ -89,8 +89,9 @@ at the limit, and leaves it when the lag's input crosses back inside the limit
 <p>Verified against PSS/E 36.2.1 with
 <a href=\"modelica://OpenIPSL.Tests.Controls.PSSE.PSS.STABNI\">Tests.Controls.PSSE.PSS.STABNI</a> and
 <a href=\"modelica://OpenIPSL.Tests.Controls.PSSE.PSS.STABNIMachineBase\">Tests.Controls.PSSE.PSS.STABNIMachineBase</a>:
-with the data of these two tests, <code>VOTHSG</code> differs from PSS/E's by less than PSS/E's own runs at time
-steps of 0.25 ms and 0.125 ms differ from each other (rms over 10 s). With faster data (a large <code>K</code>, a small <code>T_0</code>) the difference grows at the instants when
+with the data of these two tests, and with the fault applied and cleared at the same instants in both,
+<code>VOTHSG</code> differs from PSS/E's by less than 1e-5 pu (rms over 10 s). PSS/E's own runs at time steps of
+0.25 ms and 0.125 ms differ from each other by 6e-6 and 1.6e-5 pu. With faster data (a large <code>K</code>, a small <code>T_0</code>) the difference grows at the instants when
 the output leaves or reaches its limit, and there it depends on PSS/E's time step.</p>
 </html>",
       revisions="<html>

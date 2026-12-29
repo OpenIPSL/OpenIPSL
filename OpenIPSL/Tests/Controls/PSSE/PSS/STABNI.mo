@@ -93,7 +93,8 @@ not use it.</p>
 machine at bus <code>GEN1</code> in PSS/E, and <code>gENROE.SPEED</code> against its <code>SPEED</code>.</p>
 <h4>Why this test exists</h4>
 <p>Until OpenIPSL/OpenIPSL#245 named it, no example or test used <code>STABNI</code>. With the same data, PSS/E
-36.2.1 and this test give the stabilizer output <code>VOTHSG</code> within 1e-4 pu (rms over 10 s), less than
-the difference between PSS/E's own runs at time steps of 0.25 ms and 0.125 ms.</p>
+36.2.1 and this test give the stabilizer output <code>VOTHSG</code> within 1e-5 pu (rms over 10 s) when PSS/E
+applies and clears the fault at exactly 2 s and 2.15 s. At a time step of 0.25 ms, PSS/E can apply an event one
+step later than requested, which alone changes <code>VOTHSG</code> by about 5e-5 pu.</p>
 </html>"));
 end STABNI;
