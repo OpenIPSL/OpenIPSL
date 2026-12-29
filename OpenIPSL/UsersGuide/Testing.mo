@@ -24,11 +24,11 @@ The entire result verification procedure is done using <a href=\"https://github.
 <p>A model of the library that implements a PSAT model is verified against PSAT 2.1.11 in the same way, with PSAT as
 the reference. It is run in unit tests on a single-machine infinite-bus network, the network of
 <a href=\"modelica://OpenIPSL.Tests.BaseClasses.SMIBPSAT\">Tests.BaseClasses.SMIBPSAT</a> or a variant of it, with the same data in
-PSAT and in the Modelica tools: a fault and then a line opened and closed again in one run, and, for most models,
+PSAT and in the Modelica tools: typically a fault and then a line opened and closed again in one run (a few tests have other disturbances), and, for most models,
 steps of an input or a reference (field voltage, mechanical power, voltage or speed reference, or the load), each in
-its own run. The model is verified when it starts at rest and every compared signal (bus voltages and angles, rotor
-speeds, and the outputs of the controllers and FACTS devices) stays within the tolerance of the PSAT reference, after
-allowing 20 ms in time and except for at most 0.5 % of its samples, in Dymola, OpenModelica and System Modeler.
+its own run. The model is verified when it starts at rest and every compared signal (bus voltages and angles, the rotor
+speeds where the network has machines, and the outputs of the controllers and FACTS devices) stays within the tolerance of the PSAT reference, after
+allowing 20 ms in time and except for at most 0.5 % of its samples, or two where that is more, a sample missing from a result counting as one outside, in Dymola, OpenModelica and System Modeler.
 Models verified against PSAT have a teal dashed line
 around them (<a href=\"modelica://OpenIPSL.Icons.VerifiedModelPSAT\">Icons.VerifiedModelPSAT</a>); the colour says
 which tool a model was compared with. Each such model has a test in <code>OpenIPSL.Tests</code>, and its

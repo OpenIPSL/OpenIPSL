@@ -90,7 +90,7 @@ the default; the TCSC's documentation compares the limiters.</p>
 <ul>
 <li><code>tcsc.X1.state</code> here and <code>tcsc.lagLimWindupGuard.state</code> in the pair, against the limits
 (&plusmn;0.05 pu): this is where the two differ.</li>
-<li><code>tcsc.x1</code> and <code>tcsc.pkm</code>: the same in both tests to within 1.9e-5 pu in Dymola (both limiters' limits are events).</li>
+<li><code>tcsc.x1</code> and <code>tcsc.pkm</code>: the same in both tests to within 4e-5 pu in Dymola and 8e-5 pu in OpenModelica, with 500 output intervals (both limiters' limits are events).</li>
 <li>The number of state events in the simulation log.</li>
 </ul>
 <p>The network, the machine, the load and the TCSC are those of the PSAT 2.1.11 unit test <code>facts_tcsc</code>,
