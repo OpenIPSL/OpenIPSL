@@ -23,7 +23,7 @@ model RectifierCommutationVoltageDrop "Base model for excitation system with com
   Modelica.Blocks.Math.Product product1 annotation (Placement(transformation(
         extent={{-10,-10},{10,10}},
         origin={70,0})));
-  Modelica.Blocks.Math.Division division
+  NonElectrical.Nonlinear.Div0block division
     annotation (Placement(transformation(extent={{-40,-10},{-20,10}})));
 equation
   connect(V_EX, division.u2) annotation (Line(points={{-120,0},{-80,0},{-80,-6},
