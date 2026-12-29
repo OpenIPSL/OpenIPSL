@@ -39,9 +39,12 @@ turns each jump into a spurious frequency spike of about 1/(fn&middot;Tft) pu. &
 small: it would wrap only for a frequency deviation above 1/(2fn&middot;Tft) pu.</p>
 <p>Both filters start at rest, as in PSAT: the initial equations <code>der(x) = 0</code> and
 <code>der(phi) = 0</code> give <code>x = -v/Tfv</code> and <code>deltaw = 0</code> at the power flow.
-Without them each tool chose which states to start at their start values, and a tool that left <code>phi</code>
-free had, with <code>Kpf = Kqf = 0</code>, nothing that determined <code>deltaw</code>: it could start the load off
-the power flow, or not at all.</p>
+Without them each tool chose which states to start at their start values. With <code>Kpf = Kqf = 0</code>,
+<code>phi</code> enters neither <code>P</code> nor <code>Q</code>, so a tool that left it free had nothing that
+determined <code>deltaw</code>: the initialisation could fail, or start <code>deltaw</code> away from zero while the
+load's power stayed at the power flow. <code>der(phi) = 0</code> is the equation that removes this;
+<code>der(x) = 0</code> states that the voltage filter starts at rest instead of leaving it to the start value of
+<code>x</code>.</p>
 </html>", revisions="<html>
 <table cellspacing=\"1\" cellpadding=\"1\" border=\"1\">
 <tr>
