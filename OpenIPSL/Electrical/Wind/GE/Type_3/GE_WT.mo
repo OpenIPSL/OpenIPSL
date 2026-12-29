@@ -9,7 +9,7 @@ model GE_WT "Type 3 wind turbine machine from GE"
   parameter Types.ApparentPower GEN_base=180000000 "Base Power from the Electrical Generator";
   parameter Types.ApparentPower WT_base=162000000 "Base Power from the Turbine";
   parameter Types.ApparentPower SYS_base=100000000 "Base Power from the power system";
-  parameter Types.ApparentPower Qbase=50000000 "Base reactive power";
+  parameter Types.ApparentPower Qbase=GEN_base "Base of the reactive power command; the measured power and its limits are on GEN_base";
   parameter Types.Frequency freq=60 "Steady state Frequency of the power system";
   parameter Integer poles=3 "Number of pole pairs";
   parameter Types.Time Tp=0.3 "Time Constant Pitch command";
@@ -238,7 +238,7 @@ protected
        + " degrees gives the mechanical power of " + String(pmech) + " pu at the wind speed of " + String(Vw) + " m/s");
   end get_theta;
 
-  Modelica.Blocks.Sources.Constant const(k=qgen) annotation (Placement(transformation(
+  Modelica.Blocks.Sources.Constant const(k=_Q0) annotation (Placement(transformation(
         origin={-44.2929,70.7071},
         extent={{-4.2929,-4.2929},{4.2929,4.2929}})));
   parameter Types.PerUnit Lpp=Xpp;
@@ -403,7 +403,8 @@ than <code>pimax</code>, the model stops with a message.
 <tr>
 <td><p>Revisions</p></td>
 <td><p>2026-12-28: the pitch control works in degrees again. The limits of the pitch angle were changed to radians in 2020, but the Cp polynomial, the gains and the rate limit were not, so that the pitch angle stayed within 0.47 degrees and could not limit the power.
-The default of <code>_Ang0</code> is the angle of the power flow again, 0.4212 rad: in 2020 it was divided by 57.3, although it was in radians, and the power started at 1.13 instead of 1.62 pu of <code>SYS_base</code></p></td>
+The default of <code>_Ang0</code> is the angle of the power flow again, 0.4212 rad: in 2020 it was divided by 57.3, although it was in radians, and the power started at 1.13 instead of 1.62 pu of <code>SYS_base</code>.
+The reactive power stays at <code>_Q0</code>: the command was in per unit, but was divided by <code>Qbase</code> in var, so that it was zero. It is in var now, and the default of <code>Qbase</code> is <code>GEN_base</code> (before: 50 MVA), the base of the measured reactive power</p></td>
 </tr>
 <tr>
 <td><p>Author</p></td>

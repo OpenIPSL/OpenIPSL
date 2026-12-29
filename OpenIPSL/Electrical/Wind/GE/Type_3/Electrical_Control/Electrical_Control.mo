@@ -4,21 +4,21 @@ model Electrical_Control "Type 3 wind machine electrical control"
   parameter Types.PerUnit qmax=1 "Maximum Q output from reactive power capability";
   parameter Types.PerUnit qmin=0 "Minimum Q output from reactive power capability";
   parameter Real KQi=1;
-  parameter Real Qbase=50000000 "Reactive power base for droop";
+  parameter Types.ApparentPower Qbase=50000000 "Base of the reactive power command Qord";
   parameter Types.PerUnit ex_x0_0=1 "Initial integrator value for delta Q";
   parameter Types.PerUnit ex_x1_0=1 "Initial integrator value for exciter";
   parameter Real KVi=1;
   parameter Types.PerUnit xiqmax=1;
   parameter Types.PerUnit xiqmin=1;
   Modelica.Blocks.Interfaces.RealInput Qgen
-    "Reactive Power produced by the Generator" annotation (Placement(
+    "Reactive Power produced by the Generator, in per unit of Qbase" annotation (Placement(
       transformation(
         extent={{-102.0,54.0},{-62.0,94.0}},
         origin={-148.0,42.372}),
       iconTransformation(
         origin={2.0,-154.0},
         extent={{-102.0,54.0},{-62.0,94.0}})));
-  Modelica.Blocks.Interfaces.RealInput Qord "Reactive power command"
+  Modelica.Blocks.Interfaces.RealInput Qord "Reactive power command, in var"
     annotation (Placement(
       transformation(
         extent={{-102.0,54.0},{-62.0,94.0}},
