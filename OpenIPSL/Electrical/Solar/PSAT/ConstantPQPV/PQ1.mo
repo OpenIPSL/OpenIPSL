@@ -27,8 +27,8 @@ protected
 public
   Types.PerUnit v "Bus voltage magnitude";
   Types.Angle anglev "Bus voltage angle";
-  Types.PerUnit id(start=idref) "d-axis current";
-  Types.PerUnit iq(start=iqref) "q-axis current";
+  Types.PerUnit id(start=idref, fixed=true) "d-axis current";
+  Types.PerUnit iq(start=iqref, fixed=true) "q-axis current";
   Types.PerUnit vd(start=vd0) "d-axis voltage";
   Types.PerUnit vq(start=vq0) "q-axis voltage";
   Types.PerUnit P(start=Pref) "Active power";
@@ -65,6 +65,10 @@ equation
 <tr>
 <td><p>Last update</p></td>
 <td>2015-09</td>
+</tr>
+<tr>
+<td><p>Revisions</p></td>
+<td><p>2026-12-29: <code>id</code> and <code>iq</code> start at the power flow. Without a fixed start each tool chose the initial condition of the two currents itself.</p></td>
 </tr>
 <tr>
 <td><p>Author</p></td>
