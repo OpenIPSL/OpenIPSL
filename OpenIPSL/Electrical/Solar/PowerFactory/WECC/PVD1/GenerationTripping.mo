@@ -21,9 +21,9 @@ equation
   if noEvent(u < Lv0) then
     TrpLow = 0.0 "Trip below threshold";
   elseif noEvent(u < Lv1) then
-    TrpLow = (umin - Lv0 + (if noEvent(u <= umin) then 0 else recov*(u - umin)))/(Lv1 - Lv0);
+    TrpLow = noEvent(max(0, umin - Lv0 + (if u <= umin then 0 else recov*(u - umin))))/(Lv1 - Lv0) "umin can pass Lv0 by a step of the solver";
   else
-    TrpLow = if noEvent(umin >= Lv1) then 1.0 else (umin - Lv0 + recov*(Lv1 - umin))/(Lv1 - Lv0);
+    TrpLow = if noEvent(umin >= Lv1) then 1.0 else noEvent(max(0, umin - Lv0 + recov*(Lv1 - umin)))/(Lv1 - Lv0);
   end if;
   
   when (u <= Lv1) and (umin > Lv1) then
@@ -33,9 +33,9 @@ equation
   if noEvent(u > Lv3) then
     TrpHigh = 0 "Tripping for high values of the input signal";
   elseif noEvent(u > Lv2) then
-    TrpHigh = (Lv3 - umax + (if noEvent(u >= umax) then 0 else recov*(umax - u)))/(Lv3 - Lv2);
+    TrpHigh = noEvent(max(0, Lv3 - umax + (if u >= umax then 0 else recov*(umax - u))))/(Lv3 - Lv2) "umax can pass Lv3 by a step of the solver";
   else
-    TrpHigh = if noEvent(umax <= Lv2) then 1.0 else (Lv3 - umax + recov*(umax - Lv2))/(Lv3 - Lv2);
+    TrpHigh = if noEvent(umax <= Lv2) then 1.0 else noEvent(max(0, Lv3 - umax + recov*(umax - Lv2)))/(Lv3 - Lv2);
   end if;
  
   when (u >= Lv2) and (umax < Lv2) then
@@ -53,5 +53,15 @@ equation
           textColor={0,0,0}),
         Text(extent={{38,59},{98,40}}, textString="TripLow"),
         Text(extent={{38,-40},{98,-60}}, textString="TripHigh"),
-        Text(extent={{-96,9},{-56,-10}}, textString="Input")}));
+        Text(extent={{-96,9},{-56,-10}}, textString="Input")}), Documentation(info="<html>
+<p>
+Share of the generation that stays connected, from 0 to 1, for a low (<code>TrpLow</code>) and a high (<code>TrpHigh</code>) input.
+The lowest and the highest input so far are tracked with the time constant <code>Tfilter</code>; <code>recov</code> is the share that
+reconnects when the input returns.
+</p>
+<p>
+2026-12-28: the outputs are never negative. The tracked values can pass <code>Lv0</code> and <code>Lv3</code> by a step of the solver.
+With a fixed step of 1 ms two factors became -1.5 and -0.71, their product positive, and a plant without recovery reconnected.
+</p>
+</html>"));
 end GenerationTripping;
