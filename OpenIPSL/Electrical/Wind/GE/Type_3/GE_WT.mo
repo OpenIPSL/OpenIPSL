@@ -338,6 +338,7 @@ initial algorithm
   wt_x9_0 := 0.0;
   wndtge_ang0 := -pmech/(Ktg*genbc_k_speed);
 equation
+  assert(pimax < Modelica.Constants.pi/2, "GE_WT: pimax = " + String(pimax) + " rad is more than a quarter turn. The limits of the pitch angle are in radians: pimax = 0.471 is 27 degrees");
   connect(pwPin1, generator1.p) annotation (Line(
       points = {{137, 52}, {137, 49}, {40, 49}}));
   connect(generator1.Pgen, turbine_Model1.Pelec) annotation (Line(
@@ -405,7 +406,8 @@ than <code>pimax</code>, the model stops with a message.
 <td><p>2026-12-28: the pitch control works in degrees again. The limits of the pitch angle were changed to radians in 2020, but the Cp polynomial, the gains and the rate limit were not, so that the pitch angle stayed within 0.47 degrees and could not limit the power.
 The default of <code>_Ang0</code> is the angle of the power flow again, 0.4212 rad: in 2020 it was divided by 57.3, although it was in radians, and the power started at 1.13 instead of 1.62 pu of <code>SYS_base</code>.
 The reactive power stays at <code>_Q0</code>: the command was in per unit, but was divided by <code>Qbase</code> in var, so that it was zero. It is in var now, and the default of <code>Qbase</code> is <code>GEN_base</code> (before: 50 MVA), the base of the measured reactive power.
-The integrator of the excitation voltage stops at the limits in all tools, see <code>lim_exc_s1</code></p></td>
+The integrator of the excitation voltage stops at the limits in all tools, see <code>lim_exc_s1</code>.
+The model stops with a message if <code>pimax</code> is pi/2 or more, as with a value in degrees</p></td>
 </tr>
 <tr>
 <td><p>Author</p></td>
