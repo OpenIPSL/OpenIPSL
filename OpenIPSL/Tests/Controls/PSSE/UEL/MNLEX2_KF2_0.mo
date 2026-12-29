@@ -22,7 +22,7 @@ rate feedback, once replaced a gain of zero by one: with <code>K_F2 = 0</code> i
 <code>VUEL</code> sits at its limit <code>MEL_MAX</code> = 18 for 0.178 s after the fault. This test does the same in
 Dymola, OpenModelica and System Modeler with Dassl at a tolerance of 1e-6. Against the PSS/E run at 0.25 ms, on
 PSS/E's integration times and leaving out 1.995-2.03 s and 2.695-2.73 s (the fault switching),
-<code>VUEL</code> differs by at most 0.19 pu, on its fall at 2.942 s where it changes by 711 pu/s (0.3 ms in time;
+<code>VUEL</code> differs by about 0.19 pu, on its fall at 2.942 s where it changes by 711 pu/s (0.3 ms in time;
 root mean square 8.3e-3 pu), and <code>eXAC1_1.EFD</code> by at most 5.9e-3 pu. The two PSS/E time steps differ from
 each other by 0.48 pu and 2.7e-2 pu.</p>
 <p>The test uses Dassl, unlike <code>MNLEX2</code>: with that test's fixed step Rkfix2 at 1 ms, Dymola holds
