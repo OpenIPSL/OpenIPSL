@@ -2,9 +2,9 @@ within OpenIPSL.Tests.Controls.PSSE.TG;
 model GGOV1DULoadLimit "SMIB system to test GGOV1DU with its load limiter active"
   extends GGOV1DU(gGOV1DU(Ldref=0.41, Dm=-1, Teng=0.01));
   annotation (
-experiment(StopTime=10),Documentation(info="<html>
+experiment(StopTime=10, Interval=0.002),Documentation(info="<html>
 <p>
-Simulate for 10 seconds.
+Simulate for 10 seconds. The output interval is a fifth of the transport lag <code>Teng</code>.
 </p>
 <p>
 The test <a href=\"modelica://OpenIPSL.Tests.Controls.PSSE.TG.GGOV1DU\">GGOV1DU</a> with the load limiter reference <code>Ldref</code>
