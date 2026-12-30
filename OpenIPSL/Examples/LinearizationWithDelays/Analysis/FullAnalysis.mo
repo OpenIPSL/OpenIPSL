@@ -32,7 +32,7 @@ observability, and plots of the poles and zeros and of the step and frequency re
 rows of <code>A</code> and <code>B</code> are zero
 (<a href=\"modelica://OpenIPSL.Examples.LinearizationWithDelays.Functions.varyingStates\">varyingStates</a>): in
 <a href=\"modelica://OpenIPSL.Examples.LinearizationWithDelays.PlantPadeDelay\">PlantPadeDelay</a>, the three states of the
-infinite bus and two of the power block of GGOV1, so the report covers 16 of its 21 states. With the three of the infinite
+infinite bus and two of the power block of GGOV1, so the report covers 17 of its 22 states. With the three of the infinite
 bus, <code>FullAnalysis</code> of Modelica_LinearSystems2 3.0.1 stops with &quot;Failed to expand 0.0/0.0&quot; (Dymola
 2026x Refresh 1; <a href=\"https://github.com/modelica/Modelica_LinearSystems2/issues/275\">Modelica_LinearSystems2 issue #275</a>). The deviations of such states stay at zero, so leaving them out changes no other eigenvalue.
 </p>

@@ -28,7 +28,7 @@ Dymola linearizes at the initial values and writes <code>dslin.mat</code> in the
 list its modes with</p>
 <blockquote><pre>
 ABCD = DataFiles.readMATmatrix(\"dslin.mat\", \"ABCD\");
-OpenIPSL.Examples.LinearizationWithDelays.Functions.printModes(ABCD[1:21, 1:21]);
+OpenIPSL.Examples.LinearizationWithDelays.Functions.printModes(ABCD[1:22, 1:22]);
 </pre></blockquote>
 <p>The electromechanical mode is at 0.981 Hz with a damping ratio of 0.128 (the table of
 <a href=\"modelica://OpenIPSL.Examples.LinearizationWithDelays.Data.PlantPadeDelayLinear\">Data.PlantPadeDelayLinear</a>).</p>
@@ -119,9 +119,9 @@ the Plotting perspective of OMEdit.
 <a href=\"modelica://OpenIPSL.Examples.LinearizationWithDelays.CompareDelayVariants\">CompareDelayVariants</a>
 (<code>simulate</code>, then <code>plot</code>).</li>
 <li><strong>The plant with the fixed delay.</strong> <code>linearize(OpenIPSL.Examples.LinearizationWithDelays.PlantFixedDelay,
-stopTime=0)</code> returns a linear model with 19 states. <code>getErrorString()</code> lists failed derivatives of the
-governor's <code>min</code> selection (<code>SymbolicJacobian</code>), as it does for every model of this example, the plant
-with the Pade approximation included; none of these messages says that the delay was left out. Its state matrix has an eigenvalue at
+stopTime=0)</code> returns a linear model with 20 states. <code>getErrorString()</code> gives only a warning about alias variables
+with redundant start or conflicting nominal values, as it does for every model of this example, the plant with the Pade
+approximation included; no message says that the delay was left out. Its state matrix has an eigenvalue at
 +5.714 1/s, which the plant does not have, and its electromechanical pair (1.039 Hz, damping ratio 0.111) is that of
 neither the Pade model (0.981 Hz) nor the plant without a transport lag (1.075 Hz): it is the pair of the machine without
 the governor's response to the speed, because the delayed signal does not vary in the linear model. A fixed delay has no
@@ -178,11 +178,11 @@ wolframscript -file LinearizationWithDelays.wls C:/path/to/OpenIPSL/package.mo C
 <li><strong>The operating point.</strong> Each plant is linearized at its initial values, which the script reads from a
 simulation of 1 s and passes to <code>SystemModelLinearize</code>.</li>
 <li><strong>The plant with the fixed delay.</strong> The numeric method (<code>Method -&gt; &quot;NumericDerivative&quot;</code>)
-returns a linear model with 19 states and the same electromechanical pair as OpenModelica (1.039 Hz, damping ratio 0.111),
+returns a linear model with 20 states and the same electromechanical pair as OpenModelica (1.039 Hz, damping ratio 0.111),
 without a warning: the delay, which has no finite-dimensional state-space form, is left out. The symbolic method (<code>&quot;SymbolicDerivative&quot;</code>) fails,
 for the plant with the Pade approximation as well.</li>
-<li><strong>The plant with the Pade approximation</strong>, numeric method: 21 states, and matrices that differ from those of
-Dymola by at most 2.3e-6 (A), 5.2e-7 (B), 1.3e-7 (C and D). System Modeler orders the outputs by name, as OpenModelica does.</li>
+<li><strong>The plant with the Pade approximation</strong>, numeric method: 22 states, and matrices that differ from those of
+Dymola by at most 2.3e-6 (A, except the entries of the lag of the acceleration limiter, up to 1e5 in size, which differ by at most 5e-9 of their value), 5.2e-7 (B), 1.3e-7 (C and D). System Modeler orders the outputs by name, as OpenModelica does.</li>
 <li><strong>Linear against nonlinear.</strong> The script writes the linear model as a record that extends
 <a href=\"modelica://OpenIPSL.Examples.LinearizationWithDelays.Data.LinearModel\">Data.LinearModel</a> into a model that extends
 <a href=\"modelica://OpenIPSL.Examples.LinearizationWithDelays.LinearVsNonlinear\">LinearVsNonlinear</a>
@@ -246,22 +246,23 @@ Wolfram Language script.</li>
 <p>The plant linearized with each tool:</p>
 <table border=\"1\" cellspacing=\"0\" cellpadding=\"2\">
 <tr><th>Tool</th><th>Fixed delay</th><th>Pade approximation</th></tr>
-<tr><td>Dymola 2026x Refresh 1</td><td>refused, with a message</td><td>21 states; 0.981 Hz, damping ratio 0.128</td></tr>
-<tr><td>OpenModelica 1.27.1</td><td>19 states, no message about the delay; an unstable eigenvalue at +5.714 1/s that the plant does not have</td>
+<tr><td>Dymola 2026x Refresh 1</td><td>refused, with a message</td><td>22 states; 0.981 Hz, damping ratio 0.128</td></tr>
+<tr><td>OpenModelica 1.27.1</td><td>20 states, no message about the delay; an unstable eigenvalue at +5.714 1/s that the plant does not have</td>
 <td>the same eigenvalues</td></tr>
-<tr><td>System Modeler 15.0</td><td>numeric method: 19 states, no message about the delay</td>
+<tr><td>System Modeler 15.0</td><td>numeric method: 20 states, no message about the delay</td>
 <td>numeric method: the same matrices</td></tr>
 </table>
 <p>
-For comparison, the plant without a transport lag (<code>Teng = 0</code>, 19 states) has its electromechanical mode at
+For comparison, the plant without a transport lag (<code>Teng = 0</code>, 20 states) has its electromechanical mode at
 1.075 Hz with a damping ratio of 0.091 (Dymola). After a load step of 0.01 pu, the largest differences over 20 s are (the
-three tools agree on the first three columns to two significant digits; the last gives their range):
+three tools agree on the swing to two significant digits; the other columns give their range, and at a tolerance of 1e-8
+Dymola's Pade minus fixed is 4.6e-5 in PMECH and 9.9e-5 in PELEC):
 </p>
 <table border=\"1\" cellspacing=\"0\" cellpadding=\"2\">
 <tr><th>Output</th><th>Swing of the fixed-delay plant (pu)</th><th>Pade minus fixed (pu)</th><th>Linear minus Pade (pu)</th></tr>
-<tr><td>SPEED</td><td>9.6e-5</td><td>1.9e-6</td><td>1.0e-8</td></tr>
-<tr><td>PMECH</td><td>3.9e-4</td><td>4.6e-5</td><td>6.6e-8 to 8.9e-8</td></tr>
-<tr><td>PELEC</td><td>6.7e-3</td><td>9.9e-5</td><td>8.3e-7 to 8.6e-7</td></tr>
+<tr><td>SPEED</td><td>9.6e-5</td><td>1.9e-6</td><td>1.0e-8 to 1.1e-8</td></tr>
+<tr><td>PMECH</td><td>3.9e-4</td><td>4.6e-5 to 4.9e-5</td><td>6.6e-8 to 8.9e-8</td></tr>
+<tr><td>PELEC</td><td>6.7e-3</td><td>9.8e-5 to 1.0e-4</td><td>8.3e-7 to 8.6e-7</td></tr>
 </table>
 <p>
 The linear model reproduces the plant it was obtained from, and the Pade approximation is close to the fixed delay. PMECH

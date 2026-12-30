@@ -38,7 +38,7 @@ cd("C:/path/to/a/work/folder");</Input>
       <Text>&lt;html&gt;&lt;head&gt;&lt;meta name="qrichtext" content="1" /&gt;&lt;/head&gt;&lt;body&gt;&lt;p&gt;2. Linearizing the plant with a fixed delay&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</Text>
     </TextCell>
     <TextCell style="Text">
-      <Text>&lt;html&gt;&lt;head&gt;&lt;meta name="qrichtext" content="1" /&gt;&lt;/head&gt;&lt;body&gt;&lt;p&gt;OpenModelica returns a linear model. The messages of getErrorString() are failed derivatives of the governor's min selection, as for every model here, and say nothing about the delay. Its state matrix has an eigenvalue with a positive real part (5.714 1/s) that the plant does not have: a fixed delay has no finite-dimensional state-space form, and the linear model leaves it out. The function &lt;tt&gt;modes&lt;/tt&gt; lists the eigenvalues with their frequency (Hz) and damping ratio.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</Text>
+      <Text>&lt;html&gt;&lt;head&gt;&lt;meta name="qrichtext" content="1" /&gt;&lt;/head&gt;&lt;body&gt;&lt;p&gt;OpenModelica returns a linear model. The only message of getErrorString() is a warning about alias variables, as for every model here; none says anything about the delay. Its state matrix has an eigenvalue with a positive real part (5.714 1/s) that the plant does not have: a fixed delay has no finite-dimensional state-space form, and the linear model leaves it out. The function &lt;tt&gt;modes&lt;/tt&gt; lists the eigenvalues with their frequency (Hz) and damping ratio.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</Text>
     </TextCell>
     <GraphCell style="Graph" closed="false">
       <Input>linearize(OpenIPSL.Examples.LinearizationWithDelays.PlantFixedDelay, stopTime=0);</Input>
@@ -59,7 +59,7 @@ loadString("function linearFixedA output Real A[" + nxFixed + "," + nxFixed + "]
       <Text>&lt;html&gt;&lt;head&gt;&lt;meta name="qrichtext" content="1" /&gt;&lt;/head&gt;&lt;body&gt;&lt;p&gt;3. Linearizing the plant with the Pade approximation&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</Text>
     </TextCell>
     <TextCell style="Text">
-      <Text>&lt;html&gt;&lt;head&gt;&lt;meta name="qrichtext" content="1" /&gt;&lt;/head&gt;&lt;body&gt;&lt;p&gt;Input &lt;tt&gt;dP&lt;/tt&gt;, outputs &lt;tt&gt;SPEED&lt;/tt&gt;, &lt;tt&gt;PMECH&lt;/tt&gt; and &lt;tt&gt;PELEC&lt;/tt&gt;. OpenModelica orders the outputs of the linear model by name (&lt;tt&gt;y_PELEC = y[1]&lt;/tt&gt;, ... in &lt;tt&gt;linearized_model.mo&lt;/tt&gt;), so the record lists them as PELEC, PMECH, SPEED; &lt;tt&gt;LinearVsNonlinear&lt;/tt&gt; picks them by name. The electromechanical mode is at 0.981 Hz with a damping ratio of 0.128.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</Text>
+      <Text>&lt;html&gt;&lt;head&gt;&lt;meta name="qrichtext" content="1" /&gt;&lt;/head&gt;&lt;body&gt;&lt;p&gt;Input &lt;tt&gt;dP&lt;/tt&gt;, outputs &lt;tt&gt;SPEED&lt;/tt&gt;, &lt;tt&gt;PMECH&lt;/tt&gt; and &lt;tt&gt;PELEC&lt;/tt&gt;. OpenModelica orders the outputs of the linear model by name (&lt;tt&gt;y_PELEC = y[1]&lt;/tt&gt;, ... in &lt;tt&gt;linearized_model.mo&lt;/tt&gt;), and the record takes the names in that order from that file (they are written there as &lt;tt&gt;'y_PELEC' = y[1]&lt;/tt&gt;); &lt;tt&gt;LinearVsNonlinear&lt;/tt&gt; picks the outputs by name. The electromechanical mode is at 0.981 Hz with a damping ratio of 0.128.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</Text>
     </TextCell>
     <GraphCell style="Graph" closed="false">
       <Input>linearize(OpenIPSL.Examples.LinearizationWithDelays.PlantPadeDelay, stopTime=0);</Input>
@@ -67,14 +67,20 @@ loadString("function linearFixedA output Real A[" + nxFixed + "," + nxFixed + "]
     </GraphCell>
     <GraphCell style="Graph" closed="false">
       <Input>loadFile("linearized_model.mo");
-nx := getParameterValue(linearized_model, "n");
+nx := getParameterValue(linearized_model, "n"); ny := getParameterValue(linearized_model, "p");
+text := readFile("linearized_model.mo"); yNames := ""; k := 1; nMatch := 2;
+while nMatch == 2 loop
+  (nMatch, part) := regex(text, "'y_([A-Za-z0-9_]+)' = y\\[" + String(k) + "\\];", 2);
+  if nMatch == 2 then yNames := yNames + (if k &gt; 1 then ", " else "") + "\"" + part[2] + "\""; end if;
+  k := k + 1;
+end while;
 loadString("record OMPlantPadeDelayLinear \"Linear model of PlantPadeDelay obtained with OpenModelica\"
-  extends OpenIPSL.Examples.LinearizationWithDelays.Data.LinearModel(nx=" + nx + ", nu=1, ny=3,
+  extends OpenIPSL.Examples.LinearizationWithDelays.Data.LinearModel(nx=" + nx + ", nu=1, ny=" + ny + ",
     A=" + getParameterValue(linearized_model, "A") + ",
     B=" + getParameterValue(linearized_model, "B") + ",
     C=" + getParameterValue(linearized_model, "C") + ",
     D=" + getParameterValue(linearized_model, "D") + ",
-    xNames=fill(\"\", " + nx + "), uNames={\"dP\"}, yNames={\"PELEC\", \"PMECH\", \"SPEED\"});
+    xNames=fill(\"\", " + nx + "), uNames={\"dP\"}, yNames={" + yNames + "});
 end OMPlantPadeDelayLinear;");</Input>
       <Output></Output>
     </GraphCell>
@@ -131,13 +137,20 @@ end OMPlantDeadband;");</Input>
     </GraphCell>
     <GraphCell style="Graph" closed="false">
       <Input>loadFile("linearized_model.mo");
+nx := getParameterValue(linearized_model, "n"); ny := getParameterValue(linearized_model, "p");
+text := readFile("linearized_model.mo"); yNames := ""; k := 1; nMatch := 2;
+while nMatch == 2 loop
+  (nMatch, part) := regex(text, "'y_([A-Za-z0-9_]+)' = y\\[" + String(k) + "\\];", 2);
+  if nMatch == 2 then yNames := yNames + (if k &gt; 1 then ", " else "") + "\"" + part[2] + "\""; end if;
+  k := k + 1;
+end while;
 loadString("record OMPlantDeadbandLinear \"Linear model of OMPlantDeadband obtained with OpenModelica\"
-  extends OpenIPSL.Examples.LinearizationWithDelays.Data.LinearModel(nx=" + nx + ", nu=1, ny=3,
+  extends OpenIPSL.Examples.LinearizationWithDelays.Data.LinearModel(nx=" + nx + ", nu=1, ny=" + ny + ",
     A=" + getParameterValue(linearized_model, "A") + ",
     B=" + getParameterValue(linearized_model, "B") + ",
     C=" + getParameterValue(linearized_model, "C") + ",
     D=" + getParameterValue(linearized_model, "D") + ",
-    xNames=fill(\"\", " + nx + "), uNames={\"dP\"}, yNames={\"PELEC\", \"PMECH\", \"SPEED\"});
+    xNames=fill(\"\", " + nx + "), uNames={\"dP\"}, yNames={" + yNames + "});
 end OMPlantDeadbandLinear;");</Input>
       <Output></Output>
     </GraphCell>
