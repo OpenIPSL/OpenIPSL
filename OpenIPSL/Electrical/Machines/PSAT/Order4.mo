@@ -19,7 +19,7 @@ protected
   parameter Types.PerUnit e1d0=vd0 + ra*id0 - x1q*iq0 "Initialization";
 initial equation
   der(e1q) = 0;
-
+  der(e1d) = 0;
 equation
   der(e1q) = ((-e1q) - (xd - x1d)*id + vf_MB)/T1d0;
   if abs(xq - x1q) > Modelica.Constants.small then
@@ -44,6 +44,10 @@ equation
 <tr>
 <td><p>Last update</p></td>
 <td>2015-10-02</td>
+</tr>
+<tr>
+<td><p>Revisions</p></td>
+<td><p>2026-12-28: the start of <code>e1d</code> is steady state as well. Without the equation each tool chose the missing initial condition itself.</p></td>
 </tr>
 <tr>
 <td><p>Author</p></td>

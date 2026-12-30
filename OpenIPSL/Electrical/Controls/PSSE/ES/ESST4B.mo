@@ -32,11 +32,11 @@ model ESST4B "ST4B Excitation System [IEEE2005]"
         extent={{-10,-10},{10,10}},
         origin={52,0})));
   Modelica.Blocks.Continuous.LimIntegrator VR1(
-    outMax=V_RMAX/K_PR,
-    outMin=V_RMIN/K_PR,
+    outMax=V_RMAX,
+    outMin=V_RMIN,
     k=K_IR,
     initType=Modelica.Blocks.Types.Init.InitialOutput,
-    y_start=VR0)
+    y_start=VR0) "Integral part of the voltage regulator, held at the limits of the regulator output"
     annotation (Placement(transformation(extent={{-48,-30},{-28,-10}})));
   Modelica.Blocks.Math.Gain Gain1(k=K_PR)
     annotation (Placement(transformation(extent={{-48,10},{-28,30}})));
@@ -51,11 +51,11 @@ model ESST4B "ST4B Excitation System [IEEE2005]"
         rotation=180,
         origin={112,60})));
   Modelica.Blocks.Continuous.LimIntegrator VM1(
-    outMax=V_MMAX/K_PM,
-    outMin=V_MMIN/K_PM,
+    outMax=V_MMAX,
+    outMin=V_MMIN,
     k=K_IM,
     initType=Modelica.Blocks.Types.Init.InitialOutput,
-    y_start=VA0)
+    y_start=VM0) "Integral part of the inner loop regulator, held at the limits of the regulator output"
     annotation (Placement(transformation(extent={{102,-30},{122,-10}})));
   Modelica.Blocks.Math.Gain Gain2(k=K_PM)
     annotation (Placement(transformation(extent={{102,10},{122,30}})));
@@ -81,7 +81,7 @@ model ESST4B "ST4B Excitation System [IEEE2005]"
       K_C=K_C)
     annotation (Placement(transformation(extent={{40,-120},{60,-100}})));
 protected
-  Modelica.Blocks.Interfaces.RealOutput VE
+  Modelica.Blocks.Interfaces.RealOutput VE(start=K_P) "Potential circuit voltage; its start value is its value at 1 pu terminal voltage and no current, away from 0, where the derivative of abs is undefined"
     annotation (Placement(transformation(extent={{10,-120},{30,-100}})));
   Complex V_T;
   Complex I_T;
@@ -92,6 +92,7 @@ protected
   parameter Real VA0(fixed=false);
   parameter Real VR0(fixed=false);
   parameter Real VE0(fixed=false);
+  parameter Real VM0(fixed=false) "Initial integral part of the inner loop regulator, zero when K_IM = 0";
 initial equation
   Ifd0 = XADIFD;
   VE0 = VE;
@@ -108,8 +109,12 @@ initial equation
     VB0 = VE0*0;
   end if;
   VA0 = Efd0/VB0;
-  VR0 = Efd0*K_G;
+  VM0 = if K_IM > 0 then VA0 else 0;
+  VR0 = if K_IM > 0 then Efd0*K_G elseif K_PM > 0 then Efd0*K_G + VA0/K_PM else Efd0*K_G "Without an inner integral part the regulator supplies the input of the inner loop";
   V_REF = ECOMP;
+  assert(K_IM > 0 or K_PM > 0, "ESST4B: with K_IM = 0 and K_PM = 0 the inner loop has no gain and cannot hold the initial field voltage; give K_PM or K_IM a positive value");
+  assert(VR0 >= V_RMIN - 1e-6 and VR0 <= V_RMAX + 1e-6, "ESST4B: the voltage regulator output that holds the initial field voltage, " + String(VR0) + " pu" + (if K_IM > 0 then " (K_G*Efd0)" else " (K_G*Efd0 + VA0/K_PM, as K_IM = 0)") + ", lies outside V_RMIN = " + String(V_RMIN) + " .. V_RMAX = " + String(V_RMAX) + "; the exciter leaves its initial state", AssertionLevel.warning);
+  assert(VA0 >= V_MMIN - 1e-6 and VA0 <= V_MMAX + 1e-6, "ESST4B: the inner loop output that holds the initial field voltage, VA0 = Efd0/VB0 = " + String(VA0) + " pu, lies outside V_MMIN = " + String(V_MMIN) + " .. V_MMAX = " + String(V_MMAX) + "; the exciter leaves its initial state", AssertionLevel.warning);
 equation
   VE = abs(K_P_comp*V_T + j*(K_I + K_P_comp*X_L)*I_T);
   V_T = Gen_terminal.vr + j*Gen_terminal.vi;
@@ -201,7 +206,22 @@ equation
 </tr>
 <tr>
 <td><p>Last update</p></td>
-<td><p>2020-09</p></td>
+<td><p>2026-12-23 (first version 2020-09)</p></td>
+</tr>
+<tr>
+<td><p>Revisions</p></td>
+<td><p>2026-12-23: the integrators of the two PI regulators stop at the limits of the regulator outputs,
+<code>V_RMAX</code> and <code>V_RMIN</code>, <code>V_MMAX</code> and <code>V_MMIN</code>, as in PSS&reg;E;
+before, they stopped at these limits divided by <code>K_PR</code> and <code>K_PM</code>, earlier than PSS&reg;E for a gain
+above 1 and later for a gain below 1, and <code>K_PM = 0</code> divided by zero. With <code>K_IM = 0</code> the inner integrator starts at 0 and the
+outer one at <code>K_G*Efd0 + VA0/K_PM</code>, as in PSS&reg;E; the potential circuit voltage <code>VE</code> has a start
+value of <code>K_P</code>, without which OpenModelica 1.28.0 does not initialize the changed model in
+<a href=\"modelica://OpenIPSL.Examples.Microgrids.UniversityCampus.CampusA.CampusGridA\">CampusGridA</a>. A warning
+at initialization says when the start lies more than 1e-6 pu outside the limits of a regulator output, so that the exciter cannot hold the
+initial field voltage, and <code>K_IM = 0</code> with <code>K_PM = 0</code> is an error. Tests:
+<a href=\"modelica://OpenIPSL.Tests.Controls.PSSE.ES.ESST4BLimits\">Tests.Controls.PSSE.ES.ESST4BLimits</a> and
+<a href=\"modelica://OpenIPSL.Tests.Controls.PSSE.ES.ESST4BNoInnerIntegral\">Tests.Controls.PSSE.ES.ESST4BNoInnerIntegral</a>;
+see <a href=\"https://github.com/OpenIPSL/OpenIPSL/pull/516\">OpenIPSL #516</a>.</p></td>
 </tr>
 <tr>
 <td><p>Author</p></td>

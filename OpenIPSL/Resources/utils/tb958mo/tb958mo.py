@@ -6,7 +6,7 @@ Model_Info, for the OpenIPSL adapter (OpenIPSL.Electrical.Controls.IEEE_CIGRE).
   python tb958mo.py <library> --dump-info <file>             write Model_Info as JSON (- for the standard output)
 
 <library> is a TB 958 model library that also exports the OpenIPSL adapter (<prefix>_oipsl_create, _step, _free,
-_sampleTime, _count, _status): a DLL or shared object built from the model's source with the adapter, as
+_sampleTime, _count, _status; and, since the adapter of 2026-12-18, _getStates, _setStates, _createWithStates): a DLL or shared object built from the model's source with the adapter, as
 OpenIPSL/Resources/C-Sources/IEEE_CIGRE does, or a bridge library in front of a binary-only DLL. Model_GetInfo is
 read with ctypes in a child process of this script (the library must be loadable by the Python that runs it: same
 operating system and bitness), or from a JSON file written earlier with --dump-info on a machine where the library
@@ -19,7 +19,8 @@ Output: a Modelica package <out>/<Package>/ with
                               question, what Model_Info cannot tell)
   Instance.mo                 the external object (constructor: parameters, initial inputs and outputs, mode;
                               destructor), bound to the library with a literal Library annotation
-  Functions/                  step, sampleTime, count (the adapter's API as external functions)
+  Functions/                  step, sampleTime, count (the adapter's API as external functions); getStates and
+                              stepStates when the library exports the state snapshot (see below)
   Parameters.mo               one record parameter per DLL parameter: type, default, limits, unit and description
                               from ParametersInfo, in ParametersInfo order
   <Block>.mo                  the sampled block: one typed input and output connector per port (names, widths,
@@ -29,6 +30,12 @@ Output: a Modelica package <out>/<Package>/ with
   Examples/OpenLoop.mo        a smoke test: the block with constant inputs for a few samples
   Resources/Library/<platform>/  (--copy-library) the library file, and its import library when one sits beside it
 --single-file writes the package as one <Package>.mo instead.
+
+State snapshot: when the library exports <prefix>_oipsl_getStates and _createWithStates and the model declares
+states, the constructor takes the states to continue from (createWithStates), Functions has getStates and stepStates,
+and the block has the parameters x_start (empty: start from Model_Initialize) and statesOutput (true: the discrete
+vector x holds the DLL states after every call). With their defaults the block is the block without them.
+--no-states writes the package without the snapshot.
 
 Every generated class is stamped with the generator's version and the Model_Info fingerprint: the SHA-256 of the
 canonical JSON of Model_Info (names, types, widths, units, defaults, limits, counts, sample time). The fingerprint
@@ -51,7 +58,7 @@ import struct
 import subprocess
 import sys
 
-VERSION = "0.4.0 (2026-12-12)"
+VERSION = "0.5.0 (2026-12-18)"
 
 # TB 958 data types (IEEE_Cigre_DLLInterface_types.h): code -> (C name, Modelica type for a parameter)
 TYPES = {1: ("char_T", "Integer"), 2: ("int8_T", "Integer"), 3: ("uint8_T", "Integer"), 4: ("int16_T", "Integer"),
@@ -82,9 +89,12 @@ promote""".split())
 CLASSES = {"Instance", "Functions", "Parameters", "Examples"}
 # names a port or a parameter cannot keep: those the block itself uses, the package's classes, and Modelica's own
 RESERVED = {"u", "y_k", "Ts", "dll", "status", "par", "u_start", "y_start", "simToolMode", "parameterVector", "time",
-            "nu", "ny", "np", "raw", "zero"} | CLASSES | BUILTINS
+            "nu", "ny", "np", "raw", "zero", "x", "x_start", "statesOutput", "nx"} | CLASSES | BUILTINS
 IDENTIFIER = re.compile(r"^[A-Za-z_][A-Za-z0-9_]*$")
 ADAPTER = ("_oipsl_create", "_oipsl_free", "_oipsl_step", "_oipsl_sampleTime", "_oipsl_count", "_oipsl_status")
+CORE = {s[len("_oipsl_"):] for s in ADAPTER}
+# the state snapshot of the adapter of 2026-12-18: what a package needs of it (setStates is for other hosts)
+SNAPSHOT = {"getStates", "createWithStates"}
 # entry points of the standard, in the order of IEEE_Cigre_DLLInterface.h (Model_FirstCall, Model_Iterate optional)
 ENTRY_POINTS = ("Model_GetInfo", "Model_FirstCall", "Model_CheckParameters", "Model_Initialize", "Model_Outputs",
                 "Model_Iterate", "Model_Terminate", "Model_PrintInfo")
@@ -128,11 +138,13 @@ def platform_of(path):
 
 
 def adapter_prefix(path, given=None, mach_o=False):
-    """The adapter prefix exported by the library (the <P> of <P>_oipsl_create), found in its symbol strings.
+    """The adapter prefix exported by the library (the <P> of <P>_oipsl_create), found in its symbol strings, and the
+    set of adapter functions exported with it (the six of CORE, and the optional ones of the state snapshot).
     A Mach-O symbol carries one leading underscore that is not part of the C name (mach_o)."""
     data = open(path, "rb").read()
     found = {}
-    for m in re.finditer(rb"([A-Za-z_][A-Za-z0-9_]*)_oipsl_(create|free|step|sampleTime|count|status)\0", data):
+    for m in re.finditer(rb"([A-Za-z_][A-Za-z0-9_]*)_oipsl_(createWithStates|create|free|step|sampleTime|count|status"
+                         rb"|getStates|setStates)\0", data):
         name = m.group(1).decode("ascii")
         if mach_o and name.startswith("_"):
             name = name[1:]
@@ -143,17 +155,17 @@ def adapter_prefix(path, given=None, mach_o=False):
         if missing:
             warn("%s does not export %s for prefix %s; the external functions will bind to nothing until the "
                  "adapter library exists" % (os.path.basename(path), ", ".join(given + s for s in missing), given))
-        return given
-    complete = [p for p, s in found.items() if len(s) == 6]
+        return given, found.get(given, set())
+    complete = [p for p, s in found.items() if CORE <= s]
     if len(complete) == 1:
-        return complete[0]
+        return complete[0], found[complete[0]]
     if not found:
         raise GenError("%s exports no OpenIPSL adapter (<prefix>_oipsl_create ...): build the model with the adapter "
                        "of OpenIPSL (Resources/C-Sources/IEEE_CIGRE), or a bridge library, or give --prefix for a "
                        "library built later"
                        % os.path.basename(path))
     raise GenError("%s: adapter prefixes found: %s; choose one with --prefix"
-                   % (os.path.basename(path), ", ".join("%s (%d of 6)" % (p, len(s)) for p, s in found.items())))
+                   % (os.path.basename(path), ", ".join("%s (%d of 6)" % (p, len(s & CORE)) for p, s in found.items())))
 
 
 def shortest_real32(x):
@@ -425,7 +437,7 @@ class Model:
         self.fingerprint = fingerprint(info)
         self.copy_library = bool(getattr(opts, "copy_library", False))
         self.platform = platform_of(library)
-        self.prefix = adapter_prefix(library, opts.prefix, self.platform.endswith("darwin"))
+        self.prefix, self.adapter_exports = adapter_prefix(library, opts.prefix, self.platform.endswith("darwin"))
         stem = os.path.splitext(os.path.basename(library))[0]
         if stem.startswith("lib") and self.platform.startswith(("linux", "aarch64-linux", "arm64")):
             stem = stem[3:]
@@ -480,6 +492,18 @@ class Model:
         self.states = (int(info.get("NumIntStates") or 0), int(info.get("NumFloatStates") or 0),
                        int(info.get("NumDoubleStates") or 0))
         self.exports = info.get("Exports") or []
+        self.nx = sum(self.states)
+        if getattr(opts, "no_states", False):
+            self.snapshot, self.snapshot_why = False, "no: written with --no-states"
+        elif not SNAPSHOT <= self.adapter_exports:
+            self.snapshot, self.snapshot_why = False, ("no: the library does not export %s_oipsl_getStates and "
+                                                       "_createWithStates (an adapter older than 2026-12-18)" % self.prefix)
+        elif self.nx == 0:
+            self.snapshot, self.snapshot_why = False, "no: the model declares no states in the TB 958 state arrays"
+        else:
+            self.snapshot, self.snapshot_why = True, ("yes: <code>getStates</code>, and <code>createWithStates</code> "
+                                                      "in the constructor; parameters <code>x_start</code> and "
+                                                      "<code>statesOutput</code> of the block")
         self.units_mode = opts.units
         self.units_hidden = bool(getattr(opts, "units_hidden", False))
 
@@ -534,11 +558,12 @@ def gen_package(m):
             ("Parameters", str(m.np)), ("States", "%d int, %d float, %d double" % m.states),
             ("Entry points exported", ", ".join(m.exports) or "not read"),
             ("Model_Info fingerprint", "<code>%s</code>" % m.fingerprint),
-            ("Library", "<code>%s</code>, adapter prefix <code>%s_oipsl_</code>" % (html(m.library), m.prefix))]
+            ("Library", "<code>%s</code>, adapter prefix <code>%s_oipsl_</code>" % (html(m.library), m.prefix)),
+            ("State snapshot", m.snapshot_why)]
     if m.copy_library:
         rows.append(("Library file copied", "%s (%s), SHA-256 <code>%s</code>"
                      % (html(os.path.basename(m.library_file)), m.platform, m.library_sha)))
-    verbatim = ("Model_Info fingerprint", "Library", "Library file copied")
+    verbatim = ("Model_Info fingerprint", "Library", "Library file copied", "State snapshot")
     table = "\n".join("<tr><td>%s</td><td>%s</td></tr>" % (html(a), b if a in verbatim else html(str(b or ""))) for a, b in rows)
     optional = [e for e in ("Model_FirstCall", "Model_Iterate") if e in m.exports]
     opt_note = ""
@@ -583,22 +608,56 @@ def gen_package(m):
 
 
 def gen_instance(m):
+    if m.snapshot:
+        states_in = ('    input Real initialStates[:] = fill(0.0, 0) "DLL states to continue from (%d values: double, then '
+                     'float, then int states, as Functions.getStates returns them), written after Model_Initialize; '
+                     'empty (the default): start from Model_Initialize";\n' % m.nx)
+        create = "createWithStates"
+        states_in += ('    input Integer nParameters = size(parameters, 1) "Number of parameters, passed to C as int (leave the default)";\n'
+                      '    input Integer nInputs = size(initialInputs, 1) "Number of initial inputs, passed to C as int (leave the default)";\n'
+                      '    input Integer nOutputs = size(initialOutputs, 1) "Number of initial outputs, passed to C as int (leave the default)";\n')
+        counts = ("parameters, nParameters, initialInputs, nInputs, initialOutputs, nOutputs, simToolMode, initialStates, "
+                  "size(initialStates, 1)")
+        states_args = ""
+        states_doc = ("<p>\nIf <code>initialStates</code> is not empty, the adapter then writes it into the state arrays, "
+                      "before the first <code>Model_Outputs</code>, so that the instance continues an earlier run instead "
+                      "of starting from <code>Model_Initialize</code> (a state snapshot, see the block). A vector of "
+                      "another length than the %d states makes the adapter refuse the instance: it returns NULL and "
+                      "writes the reason to the standard error stream.\n</p>\n"
+                      "<p>\nThe counts of the three fixed-size arrays are <code>Integer</code> inputs whose defaults are the "
+                      "sizes of the arrays. The Modelica Language Specification 3.6, section 12.9.1.1, passes an "
+                      "<code>Integer</code> to C as <code>int</code>, the type the adapter declares for them, while an "
+                      "argument written as <code>size(&hellip;)</code> is passed as <code>size_t</code>. System Modeler "
+                      "15.0 passes the <code>size(&hellip;)</code> of an array declared with a fixed size as "
+                      "<code>int</code> instead; on Windows x64 the later of the nine arguments are 8-byte stack slots, "
+                      "and a <code>size_t</code> count would read an undefined upper half. <code>Integer</code> counts "
+                      "are <code>int</code> in every tool. The count of <code>initialStates</code>, declared "
+                      "<code>[:]</code>, is passed as <code>size(initialStates, 1)</code>, which every tool passes as "
+                      "<code>size_t</code>, the type the adapter declares for it: it is taken from the vector itself, so "
+                      "that no call can pass another count.\n</p>\n"
+                      % m.nx)
+        title = ", optionally write the DLL states of an earlier run"
+    else:
+        states_in, create, states_args, states_doc, title = "", "create", "", "", ""
+        counts = ("parameters, size(parameters, 1), initialInputs, size(initialInputs, 1), initialOutputs, "
+                  "size(initialOutputs, 1), simToolMode")
     return head(m) + (
         'class Instance "Handle to one instance of the IEEE/CIGRE DLL model %s"\n'
         "  extends ExternalObject;\n\n"
-        '  function constructor "Create one DLL instance: write parameters, initial inputs and initial outputs, run Model_CheckParameters and Model_Initialize"\n'
+        '  function constructor "Create one DLL instance: write parameters, initial inputs and initial outputs, run Model_CheckParameters and Model_Initialize%s"\n'
         '    input Real parameters[%d] "The %d DLL parameters in the order of ParametersInfo (see Parameters)";\n'
         '    input Real initialInputs[%d] "The %d scalar inputs at time zero in the DLL\'s order and units: %s";\n'
         '    input Real initialOutputs[%d] "The %d scalar outputs at time zero in the DLL\'s order and units: %s";\n'
         '    input Integer simToolMode "SimTool_EMT_RMS_Mode of the standard: 1 for EMT, 2 for RMS";\n'
+        "%s"
         '    output Instance dll "Opaque handle; NULL when the DLL refuses the data, the reason is written to the standard error stream";\n'
-        '    external "C" dll = %s_oipsl_create(parameters, size(parameters, 1), initialInputs, size(initialInputs, 1), initialOutputs, size(initialOutputs, 1), simToolMode)\n'
+        '    external "C" dll = %s_oipsl_%s(%s%s)\n'
         "      %s;\n"
         '    annotation (Documentation(info="<html>\n'
-        "<p>\nCalls <code>%s_oipsl_create</code> of the OpenIPSL adapter compiled into the library. The adapter allocates the "
+        "<p>\nCalls <code>%s_oipsl_%s</code> of the OpenIPSL adapter compiled into the library. The adapter allocates the "
         "instance and its signal blocks laid out from <code>Model_GetInfo()</code>, converts the parameters to the data "
         "types of <code>ParametersInfo</code>, writes the initial inputs and outputs, sets <code>SimTool_EMT_RMS_Mode</code> "
-        "and calls <code>Model_CheckParameters</code> and <code>Model_Initialize</code> of the IEEE/CIGRE model.\n</p>\n"
+        "and calls <code>Model_CheckParameters</code> and <code>Model_Initialize</code> of the IEEE/CIGRE model.\n</p>\n%s"
         '</html>"));\n'
         "  end constructor;\n\n"
         '  function destructor "Release the DLL instance (Model_Terminate, then free)"\n'
@@ -625,8 +684,9 @@ def gen_instance(m):
         "with the prefix <code>%s_oipsl_</code>, which drives the model through the standard API. %s\n</p>\n%s\n"
         '</html>"));\n'
         "end Instance;\n"
-        % (mstr(m.name), m.np, m.np, m.nu, m.nu, mstr(m.port_list(m.inputs)), m.ny, m.ny, mstr(m.port_list(m.outputs)),
-           m.prefix, m.lib_annotation(), m.prefix, m.prefix, m.lib_annotation(), m.prefix, mstr(m.library[:16]),
+        % (mstr(m.name), title, m.np, m.np, m.nu, m.nu, mstr(m.port_list(m.inputs)), m.ny, m.ny,
+           mstr(m.port_list(m.outputs)), states_in, m.prefix, create, counts, states_args, m.lib_annotation(), m.prefix, create,
+           states_doc, m.prefix, m.lib_annotation(), m.prefix, mstr(m.library[:16]),
            html(m.name), html(m.info.get("ModelVersion")), ".".join(str(v) for v in m.info.get("DLLInterfaceVersion", [])),
            m.library, m.libdir.replace("modelica://", ""), m.library, m.libdir, m.prefix, m.single_instance_note(),
            doc_generated(m)))
@@ -637,16 +697,21 @@ def gen_functions(m):
         'package Functions "External functions of the %s DLL adapter"\n'
         "  extends Modelica.Icons.FunctionsPackage;\n\n"
         '  annotation (Documentation(info="<html>\n'
-        "<p>\nThe three external functions of the OpenIPSL adapter exported by the library <code>%s</code>: "
-        "<code>step</code> advances one instance by one base sample and returns the step's status code, "
+        "<p>\nThe %s external functions of the OpenIPSL adapter exported by the library <code>%s</code>: "
+        "<code>step</code> advances one instance by one base sample and returns the step's status code, %s"
         "<code>sampleTime</code> returns the DLL's fixed base sample time, and <code>count</code> returns the scalar "
-        "signal, parameter and state counts of the model. The instance itself is created and freed by "
+        "signal, parameter and state counts of the model.%s The instance itself is created and freed by "
         "<a href=\\\"modelica://%s.Instance\\\">Instance</a>.\n</p>\n"
         "<p>\nThe adapter never calls Modelica runtime functions (a Windows DLL cannot import symbols from its future "
         "host), so errors are reported as return codes and as messages on the standard error stream, and the calling "
         "block asserts on the code.\n</p>\n%s\n"
         '</html>"));\n'
-        "end Functions;\n" % (mstr(m.name), m.library, m.full, doc_generated(m)))
+        "end Functions;\n" % (mstr(m.name), "four" if m.snapshot else "three", m.library,
+                               "<code>getStates</code> reads the DLL states of an instance (for a state snapshot), "
+                               if m.snapshot else "",
+                               " <code>stepStates</code> is a Modelica function of this package, not exported by the library: it calls "
+                               "<code>step</code> and then <code>getStates</code>."
+                               if m.snapshot else "", m.full, doc_generated(m)))
     step = head(m, "Functions") + (
         'impure function step "Advance the DLL instance by one base sample: write the inputs, call Model_Outputs once, read the outputs"\n'
         '  input Instance dll "DLL instance";\n'
@@ -693,8 +758,61 @@ def gen_functions(m):
         "this one, is caught before the first step.\n</p>\n"
         '</html>"));\n'
         "end count;\n" % (m.prefix, m.lib_annotation(), m.nu, m.ny, m.np, m.states[2]))
-    return {"package.mo": pkg, "package.order": "step\nsampleTime\ncount\n", "step.mo": step,
-            "sampleTime.mo": sample, "count.mo": count}
+    files = {"package.mo": pkg, "package.order": "step\nsampleTime\ncount\n", "step.mo": step,
+             "sampleTime.mo": sample, "count.mo": count}
+    if m.snapshot:
+        files["package.order"] = "step\nstepStates\ngetStates\nsampleTime\ncount\n"
+        files["getStates.mo"] = head(m, "Functions") + (
+            'impure function getStates "Read the DLL states of an instance: the states its next step starts from"\n'
+            '  input Instance dll "DLL instance";\n'
+            '  input Integer n "Number of states to read (%d)";\n'
+            '  output Real x[n] "The %d double, %d float and %d int states, as Real, in this order";\n'
+            '  output Integer status "0 ok, -1 NULL instance, -2 size mismatch (x is then zero)";\n'
+            '  external "C" status = %s_oipsl_getStates(dll, x, n)\n'
+            "    %s;\n"
+            '  annotation (Documentation(info="<html>\n'
+            "<p>\nCopies the state arrays of the instance into <code>x</code>: the <code>NumDoubleStates</code> double "
+            "states, then the <code>NumFloatStates</code> float states, then the <code>NumIntStates</code> int states "
+            "(%d, %d and %d for the library this package was generated from). Called after "
+            "<a href=\\\"modelica://%s.Functions.step\\\">step</a>, these are the states the next step starts from. "
+            "Handed to the constructor of <a href=\\\"modelica://%s.Instance\\\">Instance</a> as "
+            "<code>initialStates</code>, they make a new instance continue from here. The function is <code>impure</code> "
+            "because its result depends on when it is called; it does not change the instance. The count is passed as the "
+            "<code>Integer</code> input <code>n</code>, which the Modelica Language Specification 3.6, section 12.9.1.1, "
+            "passes to C as <code>int</code>, the type the adapter declares for it.\n</p>\n"
+            '</html>"));\n'
+            "end getStates;\n" % (m.nx, m.states[2], m.states[1], m.states[0], m.prefix, m.lib_annotation(),
+                                    m.states[2], m.states[1], m.states[0], m.full, m.full))
+        files["stepStates.mo"] = head(m, "Functions") + (
+            'impure function stepStates "Advance the DLL instance by one base sample, then read its states"\n'
+            '  input Instance dll "DLL instance";\n'
+            '  input Modelica.Units.SI.Time t "Simulation time handed to the DLL";\n'
+            '  input Real u[:] "The %d scalar inputs in the DLL\'s order and units, as for step";\n'
+            '  input Integer ny "Number of scalar outputs to read (%d)";\n'
+            '  input Integer nx "Number of states to read after the step (%d, or 0 to read none)";\n'
+            '  output Real y[ny] "The %d scalar outputs in the DLL\'s order and units, as for step";\n'
+            '  output Integer status "Status of step; if it is 0 or 1 and reading the states fails, the status of getStates";\n'
+            '  output Real x[nx] "States after the step: the states the next step starts from";\n'
+            "protected\n"
+            '  Integer statusStates "Status of getStates";\n'
+            "algorithm\n"
+            "  x := zeros(nx);\n"
+            "  (y, status) := step(dll, t, u, ny);\n"
+            "  if nx > 0 then\n"
+            "    (x, statusStates) := getStates(dll, nx);\n"
+            "    if statusStates <> 0 and (status == 0 or status == 1) then\n"
+            "      status := statusStates;\n"
+            "    end if;\n"
+            "  end if;\n"
+            '  annotation (Documentation(info="<html>\n'
+            "<p>\n<a href=\\\"modelica://%s.Functions.step\\\">step</a>, then "
+            "<a href=\\\"modelica://%s.Functions.getStates\\\">getStates</a>, in this order. Two function calls in one "
+            "<code>when</code>-equation, one for the step and one for the states, would share no variable, so a tool could "
+            "evaluate them in either order and record the states before the step; one algorithm fixes the order. With "
+            "<code>nx = 0</code> it is <code>step</code>.\n</p>\n"
+            '</html>"));\n'
+            "end stepStates;\n" % (m.nu, m.ny, m.nx, m.ny, m.full, m.full))
+    return files
 
 
 def param_decl(p):
@@ -856,6 +974,54 @@ def gen_block(m):
                  "    annotation (Inline=false);\n"
                  "  end raw;\n")
     pvec = "{%s}" % ", ".join(("0.0" if p.mtype == "String" else "par." + p.name) for p in m.params) if m.params else "zeros(0)"
+    if m.snapshot:
+        nstates = "Functions.count(3) + Functions.count(5) + Functions.count(4)"
+        snap_params = ('  parameter Real x_start[:]=fill(0.0, 0) "DLL states to continue from (the %d values of x from an earlier '
+                       'run, taken just before the DLL call at the start time); empty: start from Model_Initialize"\n'
+                       '    annotation (Dialog(group="Initialization"));\n'
+                       '  parameter Boolean statesOutput=false "= true to record the DLL states in x after every DLL call, '
+                       'for a later x_start"\n'
+                       '    annotation (Evaluate=true, Dialog(group="Initialization"));\n' % m.nx)
+        snap_var = ('  discrete Real x[if statesOutput then %d else 0] "DLL states after the latest DLL call: the states the '
+                    'next call starts from (double, then float, then int states; only with statesOutput = true)";\n' % m.nx)
+        snap_ctor = ", x_start"
+        snap_init = ('  assert(size(x_start, 1) == 0 or size(x_start, 1) == %s,\n'
+                     '    "%s: x_start has " + String(size(x_start, 1)) + " values; the library %s has "\n'
+                     '     + String(%s) + " states. Give all of them, or none to start from Model_Initialize.");\n'
+                     "  if statesOutput then\n"
+                     "    x := Functions.getStates(dll, size(x, 1));\n"
+                     "  end if;\n" % (nstates, m.block, m.library, nstates))
+        stepeq = ("  if statesOutput then\n"
+                  "    when sample(0, Ts) then\n"
+                  "      (y_k, status, x) = Functions.stepStates(dll, time, u, %d, size(x, 1));\n"
+                  "    end when;\n"
+                  "  else\n"
+                  "    when sample(0, Ts) then\n"
+                  "      (y_k, status) = Functions.step(dll, time, u, %d);\n"
+                  "    end when;\n"
+                  "  end if;\n" % (m.ny, m.ny))
+        snap_doc = ("<h4>State snapshot: continuing an earlier run</h4>\n<ol>\n"
+                    "<li>Simulate once with <code>statesOutput = true</code>: the vector <code>x</code> then holds, after "
+                    "every DLL call, the %d states of the DLL (%d double, %d float and %d int states, as Real): the states "
+                    "the next call starts from.</li>\n"
+                    "<li>Choose a restart time t<sub>r</sub> on the DLL's sample grid (a multiple of <code>Ts</code>) and "
+                    "take <code>x</code> just before the call at t<sub>r</sub>, that is its value at the last instant "
+                    "before t<sub>r</sub> in the result file, and the state of the rest of the model at t<sub>r</sub>.</li>\n"
+                    "<li>Start the new run at t<sub>r</sub> with <code>x_start</code> set to those values (and the rest of "
+                    "the model's start values set to its state). The DLL is created as before (parameters, "
+                    "<code>Model_CheckParameters</code>, <code>Model_Initialize</code> with <code>u_start</code> and "
+                    "<code>y_start</code>); its states are then overwritten with <code>x_start</code>, and its first call "
+                    "at t<sub>r</sub> continues the first run.</li>\n</ol>\n"
+                    "<p>\nThis continues the model only if all of its state is in the TB 958 state arrays, as the standard "
+                    "asks; a model that keeps state in its own memory (static variables) cannot be continued this way, and "
+                    "<code>Model_Info</code> cannot tell. A result file in single precision gives a snapshot rounded to "
+                    "about seven digits. An integer state is rounded to the nearest integer when it is written back.\n</p>\n"
+                    % (m.nx, m.states[2], m.states[1], m.states[0]))
+    else:
+        snap_params = snap_var = snap_ctor = snap_init = snap_doc = ""
+        stepeq = ("  when sample(0, Ts) then\n"
+                  "    (y_k, status) = Functions.step(dll, time, u, %d);\n"
+                  "  end when;\n" % m.ny)
     prow = "\n".join("<tr><td>%s</td><td>%s</td><td>%s</td><td>%s</td><td>%s</td><td>%d</td></tr>"
                      % ("input" if p.kind == "input" else "output", p.name, html(p.dll), html(p.desc), html(p.unit), p.width)
                      for p in m.inputs + m.outputs)
@@ -888,13 +1054,15 @@ def gen_block(m):
         '    annotation (Dialog(group="Initialization"));\n'
         '  parameter Integer simToolMode=%d "SimTool_EMT_RMS_Mode handed to the DLL: 1 EMT, 2 RMS (Model_Info declares EMT_RMS_Mode = %d)"\n'
         '    annotation (Dialog(group="Initialization"));\n'
+        "%s"
         '  final parameter Modelica.Units.SI.Time Ts=Functions.sampleTime() "Base sample time of the DLL, read from the library (%s s when generated)";\n'
         '  final parameter Real parameterVector[%d]=%s "The %d parameters in ParametersInfo order";\n'
         "%s%s"
         '  Real u[%d]%s "The %d scalar inputs handed to the DLL at the last call, in its order and units";\n'
         '  Integer status(start=0, fixed=true) "Return code of the last DLL step: 0 ok, 1 message, 2 error, -1 no instance, -2 size mismatch";\n'
+        "%s"
         "protected\n"
-        '  Instance dll=Instance(parameterVector, u_start, y_start, simToolMode) "One DLL instance";\n'
+        '  Instance dll=Instance(parameterVector, u_start, y_start, simToolMode%s) "One DLL instance";\n'
         '  discrete Real y_k[%d](start=y_start, each fixed=true%s) "Scalar outputs of the last DLL call, DLL order";\n'
         "%s"
         "initial algorithm\n"
@@ -903,11 +1071,10 @@ def gen_block(m):
         '    "%s: the library %s reports " + String(Functions.count(0)) + " inputs, " + String(Functions.count(1))\n'
         '     + " outputs, " + String(Functions.count(2)) + " parameters and " + String(Functions.count(3))\n'
         '     + " double states; this block was generated for %d, %d, %d and %d (%s %s).");\n'
+        "%s"
         "equation\n"
         "  u = %s;\n"
-        "  when sample(0, Ts) then\n"
-        "    (y_k, status) = Functions.step(dll, time, u, %d);\n"
-        "  end when;\n"
+        "%s"
         '  assert(status == 0 or status == 1, "%s: the DLL returned status " + String(status)\n'
         '     + " (2 error, -1 instance not created, -2 size mismatch); its message is on the standard error stream of the simulation.");\n'
         "%s"
@@ -932,18 +1099,18 @@ def gen_block(m):
         "at time zero that <code>Model_Initialize</code> works from (zero by default: the DLL starts from rest; a steady "
         "start needs the operating point's values, which Model_Info cannot tell). <code>simToolMode</code> is the mode "
         "handed to the DLL. The DLL's sample time and its input, output, parameter and double-state counts are read from "
-        "the library at initialization and asserted against the counts this block was generated for.\n</p>\n"
+        "the library at initialization and asserted against the counts this block was generated for.\n</p>\n%s"
         "<h4>Errors</h4>\n<p>\nA step status other than 0 or 1 stops the simulation; the DLL's own message "
         "(<code>LastErrorMessage</code>) is on the standard error stream, written by the adapter.\n</p>\n%s\n"
         '</html>"));\n'
         "end %s;\n"
         % (m.block, mstr(m.info.get("ModelDescription") or m.name), mstr(m.name), mstr(m.info.get("ModelVersion")), num(m.Ts),
            m.nu, m.nu, mstr(m.port_list(m.inputs)), m.ny, m.ny, mstr(m.port_list(m.outputs)), m.simToolMode, m.mode,
-           num(m.Ts), m.np, pvec, m.np, ins, outs, m.nu, uunit, m.nu, m.ny, yunit, rawfn,
+           snap_params, num(m.Ts), m.np, pvec, m.np, ins, outs, m.nu, uunit, m.nu, snap_var, snap_ctor, m.ny, yunit, rawfn,
            m.block, m.library, m.nu, m.ny, m.np, m.states[2], m.block, m.library, m.nu, m.ny, m.np, m.states[2],
-           mstr(m.name), mstr(m.info.get("ModelVersion")),
-           uexpr, m.ny, m.block, yeq, mstr(m.library[:16]), html(m.name), html(m.info.get("ModelVersion")), uattr_note, prow,
-           m.full, doc_generated(m), m.block))
+           mstr(m.name), mstr(m.info.get("ModelVersion")), snap_init,
+           uexpr, stepeq, m.block, yeq, mstr(m.library[:16]), html(m.name), html(m.info.get("ModelVersion")), uattr_note,
+           prow, m.full, snap_doc, doc_generated(m), m.block))
 
 
 def gen_examples(m):
@@ -1145,6 +1312,8 @@ def main(argv=None):
                          "through a non-inlined identity function, so that OpenModelica 1.27.1's unit checker, which "
                          "gives an array the unit of its first element, does not warn")
     ap.add_argument("--no-limits", action="store_true", help="no min/max attributes on the record parameters")
+    ap.add_argument("--no-states", action="store_true",
+                    help="no state snapshot (x_start, statesOutput, getStates) even if the library exports it")
     ap.add_argument("--copy-library", action="store_true", help="copy the library (and its import library) into "
                                                                  "<Package>/Resources/Library/<platform>/")
     ap.add_argument("--single-file", action="store_true", help="write one <Package>.mo instead of a folder")

@@ -1,4 +1,5 @@
 LoadTestExpRecovery
+ExponentialRecovery_SMIBPSAT
 LoadTestFreqDependent
 LoadTestMixed
 LoadTestPQ
@@ -6,3 +7,4 @@ LoadTestThLoad
 LoadTestVoltDependant
 LoadTestZip
 LoadTestZipJimma
+Mixed_SMIBPSAT
