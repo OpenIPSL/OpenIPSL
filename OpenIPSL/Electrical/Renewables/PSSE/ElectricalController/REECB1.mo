@@ -4,8 +4,8 @@ model REECB1 "Electrical control model for large scale photovoltaic"
     OpenIPSL.Electrical.Renewables.PSSE.ElectricalController.BaseClasses.BaseREECB(
      Iqcmd, Ipcmd);
 
-  parameter OpenIPSL.Types.PerUnit Vdip = -99 "Low voltage threshold to activate reactive current injection logic (0.85 - 0.9)";
-  parameter OpenIPSL.Types.PerUnit Vup = 99 "Voltage above which reactive current injection logic is activated (>1.1)";
+  parameter OpenIPSL.Types.PerUnit Vdip = -99 "Low voltage threshold of a voltage dip, during which states are held (0.85 - 0.9)";
+  parameter OpenIPSL.Types.PerUnit Vup = 99 "High voltage threshold of a voltage dip, during which states are held (>1.1)";
   parameter OpenIPSL.Types.Time Trv = 0 "Filter time constant for voltage measurement (0.01 - 0.02)";
   parameter OpenIPSL.Types.PerUnit dbd1 = -0.05 "Voltage error dead band lower threshold (-0.1 - 0)";
   parameter OpenIPSL.Types.PerUnit dbd2 = 0.05 "Voltage error dead band upper threshold (0 - 0.1)";
@@ -64,7 +64,7 @@ model REECB1 "Electrical control model for large scale photovoltaic"
   BaseClasses.PIwithVariableLimiter pI_No_Windup(
     K_P=Kvp,
     K_I=Kvi,
-    y_start=-Iq0 - (-V0 + Vref0)*Kqv)
+    y_start=-Iq0)
     annotation (Placement(transformation(extent={{104,46},{144,86}})));
   Modelica.Blocks.Sources.RealExpression frzState1(y=if Voltage_dip == 1 then 0
          else 1) annotation (Placement(transformation(
@@ -94,8 +94,7 @@ model REECB1 "Electrical control model for large scale photovoltaic"
     annotation (Placement(transformation(extent={{284,94},{264,114}})));
   Modelica.Blocks.Math.Add add7(k2=-1)
     annotation (Placement(transformation(extent={{54,-86},{74,-66}})));
-  Modelica.Blocks.Continuous.Integrator integrator2(k=1/Tiq, y_start=-Iq0 - (-
-        V0 + Vref0)*Kqv)
+  Modelica.Blocks.Continuous.Integrator integrator2(k=1/Tiq, y_start=-Iq0)
     annotation (Placement(transformation(extent={{134,-80},{154,-60}})));
   Modelica.Blocks.Math.Product product4
     annotation (Placement(transformation(extent={{98,-80},{118,-60}})));
@@ -170,10 +169,10 @@ model REECB1 "Electrical control model for large scale photovoltaic"
         origin={-230,-130})));
   Modelica.Blocks.Math.Product product6
     annotation (Placement(transformation(extent={{-190,-176},{-170,-156}})));
-  Modelica.Blocks.Sources.RealExpression VReF0(y=Vref0) annotation (Placement(
-        transformation(
-        extent={{-10,10},{10,-10}},
-        origin={-44,-32})));
+  Modelica.Blocks.Sources.RealExpression VBIAS(y=Vbias0)
+    annotation (Placement(transformation(extent={{-100,-46},{-80,-26}})));
+  Modelica.Blocks.Math.Add add3 "Reference of the voltage PI with vflag = false"
+    annotation (Placement(transformation(extent={{-58,-52},{-38,-32}})));
 protected
   parameter Real pfaref = p00/sqrt(p00^2 +q00^2) "Power Factor of choice.";
   parameter OpenIPSL.Types.Angle pfangle = if q00 > 0 then acos(pfaref) else -acos(pfaref);
@@ -183,6 +182,8 @@ protected
   parameter OpenIPSL.Types.PerUnit p00(fixed=false);
   parameter OpenIPSL.Types.PerUnit q00(fixed=false);
   parameter OpenIPSL.Types.PerUnit Vref0 = if (vref0 > 0 or vref0 < 0) then vref0 else V0;
+  parameter OpenIPSL.Types.PerUnit Vbias0 = if pfflag then 0 else V0 - q00
+    "Added to the reactive power reference with vflag = false: the voltage reference then starts at V0 for pfflag = false and Qext = q0 at the start; 0 with pfflag = true";
 
 initial equation
 
@@ -325,8 +326,12 @@ equation
           {-212,-172},{-192,-172}}, color={0,0,127}));
   connect(product6.y, integrator3.u)
     annotation (Line(points={{-169,-166},{-154,-166}}, color={0,0,127}));
-  connect(VReF0.y, VFlag.u3)
-    annotation (Line(points={{-33,-32},{-4,-32},{-4,46}}, color={0,0,127}));
+  connect(VBIAS.y, add3.u1)
+    annotation (Line(points={{-79,-36},{-60,-36}}, color={0,0,127}));
+  connect(add3.u2, limiter1.u) annotation (Line(points={{-60,-48},{-170,-48},{
+          -170,66},{-164,66}}, color={0,0,127}));
+  connect(add3.y, VFlag.u3)
+    annotation (Line(points={{-37,-42},{-4,-42},{-4,46}}, color={0,0,127}));
   annotation (Documentation(info="<html>
 <p>
 The REECB1 component used to represent the electrical controls of photovoltaic generation. The electrical controller actuates on the active and reactive power
@@ -351,6 +356,25 @@ gains <code>Kqp</code> and <code>Kqi</code>) between <code>Vmin</code> and <code
 (<a href=\"modelica://OpenIPSL.Electrical.Renewables.PSSE.ElectricalController.BaseClasses.PIwithVariableLimiter\">PIwithVariableLimiter</a>,
 gains <code>Kvp</code> and <code>Kvi</code>) between <code>Iqmin</code> and <code>Iqmax</code> of the current limit logic.
 Both hold their integral states during a voltage dip.
+</p>
+<p>
+With local voltage control (<code>vflag = false</code>, <code>qflag = true</code>, <code>pfflag = false</code>) the reference
+of the voltage PI is <code>V0 + (Qext - q0)</code>, limited to <code>Vmin</code> and <code>Vmax</code>, where <code>V0</code>
+is the initial terminal voltage and <code>q0</code> the initial reactive power. It starts at <code>V0</code> when
+<code>Qext</code> starts at <code>q0</code> and <code>V0</code> lies within the limits, and a step of <code>Qext</code> by 0.02
+raises it by 0.02 pu, as long as it stays within the limits. PSS&reg;E holds the same reference as one quantity,
+which it starts at the initial voltage. The parameter <code>vref0</code> is the reference of the reactive current injection
+(<code>Kqv</code>) only. With <code>pfflag = true</code> the reference is the reactive power of the power factor control without
+an offset, limited to <code>Vmin</code> and <code>Vmax</code>. When this limited value differs from
+<code>V0</code>, the voltage PI starts with an error: unless its gains are zero or a limit of the reactive current holds it
+back, it moves the unit from its power flow, as in PSS&reg;E.
+</p>
+<p>
+The injection <code>Iqinj</code> acts at all times, not only during a voltage dip. The initial values of the two reactive
+current paths assume no injection: when <code>vref0</code> differs from the initial voltage by more than the dead band and
+<code>Kqv</code> is not zero, the injection moves the unit from its power flow at the start, as in PSS&reg;E, unless a limit of the reactive
+current holds it back. With
+<code>vref0 = 0</code> the reference is the initial voltage, and there is no injection at the start.
 </p>
 <p>The modelling of such devices is based, mainly, on the following references:</p>
 <ul>
