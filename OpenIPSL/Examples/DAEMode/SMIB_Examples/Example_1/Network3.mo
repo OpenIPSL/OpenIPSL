@@ -13,7 +13,7 @@ model Network3 "Single machine infinite bus (SMIB) system simulated with GenEven
         Placement(transformation(origin = {-70, 85}, extent = {{-30, -15}, {30, 15}})));
     OpenIPSL.Electrical.Branches.PSAT.TwoWindingTransformer
         twoWindingTransformer(
-        Sn=2220000000,
+        Sn=2220e6,
         V_b=400000,
         Vn=400000,
         rT=0.0,

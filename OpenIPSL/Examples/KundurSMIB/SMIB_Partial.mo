@@ -7,7 +7,7 @@ partial model SMIB_Partial "Partial model containing the network elements"
   OpenIPSL.Electrical.Buses.Bus B3
     annotation (Placement(transformation(extent={{56,-12},{80,12}})));
   OpenIPSL.Electrical.Branches.PSAT.TwoWindingTransformer transformer(
-    Sn=2220000000,
+    Sn=2220e6,
     xT=0.15,
     rT=0,
     V_b=400000,
@@ -36,7 +36,7 @@ partial model SMIB_Partial "Partial model containing the network elements"
     t2=100,
     opening=1)
     annotation (Placement(transformation(extent={{18,-26},{36,-14}})));
-  inner OpenIPSL.Electrical.SystemBase SysData(S_b=2220000000,
+  inner OpenIPSL.Electrical.SystemBase SysData(S_b=2220e6,
                                                          fn=60)
     annotation (Placement(transformation(extent={{-80,80},{-26,100}})));
 protected

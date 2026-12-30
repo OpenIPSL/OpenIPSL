@@ -13,7 +13,7 @@ model Network_Expanded_Noise "Extended network for testing resynchronization of 
     VNOM1=220000,
     VB1=220000,
     VNOM2=24000,
-    VB2=2400) annotation (Placement(transformation(
+    VB2=24000) annotation (Placement(transformation(
         extent={{-6,-4},{6,4}},
         rotation=180,
         origin={-60,40})));
@@ -146,6 +146,8 @@ public
         extent={{-4,4},{4,-4}},
         rotation=90,
         origin={80,28})));
+  inner Modelica.Blocks.Noise.GlobalSeed globalSeed
+    annotation (Placement(transformation(extent={{110,90},{130,110}})));
 equation
   V_IB = B3.v;
   fi_IB = B3.angle;

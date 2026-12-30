@@ -25,7 +25,7 @@ partial model Step_2 "Adequate connections are performed for connection of stabi
     Taa=0.002,
     M=7,
     D=0,
-    Sn=2220000000,
+    Sn=2220e6,
     V_b=V_b,
     v_0=v_0,
     angle_0=angle_0,
