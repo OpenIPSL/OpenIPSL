@@ -36,7 +36,7 @@ equation
   y2 + vlow - vm = 0;
   y3 - vhigh + vm = 0;
   y6 - m + m_max - m_step / 2 = 0;
-  y4 - m + m_min - m_step / 2 = 0;
+  y4 - m + m_min + m_step / 2 = 0;
   if y2 < 0 or y3 <0 then
     y1 = 1;
   else
@@ -99,14 +99,17 @@ The PDF describes an earlier version of this model, in which the tap changed at 
 <table cellspacing=\"1\" cellpadding=\"1\" border=\"1\">
 <tr>
 <td><p>Last update</p></td>
-<td><p>2026-12-25 by <a href=\"https://github.com/hubertus65\">@hubertus65</a>, see Revisions</p></td>
+<td><p>2026-12-30; 2026-12-25 by <a href=\"https://github.com/hubertus65\">@hubertus65</a>; see Revisions</p></td>
 </tr>
 <tr>
 <td><p>Revisions</p></td>
 <td><p>2026-12-25: the tap changes when the timer exceeds <code>Ttap</code>. Before, it changed at a zero crossing of
 <code>y5 = x1 - Ttap</code>, which the reset of the timer causes as well: in Modelon Impact the tap moved by two steps at once and
 past <code>m_max</code>. The variables <code>y5</code> and <code>zeroCrossing</code> are gone. Results in Dymola and OpenModelica are
-unchanged.</p></td>
+unchanged.</p>
+<p>2026-12-30: the guard of the lower limit had the sign of the half step reversed (<code>y4 = m - m_min + m_step/2</code>),
+so with a voltage that stays too high the tap went one step below <code>m_min</code>. It is now <code>y4 = m - m_min - m_step/2</code>,
+the mirror of the upper limit. The test <code>Tests.Branches.Generic.ULTC_LowerLimit</code> shows it.</p></td>
 </tr>
 </table>
 </html>"));
