@@ -56,7 +56,8 @@ equation
           preserveAspectRatio=false)),
     experiment(
       StopTime=20,
-      Interval=0.01),
+      Interval=0.01,
+      Tolerance=1e-06),
 Documentation(info="<html>
 <p>Simulate for 20 seconds. Variables of interest are:</p>
 <ul>

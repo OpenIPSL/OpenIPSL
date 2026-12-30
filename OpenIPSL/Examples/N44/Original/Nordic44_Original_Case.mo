@@ -2812,7 +2812,7 @@ equation
             textColor={0,128,0},
             textStyle={TextStyle.Bold},
             textString="bus
-5402")}), experiment(StopTime=10),__Dymola_experimentFlags(
+5402")}), experiment(StopTime=10, Tolerance=1e-06),__Dymola_experimentFlags(
       Advanced(Define(DAEsolver=true))), __OpenModelica_commandLineOptions = "--daeMode",
     Documentation(info="<html>
 <p>This example system represents the Nordic 44 test system, represented differently from the original case, but undergoing the same line opening event. </p>

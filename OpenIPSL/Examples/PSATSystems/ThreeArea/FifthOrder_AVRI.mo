@@ -43,7 +43,8 @@ equation
           preserveAspectRatio=false)),
     experiment(
       StopTime=20,
-      Interval=0.001),
+      Interval=0.001,
+      Tolerance=1e-06),
 Documentation(info="<html>
 <p>This system is tests the fifth order machine with a type 1 AVR, from PSAT. Simulate the system for 20 seconds.</p>
 <p>Variables of interest are:</p>

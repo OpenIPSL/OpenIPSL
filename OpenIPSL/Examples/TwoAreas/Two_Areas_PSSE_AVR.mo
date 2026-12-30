@@ -223,5 +223,5 @@ Prabha Kundur, \"Power System Stability and Control\", Example 12.6, page 813")}
 <p>which are variables that represent the generator's deviation from nominal speed, in per unit. Note that generators 1 and 2 swing together, while swinging against generators 3 and 4. This is due to coherency between the area's group of generators.</p>
 <p>Compare these results with the ones from <strong>Two_Areas_PSSE</strong>.</p>
 </html>"),
-    experiment(StopTime=10, Tolerance=0.001));
+    experiment(StopTime=10, Tolerance=1e-06));
 end Two_Areas_PSSE_AVR;

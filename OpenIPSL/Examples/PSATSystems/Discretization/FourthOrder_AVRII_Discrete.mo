@@ -61,7 +61,7 @@ equation
     experiment(
       StopTime=20,
       Interval=0.01,
-      Tolerance=0.001),
+      Tolerance=1e-06),
 Documentation(info="<html>
 <p>Simulate for 20 seconds. Variables of interest are:</p>
 <ul>
