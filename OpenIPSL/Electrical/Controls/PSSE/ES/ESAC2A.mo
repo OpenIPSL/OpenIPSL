@@ -40,6 +40,7 @@ import OpenIPSL.NonElectrical.Functions.SE;
   NonElectrical.Continuous.SimpleLag imSimpleLag(
     K=1,
     y_start=ECOMP0,
+    y(start=1),
     T=T_R) annotation (Placement(transformation(extent={{-170,-10},{-150,10}})));
   Modelica.Blocks.Nonlinear.Limiter limiter1(uMax=V_RMAX, uMin=V_RMIN)
     annotation (Placement(transformation(extent={{94,30},{114,50}})));
@@ -47,6 +48,7 @@ import OpenIPSL.NonElectrical.Functions.SE;
     K=K_A,
     T=T_A,
     y_start=VR0,
+    y(start=Efd0),
     outMax=V_AMAX,
     outMin=V_AMIN)
     annotation (Placement(transformation(extent={{-32,0},{-12,20}})));
@@ -91,7 +93,7 @@ import OpenIPSL.NonElectrical.Functions.SE;
   Modelica.Blocks.Math.Add DiffV2
     annotation (Placement(transformation(extent={{150,108},{130,128}})));
   NonElectrical.Nonlinear.Div0block
-                                div0block
+                                div0block(keepSign=false)
                                          annotation (Placement(transformation(
         extent={{-10,-10},{10,10}},
         rotation=-90,
@@ -209,7 +211,21 @@ equation
 </tr>
 <tr>
 <td><p>Last update</p></td>
-<td><p>2020-09</p></td>
+<td><p>2026-12-27</p></td>
+</tr>
+<tr>
+<td><p>Revisions</p></td>
+<td><p>2026-12-27: two start values no longer come from parameters that are computed at initialization.
+The output <code>y</code> of <code>imSimpleLag</code> starts from 1 pu (before: <code>y_start = ECOMP0</code>) and
+the output <code>y</code> of <code>simpleLagLim</code> from the initial field voltage <code>Efd0</code> (before:
+<code>y_start = VR0</code>), both through the blocks' default <code>y(start=y_start)</code>.
+<code>ECOMP0</code> and <code>VR0</code> are computed from the terminal voltage and the field current at t = 0, so
+they are solved in the same nonlinear block of initial equations as the network, the machine and these two
+outputs, and Wolfram System Modeler 15.0 refuses a start value computed in the block of the variable it starts.
+<code>Efd0</code> is known before that block. A start value is only the first guess of the solver and no equation
+changes: the states of both lags are still set to <code>ECOMP0</code> and <code>VR0</code>. In the library's test
+of <code>ESAC2A</code> the results of Dymola 2026x did not move, and those of OpenModelica 1.27.1 moved by at
+most 2.5e-8.</p></td>
 </tr>
 <tr>
 <td><p>Author</p></td>

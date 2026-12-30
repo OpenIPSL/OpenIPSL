@@ -51,10 +51,6 @@ model Gen2_bus_3245 "Configuration of synchronous generator with regulators: GEN
   OpenIPSL.Interfaces.PwPin p annotation (Placement(transformation(extent={{100,-10},{120,10}}), iconTransformation(extent={{100,-10},{
             120,10}})));
 equation
-  connect(p, p) annotation (Line(
-      points={{110,0},{104,0},{104,0},{110,0}},
-      color={0,0,255},
-      smooth=Smooth.None));
   connect(gENSAL.p, p) annotation (Line(points={{4.15,11},{44,11},{44,0},{110,0}},
         color={0,0,255}));
   connect(sCRX.EFD, gENSAL.EFD) annotation (Line(points={{86.35,-51.7778},{94,-51.7778},

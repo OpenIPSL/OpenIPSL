@@ -14,13 +14,13 @@ partial model BaseWTDT
 
     parameter OpenIPSL.Types.PerUnit W0=0;
 
-  Modelica.Blocks.Interfaces.RealInput Pm "Mechanical Power"
+  Modelica.Blocks.Interfaces.RealInput Pm "Aerodynamic torque in pu, equal to the mechanical power at synchronous speed"
     annotation (Placement(transformation(extent={{-160,40},{-120,80}})));
-  Modelica.Blocks.Interfaces.RealInput Pe "Electrical Power"
+  Modelica.Blocks.Interfaces.RealInput Pe "Electrical power in pu"
     annotation (Placement(transformation(extent={{-160,-80},{-120,-40}})));
-  Modelica.Blocks.Interfaces.RealOutput wt "Rotational Speed Deviation Turbine Blade"
+  Modelica.Blocks.Interfaces.RealOutput wt "Speed deviation of the turbine in pu"
     annotation (Placement(transformation(extent={{120,50},{140,70}})));
-  Modelica.Blocks.Interfaces.RealOutput wg "Rotational Speed Deviation Generator"
+  Modelica.Blocks.Interfaces.RealOutput wg "Speed of the generator in pu, 1 at synchronous speed"
     annotation (Placement(transformation(extent={{120,-70},{140,-50}})));
   Modelica.Blocks.Interfaces.RealInput W_0 annotation (Placement(transformation(
         extent={{-20,-20},{20,20}},
