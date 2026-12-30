@@ -23,7 +23,7 @@ model RectifierCommutationVoltageDrop "Base model for excitation system with com
   Modelica.Blocks.Math.Product product1 annotation (Placement(transformation(
         extent={{-10,-10},{10,10}},
         origin={70,0})));
-  Modelica.Blocks.Math.Division division
+  NonElectrical.Nonlinear.Div0block division
     annotation (Placement(transformation(extent={{-40,-10},{-20,10}})));
 equation
   connect(V_EX, division.u2) annotation (Line(points={{-120,0},{-80,0},{-80,-6},
@@ -58,5 +58,17 @@ Voltage Drop"),Text(
           textString="XADIFD"),Text(
           extent={{76,6},{98,-4}},
           textColor={28,108,200},
-          textString="EFD")}));
+          textString="EFD")}),
+    Documentation(info="<html>
+<p>The output is <code>EFD = V_EX*FEX(K_C*XADIFD/V_EX)</code>. The division uses
+<a href=\"modelica://OpenIPSL.NonElectrical.Nonlinear.Div0block\">Div0block</a>, so that an exciter voltage
+<code>V_EX</code> of 0 gives <code>EFD = 0</code> instead of a division by zero. A <code>V_EX</code> of at least
+<code>Modelica.Constants.small</code> in magnitude, a negative one included, gives the same <code>EFD</code> as
+before.</p>
+</html>", revisions="<html>
+<ul>
+<li>2026-12-29: the division protected against a zero divisor with <code>Div0block</code> (before:
+<code>Modelica.Blocks.Math.Division</code>).</li>
+</ul>
+</html>"));
 end RectifierCommutationVoltageDrop;

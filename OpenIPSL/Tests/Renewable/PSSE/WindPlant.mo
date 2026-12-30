@@ -70,10 +70,7 @@ model WindPlant
       Vp4=1,
       Ip4=1.2),
     redeclare OpenIPSL.Electrical.Renewables.PSSE.WindDriveTrain.WTDTA1
-      DriveTrain(
-      H=0.01,
-      Freq1=10,
-      Dshaft=0.015),
+      DriveTrain,
     W0=0) annotation (Placement(transformation(extent={{-60,-10},{-40,10}})));
 equation
   connect(wind.pwPin, GEN1.p)

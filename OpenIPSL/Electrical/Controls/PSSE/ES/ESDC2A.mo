@@ -8,6 +8,8 @@ model ESDC2A "DC2A Excitation System [IEEE2005]"
   parameter Types.Time T_R=0 "Regulator input filter time constant";
   parameter Types.PerUnit K_A=400 "Regulator output gain";
   parameter Types.Time T_A=0.02 "Regulator time constant";
+  parameter Types.Time T_aw=1e-4 "Time constant with which the lag at the regulator output settles on its limits, at most T_A is used (explicit solver with a fixed step longer than the default: twice the step, and a step not longer than T_A)"
+    annotation (Dialog(tab="Advanced"));
   parameter Types.Time T_B=0 "Regulator denominator (lag) time constant";
   parameter Types.Time T_C=0 "Regulator numerator (lead) time constant";
   parameter Types.PerUnit V_RMAX=9 "Maximum controller output";
@@ -55,6 +57,7 @@ model ESDC2A "DC2A Excitation System [IEEE2005]"
     annotation (Placement(transformation(extent={{-90,30},{-70,50}})));
   NonElectrical.Continuous.SimpleLagLimVar simpleLagLimVar(
     K=K_A,
+    T_aw=T_aw,
     T=T_A,
     y_start=V_R0)
     annotation (Placement(transformation(extent={{80,-10},{100,10}})));

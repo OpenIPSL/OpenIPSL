@@ -7,3 +7,5 @@ REECA1VoltageDipTiqHold
 REECA1VoltageControl
 REECA1VoltageControlP
 REECA1VoltageQControl
+REECA1VoltageReference
+REECA1PowerFactorReference
