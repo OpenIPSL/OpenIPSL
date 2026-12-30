@@ -2,3 +2,5 @@ DIgSILENT_PV
 PV_PlantZeroPower
 ElmVac60Hz
 PVD1
+PVD1PartialTrip
+PVD1PartialRecovery
