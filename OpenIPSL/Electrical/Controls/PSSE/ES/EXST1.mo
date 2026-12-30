@@ -1,5 +1,6 @@
 within OpenIPSL.Electrical.Controls.PSSE.ES;
 model EXST1 "ST1 Excitation System [IEEE1981]"
+  extends Icons.VerifiedModel;
   extends OpenIPSL.Electrical.Controls.PSSE.ES.BaseClasses.BaseExciter;
   parameter Types.Time T_R=0.02 "Regulator input filter time constant";
   parameter Types.PerUnit V_IMAX=0.2 "Maximum voltage error (regulator input)";
@@ -57,13 +58,13 @@ protected
 initial equation
   V_REF = Efd0/K_A + ECOMP0;
 equation
-  if EFD > ECOMP*V_RMAX - K_C*XADIFD then
+  if EFD1 > ECOMP*V_RMAX - K_C*XADIFD then
     EFD = ECOMP*V_RMAX - K_C*XADIFD;
-  elseif EFD < ECOMP*V_RMIN - K_C*XADIFD then
+  elseif EFD1 < ECOMP*V_RMIN - K_C*XADIFD then
     EFD = ECOMP*V_RMIN - K_C*XADIFD;
   else
     EFD = EFD1;
-  end if;
+  end if "The limits act on EFD1, the signal before the limiter: compared with EFD, which the limiter sets, the conditions cannot hold at a limit";
   connect(imLeadLag.y, K_a.u)
     annotation (Line(points={{61,0},{70,0},{78,0}}, color={0,0,127}));
   connect(imLeadLag.u, limiter.y)
@@ -107,11 +108,23 @@ equation
 <table cellspacing=\"1\" cellpadding=\"1\" border=\"1\">
 <tr>
 <td><p>Reference</p></td>
-<td>PSS&reg;E Manual</td>
+<td>PSS&reg;E 36.2 Model Library, EXST1</td>
 </tr>
 <tr>
 <td><p>Last update</p></td>
-<td>2016-04-29</td>
+<td>2026-12-23 by <a href=\"https://github.com/lvanfretti\">@lvanfretti</a>: the output limiter and the verified
+mark, see Revisions (first version 2016-04-29)</td>
+</tr>
+<tr>
+<td><p>Revisions</p></td>
+<td><p>2026-12-23: the output limiter compares <code>EFD1</code>, the output of the voltage regulator, with the limits,
+as in the block diagram of EXST1 in the PSS&reg;E Model Library; before, it compared its own output <code>EFD</code>.
+At a limit that comparison cannot hold: limited, <code>EFD</code> equals the limit and is not beyond it; not limited,
+it is beyond it. When the output left the limit then depended on the tool's handling of events, and a run could stay
+at the upper limit to its end after a fault, or at the lower limit after a signal at <code>VOTHSG</code>. The limits,
+the rate feedback and the initialization are as before. The model is verified against PSS&reg;E 36.2.1 with the
+tests <code>EXST1</code> (the fault cleared at 2.10 to 2.25 s) and <code>EXST1Limits</code> (both limits reached
+and left again), and carries the verified mark.</p></td>
 </tr>
 <tr>
 <td><p>Author</p></td>

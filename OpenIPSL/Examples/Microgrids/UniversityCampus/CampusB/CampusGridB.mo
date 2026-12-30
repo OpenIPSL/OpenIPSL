@@ -12,7 +12,7 @@ model CampusGridB "Microgrid Model for University Campus B"
   OpenIPSL.Electrical.Buses.Bus B2L1(
     V_b=13800,
     v_0=pf.powerflow.bus.VB2L1,
-    angle_0=pf.powerflow.bus.VB2L1) annotation (Placement(
+    angle_0=pf.powerflow.bus.AB2L1) annotation (Placement(
         transformation(
         extent={{-20,20},{20,-20}},
         rotation=90,
