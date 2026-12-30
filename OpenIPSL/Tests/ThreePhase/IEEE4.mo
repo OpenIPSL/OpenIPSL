@@ -32,10 +32,7 @@ model IEEE4 "Initial conditions (power-flow) calculation of IEEE4 bus system, in
     annotation (Placement(transformation(
         origin={-22,0},
         extent={{-10,-10},{10,10}})));
-  Electrical.ThreePhase.Buses.Bus_3Ph Bus3(
-    angle_A=-30,
-    angle_B=-150,
-    angle_C=90) annotation (Placement(transformation(
+  Electrical.ThreePhase.Buses.Bus_3Ph Bus3 annotation (Placement(transformation(
         origin={24,0},
         extent={{-10,-10},{10,10}})));
   Electrical.ThreePhase.Branches.Lines.Line_3Ph Line2(
@@ -53,10 +50,7 @@ model IEEE4 "Initial conditions (power-flow) calculation of IEEE4 bus system, in
     Gsercc=0.1598) annotation (Placement(transformation(
         origin={46,0},
         extent={{-10,-10},{10,10}})));
-  Electrical.ThreePhase.Buses.Bus_3Ph Bus4(
-    angle_A=-30,
-    angle_B=-150,
-    angle_C=90) annotation (Placement(transformation(
+  Electrical.ThreePhase.Buses.Bus_3Ph Bus4 annotation (Placement(transformation(
         origin={68,0},
         extent={{-10,-10},{10,10}})));
   Electrical.ThreePhase.Loads.WyeLoad_3Ph Load(

@@ -58,17 +58,17 @@ equation
   p1.vr = V_A*cos(angle_A);
   p1.vi = V_A*sin(angle_A);
   Pa = -(p1.vr*p1.ir + p1.vi*p1.ii)*S_p;
-  Qa = -(p1.vr*p1.ii - p1.vi*p1.ir)*S_p;
+  Qa = -(p1.vi*p1.ir - p1.vr*p1.ii)*S_p;
   // Equations for Phase B
   p2.vr = V_B*cos(angle_B);
   p2.vi = V_B*sin(angle_B);
   Pb = -(p2.vr*p2.ir + p2.vi*p2.ii)*S_p;
-  Qb = -(p2.vr*p2.ii - p2.vi*p2.ir)*S_p;
+  Qb = -(p2.vi*p2.ir - p2.vr*p2.ii)*S_p;
   // Equations for Phase C
   p3.vr = V_C*cos(angle_C);
   p3.vi = V_C*sin(angle_C);
   Pc = -(p3.vr*p3.ir + p3.vi*p3.ii)*S_p;
-  Qc = -(p3.vr*p3.ii - p3.vi*p3.ir)*S_p;
+  Qc = -(p3.vi*p3.ir - p3.vr*p3.ii)*S_p;
   annotation (Icon(coordinateSystem(
         extent={{-100,-100},{100,100}},
         preserveAspectRatio=false,
@@ -91,5 +91,15 @@ equation
 <p>This is a three-phase infinite bus model.</p>
 <p>An infinite bus represents a very strong system. This means that no matter how much power is drained from or injected in it, the bus will keep the values of frequency, voltage magnitude and voltage angle constant.</p>
 <p>The infinite bus also provides the angle references that can be used in coherency studies or in power flow results.</p>
+</html>", revisions="<html>
+<table cellspacing=\"1\" cellpadding=\"1\" border=\"1\"><tr>
+<td><p>Last update</p></td>
+<td><p>2026-12-28 by <a href=\"https://github.com/hubertus65\">@hubertus65</a>, see Revisions</p></td>
+</tr>
+<tr>
+<td><p>Revisions</p></td>
+<td><p>2026-12-28: the sign of the reactive power is corrected. It is positive if reactive power is supplied by the bus, as the active power.</p></td>
+</tr>
+</table>
 </html>"));
 end InfiniteBus;
