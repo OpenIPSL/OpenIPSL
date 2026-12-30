@@ -64,7 +64,7 @@ model STG1MachineESVC
         OpenIPSL.Examples.Microgrids.UniversityCampus.CampusA.GenerationGroups.DynParamRecords.STG1)
     annotation (Placement(transformation(extent={{-80,-60},{-60,-40}})));
   Electrical.Controls.PSSE.COMP.IEEEVC iEEEVC(RC=0, XC=0.05)
-    annotation (Placement(transformation(extent={{20,-60},{40,-40}})));
+    annotation (Placement(transformation(extent={{40,-60},{20,-40}})));
 equation
   connect(pss.V_S2, governor.PMECH0) annotation (
     Line(points={{-90,-0.6},{-94,-0.6},{-94,30},{-40,30},{-40,44},{-28,44}}, color = {0, 0, 127}));
@@ -91,10 +91,10 @@ equation
 
   connect(exciter.Bus, pwPin) annotation (Line(points={{8.1,6.6},{20,6.6},{20,34},
           {86,34},{86,0},{110,0}}, color={0,0,255}));
-  connect(iEEEVC.Gen_terminal, exciter.Gen_terminal) annotation (Line(points={{
+  connect(iEEEVC.Bus, exciter.Gen_terminal) annotation (Line(points={{
           23,-43},{-40,-43},{-40,6.6},{-26.1,6.6}}, color={0,0,255}));
-  connect(iEEEVC.Bus, machine.p) annotation (Line(points={{37,-43},{70,-43},{70,
+  connect(iEEEVC.Gen_terminal, machine.p) annotation (Line(points={{37,-43},{70,-43},{70,
           0},{60,0}}, color={0,0,255}));
-  connect(iEEEVC.VCT, exciter.ECOMP) annotation (Line(points={{41.6,-50},{50,
-          -50},{50,-90},{-44,-90},{-44,-7},{-29.9,-7}}, color={0,0,127}));
+  connect(iEEEVC.VCT, exciter.ECOMP) annotation (Line(points={{18.4,-50},{10,
+          -50},{10,-90},{-44,-90},{-44,-7},{-29.9,-7}}, color={0,0,127}));
 end STG1MachineESVC;
