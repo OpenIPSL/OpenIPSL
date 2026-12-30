@@ -4,7 +4,7 @@ model STABNI "STABNI - Power Sensitive Stabilizer Model Type NI (NVE) [PSSE-MODE
   parameter Types.Time T_1=1 "Lead time constant of the lead-lag. It must be greater than 0";
   parameter Types.Time T_2=1 "Time constant of the input low-pass filter, not used: PSS/E 36.2.1 does not apply it either (see the Documentation). It must be equal to or greater than 0";
   parameter Types.Time T_0=1 "Time constant of the two washouts, of the lag of the lead-lag and of the output lag. It must be greater than 0";
-  parameter Types.PerUnit LIMIT=5 "Limit of the stabilizer output (+/-), on the state of the output lag, without windup";
+  parameter Types.PerUnit LIMIT=5 "Limit of the stabilizer output (+/-), on the state of the output lag, without windup. It must be equal to or greater than 0";
   Modelica.Blocks.Interfaces.RealInput PELEC "Machine electrical power (machine base)" annotation (Placement(
         transformation(extent={{-160,-20},{-120,20}}), iconTransformation(
           extent={{-140,-20},{-100,20}})));
@@ -40,6 +40,7 @@ protected
   Modelica.Blocks.Math.Gain gain(k=-1)
     annotation (Placement(transformation(extent={{96,-10},{116,10}})));
 equation
+  assert(LIMIT >= 0, "STABNI: LIMIT must not be negative (0 for no stabilizer output)");
   connect(VOTHSG, gain.y)
     annotation (Line(points={{130,0},{124,0},{117,0}}, color={0,0,127}));
   connect(PELEC, imGain.u)
@@ -88,8 +89,8 @@ at the limit, and leaves it when the lag's input crosses back inside the limit
 <p>Compared with PSS/E 36.2.1 in
 <a href=\"modelica://OpenIPSL.Tests.Controls.PSSE.PSS.STABNI\">Tests.Controls.PSSE.PSS.STABNI</a> and
 <a href=\"modelica://OpenIPSL.Tests.Controls.PSSE.PSS.STABNIMachineBase\">Tests.Controls.PSSE.PSS.STABNIMachineBase</a>:
-with the data of these two tests, and with the fault applied and cleared at the same instants in both,
-<code>VOTHSG</code> differs from PSS/E's by less than 1e-5 pu (rms over 10 s). PSS/E's own runs at time steps of
+with the data of these two tests, with the fault applied and cleared at the same instants in both, and at a
+solver tolerance of 1e-8, <code>VOTHSG</code> differs from PSS/E's by less than 1e-5 pu (rms over 10 s). PSS/E's own runs at time steps of
 0.25 ms and 0.125 ms differ from each other by 6e-6 and 1.6e-5 pu. With faster data (a large <code>K</code>, a small <code>T_0</code>) the difference grows at the instants when
 the output leaves or reaches its limit, and there it depends on PSS/E's time step.</p>
 </html>",
