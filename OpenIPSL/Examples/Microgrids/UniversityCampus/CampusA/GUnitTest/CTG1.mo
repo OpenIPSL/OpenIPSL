@@ -13,6 +13,7 @@ model CTG1 "SMIB test model for CTG1"
       v_0=powerFlow.powerflow.bus.v2,
       angle_0=powerFlow.powerflow.bus.A2));
               GenerationGroups.CTG1.CTG1MachineESVC genUnit(
+    exciter(VA(state(start=1.6), y(start=1.6))),
     P_0=powerFlow.powerflow.machines.PG1,
     Q_0=powerFlow.powerflow.machines.QG1,
     v_0=powerFlow.powerflow.bus.v1,
