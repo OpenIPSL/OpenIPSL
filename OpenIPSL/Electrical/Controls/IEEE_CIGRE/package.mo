@@ -36,7 +36,8 @@ instance structure per use of the model, initialises it from the initial outputs
 the model through the standard API inside the library; the standard's own function names are never called from
 Modelica, because every IEEE/CIGRE DLL exports the same names.</li>
 <li>Each model package holds an <code>Instance</code> external object (create and free one instance of the DLL model)
-and the external functions <code>step</code>, <code>sampleTime</code> and <code>count</code>, all
+and the external functions <code>step</code>, <code>sampleTime</code> and <code>count</code> (the GFM package also
+<code>getStates</code>, for state snapshots), all
 bound with <code>annotation(Library=&quot;&lt;Name&gt;&quot;, LibraryDirectory=&quot;modelica://OpenIPSL/Resources/Library&quot;)</code>.</li>
 <li>The wrapper model reads the sample time <code>Ts</code> from the library and calls <code>step</code> exactly once
 per sample in <code>when sample(0, Ts)</code>: inputs are sampled and outputs are held between samples, as in the host
@@ -45,11 +46,15 @@ explicit Euler method with the DLL's step is the cheapest choice and is written 
 tests.</li>
 <li>No file input or output, no global state apart from the vendor model's shared message buffer, no tool-specific
 functions: several instances of the same model can run side by side in one simulation.</li>
+<li>State snapshots: the adapter can also read the DLL's states and create an instance that continues from them
+(<code>getStates</code>, <code>createWithStates</code>). <a href=\"modelica://OpenIPSL.Electrical.Controls.IEEE_CIGRE.GFM.GFM_GFL_IBR\">GFM_GFL_IBR</a>
+uses this to start a simulation from the operating point of an earlier one instead of from rest (parameters
+<code>x_start</code> and <code>statesOutput</code>).</li>
 </ul>
 <h4>Platforms</h4>
 <p>
 Binaries are shipped for <strong>win64</strong> (<code>Resources/Library/win64/&lt;Name&gt;.dll</code> and
-<code>&lt;Name&gt;.lib</code>, built with MSVC 19.51 x64, Visual Studio Community 2026 18.11.2, static runtime
+<code>&lt;Name&gt;.lib</code>, built with MSVC 19.52 x64, Visual Studio Community 2026 18.13.1, static runtime
 <code>/MT</code>) and <strong>linux64</strong> (<code>Resources/Library/linux64/lib&lt;Name&gt;.so</code>, built with
 gcc 15.2.0 on Ubuntu 26.04.1 LTS under WSL2, glibc 2.43, linked with <code>-Bsymbolic</code>), and for 64-bit ARM:
 <strong>aarch64-linux</strong> (<code>Resources/Library/aarch64-linux/lib&lt;Name&gt;.so</code>, for example a
@@ -66,8 +71,10 @@ The binding of the shared libraries was checked with Dymola 2026x Refresh 1, Ope
 Modeler 15.0 on Windows 11 and, with the shipped <code>linux64</code> libraries, on Ubuntu 24.04 LTS under WSL2
 (2026-10-25). On 64-bit ARM the tests were run with System Modeler 15.0 and OpenModelica 1.27.1 (built from source on
 the Mac) on macOS with Apple M2 Pro (2026-10-31 and 2026-11-01), and with OpenModelica 1.27.2 on a Raspberry Pi 400
-(2026-11-01); both reproduce the x86-64 results to the print floor of the result files. Dymola is not available for
-these platforms. System Modeler asks once to trust the external functions of the library; the README explains this
+(2026-11-01); both reproduce the x86-64 results to the print floor of the result files. Those runs used the libraries
+of 2026-10-28 and 2026-11-01; the present ones, rebuilt on 2026-12-19 for the state snapshots (and on 2026-12-24, which changed only createWithStates), give the same DLL
+outputs bit for bit on each platform. Dymola is not available for these platforms. System Modeler asks once to
+trust the external functions of the library; the README explains this
 and how each tool finds the library.
 </p>
 <h4>References</h4>
