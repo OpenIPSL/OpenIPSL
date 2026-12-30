@@ -113,8 +113,8 @@ initial equation
   VR0 = if K_IM > 0 then Efd0*K_G elseif K_PM > 0 then Efd0*K_G + VA0/K_PM else Efd0*K_G "Without an inner integral part the regulator supplies the input of the inner loop";
   V_REF = ECOMP;
   assert(K_IM > 0 or K_PM > 0, "ESST4B: with K_IM = 0 and K_PM = 0 the inner loop has no gain and cannot hold the initial field voltage; give K_PM or K_IM a positive value");
-  assert(VR0 >= V_RMIN and VR0 <= V_RMAX, "ESST4B: the voltage regulator output that holds the initial field voltage, " + String(VR0) + " pu" + (if K_IM > 0 then " (K_G*Efd0)" else " (K_G*Efd0 + VA0/K_PM, as K_IM = 0)") + ", lies outside V_RMIN = " + String(V_RMIN) + " .. V_RMAX = " + String(V_RMAX) + "; the exciter leaves its initial state", AssertionLevel.warning);
-  assert(VA0 >= V_MMIN and VA0 <= V_MMAX, "ESST4B: the inner loop output that holds the initial field voltage, VA0 = Efd0/VB0 = " + String(VA0) + " pu, lies outside V_MMIN = " + String(V_MMIN) + " .. V_MMAX = " + String(V_MMAX) + "; the exciter leaves its initial state", AssertionLevel.warning);
+  assert(VR0 >= V_RMIN - 1e-6 and VR0 <= V_RMAX + 1e-6, "ESST4B: the voltage regulator output that holds the initial field voltage, " + String(VR0) + " pu" + (if K_IM > 0 then " (K_G*Efd0)" else " (K_G*Efd0 + VA0/K_PM, as K_IM = 0)") + ", lies outside V_RMIN = " + String(V_RMIN) + " .. V_RMAX = " + String(V_RMAX) + "; the exciter leaves its initial state", AssertionLevel.warning);
+  assert(VA0 >= V_MMIN - 1e-6 and VA0 <= V_MMAX + 1e-6, "ESST4B: the inner loop output that holds the initial field voltage, VA0 = Efd0/VB0 = " + String(VA0) + " pu, lies outside V_MMIN = " + String(V_MMIN) + " .. V_MMAX = " + String(V_MMAX) + "; the exciter leaves its initial state", AssertionLevel.warning);
 equation
   VE = abs(K_P_comp*V_T + j*(K_I + K_P_comp*X_L)*I_T);
   V_T = Gen_terminal.vr + j*Gen_terminal.vi;
@@ -217,7 +217,7 @@ above 1 and later for a gain below 1, and <code>K_PM = 0</code> divided by zero.
 outer one at <code>K_G*Efd0 + VA0/K_PM</code>, as in PSS&reg;E; the potential circuit voltage <code>VE</code> has a start
 value of <code>K_P</code>, without which OpenModelica 1.28.0 does not initialize the changed model in
 <a href=\"modelica://OpenIPSL.Examples.Microgrids.UniversityCampus.CampusA.CampusGridA\">CampusGridA</a>. A warning
-at initialization says when the start lies outside the limits of a regulator output, so that the exciter cannot hold the
+at initialization says when the start lies more than 1e-6 pu outside the limits of a regulator output, so that the exciter cannot hold the
 initial field voltage, and <code>K_IM = 0</code> with <code>K_PM = 0</code> is an error. Tests:
 <a href=\"modelica://OpenIPSL.Tests.Controls.PSSE.ES.ESST4BLimits\">Tests.Controls.PSSE.ES.ESST4BLimits</a> and
 <a href=\"modelica://OpenIPSL.Tests.Controls.PSSE.ES.ESST4BNoInnerIntegral\">Tests.Controls.PSSE.ES.ESST4BNoInnerIntegral</a>;
