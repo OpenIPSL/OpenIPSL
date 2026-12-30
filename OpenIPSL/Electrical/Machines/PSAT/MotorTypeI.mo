@@ -53,7 +53,8 @@ protected
   parameter Types.PerUnit B=(-b) - 2*c;
   parameter Types.PerUnit C=c;
   parameter Types.PerUnit Xe=Xs + Xr1;
-  parameter Types.PerUnit Pe0=if P_0/S_b < 0 then min(P_0/S_b, -0.01) else max(P_0/S_b, 0.01);
+  parameter Types.PerUnit Pmin=0.01*v_0^2/Xe "Smallest power used for the start values, in proportion to the size of the motor";
+  parameter Types.PerUnit Pe0=if P_0/S_b < 0 then min(P_0/S_b, -Pmin) else max(P_0/S_b, Pmin);
   parameter Types.PerUnit Re0=v_0^2/Pe0 "Resistance at the start, for a small slip: always on the side of the smaller slip";
   parameter Types.PerUnit S0=Rr1/(Re0 - Rs) "Slip at the start";
 initial equation
@@ -88,6 +89,9 @@ The motor starts in steady state at the power that its load torque (<code>a</cod
 <code>P_0</code>, <code>Q_0</code>, <code>v_0</code> and <code>angle_0</code> are only start values for that solution, so they should come from a power
 flow with the same torque. An induction motor has two steady states with the same torque, one with a small slip and one with
 a large slip and a low voltage. The start value of the slip is that of the resistance <code>v_0^2/P_0</code>, on the side of the small slip.
+For a small <code>P_0</code>, or <code>P_0 = 0</code>, the power used is at least <code>Pmin = 0.01*v_0^2/Xe</code>, with
+<code>Xe = Xs + Xr1</code>: it follows the size of the motor, since the parameters are on the system base <code>S_b</code>, so the start
+stays on the side of the small slip for a small motor too.
 </p>
 </html>", revisions="<html>
 <table cellspacing=\"1\" cellpadding=\"1\" border=\"1\">
@@ -97,13 +101,16 @@ a large slip and a low voltage. The start value of the slip is that of the resis
 </tr>
 <tr>
 <td><p>Last update</p></td>
-<td><p>2026-12-25 by <a href=\"https://github.com/hubertus65\">@hubertus65</a>, see Revisions (before: September 2015)</p></td>
+<td><p>2026-12-30, see Revisions (2026-12-25 by <a href=\"https://github.com/hubertus65\">@hubertus65</a>; before: September 2015)</p></td>
 </tr>
 <tr>
 <td><p>Revisions</p></td>
 <td><p>2026-12-25: start values for the resistance <code>Re</code> and the slip <code>s</code> on the side of the small slip. Before, the
 motor started at the large slip in Dymola: 0.895 instead of 1.0335 pu voltage in the test
-<code>InductiveMotorI_SIMBOpenline_Test</code>.</p></td>
+<code>InductiveMotorI_SIMBOpenline_Test</code>.</p>
+<p>2026-12-30: the smallest power used for the start values is <code>Pmin = 0.01*v_0^2/Xe</code>, in proportion to the size of the
+motor, instead of 0.01 pu of the system base. Before, a motor below about 1 % of the system base still started at the large slip:
+1.58 instead of 0.023 for a 100 kVA motor on a system base of 100 MVA.</p></td>
 </tr>
 <tr>
 <td><p>Author</p></td>
