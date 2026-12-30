@@ -27,8 +27,9 @@ Modelica and the models available in OpenIPSL, while exploring common power syst
 <h5>Note</h5>
 <p>
 <em>The tutorial depends on the non-standard conformant <a href=\"https://github.com/modelica/Modelica_LinearSystems2\">Modelica_LinearSystems2</a> library
-for some of the analysis parts. Since this is the only place that library is needed, the developers decided to not have <code>OpenIPSL</code> itself
-depend on it and might have to be loaded manually.</em>
+for some of the analysis parts, as do the Dymola analysis functions of
+<a href=\"modelica://OpenIPSL.Examples.LinearizationWithDelays\">Examples.LinearizationWithDelays</a>. The developers decided to not have <code>OpenIPSL</code> itself
+depend on it, so it might have to be loaded manually.</em>
 </p>
 </html>"));
 end Tutorial;
