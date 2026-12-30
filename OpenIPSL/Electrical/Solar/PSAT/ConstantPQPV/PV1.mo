@@ -26,15 +26,15 @@ protected
   parameter Types.PerUnit vq0=v_0*cos(angle_0) "q-axis voltage initialization";
   parameter Types.PerUnit idref=(vq0*Q_0*CoB + Pref*vd0)/(vq0^2 + vd0^2) "d-axis current initialization";
   parameter Types.PerUnit iqref=((-vd0*Q_0*CoB) + Pref*vq0)/(vq0^2 + vd0^2) "q-axis current initialization";
-  Types.PerUnit x(start=Q_0*CoB);
+  Types.PerUnit x(start=Q_0*CoB, fixed=true);
   Types.PerUnit Qref(start=Q_0*CoB) "reactive power initialization";
 public
   Types.PerUnit v "Bus voltage magnitude";
   Types.Angle anglev "Bus voltage angle";
   Types.PerUnit idref1(start=idref) "d-axis current setpoint";
   Types.PerUnit iqref1(start=iqref) "q-axis current setpoint";
-  Types.PerUnit id(start=idref) "d-axis current";
-  Types.PerUnit iq(start=iqref) "q-axis current";
+  Types.PerUnit id(start=idref, fixed=true) "d-axis current";
+  Types.PerUnit iq(start=iqref, fixed=true) "q-axis current";
   Types.PerUnit vd(start=vd0) "d-axis voltage";
   Types.PerUnit vq(start=vq0) "q-axs voltage";
   Types.PerUnit P(start=Pref) "Active power";
@@ -68,6 +68,10 @@ equation
 <tr>
 <td><p>Last update</p></td>
 <td>2015-09</td>
+</tr>
+<tr>
+<td><p>Revisions</p></td>
+<td><p>2026-12-29: <code>id</code>, <code>iq</code> and <code>x</code> start at the power flow. Without a fixed start each tool chose the initial condition of the three states itself.</p></td>
 </tr>
 <tr>
 <td><p>Author</p></td>
