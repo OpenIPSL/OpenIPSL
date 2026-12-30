@@ -74,7 +74,7 @@ model Aggregated_system "Test system with an aggregated machine, obtained using 
     d_P=0,
     t1=0,
     v_0=0.9919935,
-    angle_0=-0.5762684,
+    angle_0=-0.0100577809,
     P_0=50000000,
     Q_0=10000000)
              annotation (Placement(transformation(extent={{30,-48},{50,-28}})));

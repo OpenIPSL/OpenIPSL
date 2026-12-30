@@ -50,7 +50,7 @@ model Network "Base network for testing resynchronization of a generation unit"
     Q_0=12058260.00,
     M_b=100000000,
     X_d=0.2) annotation (Placement(transformation(extent={{110,30},{100,50}})));
-  OpenIPSL.Electrical.Buses.Bus B4(angle_0=-0.1075140447, v_0=0.9291416)
+  OpenIPSL.Electrical.Buses.Bus B4(angle_0=-0.00960250483, v_0=0.9893408)
     annotation (Placement(transformation(
         extent={{-10,-10},{10,10}},
         rotation=90,

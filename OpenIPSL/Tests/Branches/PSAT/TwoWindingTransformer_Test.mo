@@ -7,13 +7,13 @@ model TwoWindingTransformer_Test "Simple model for testing two-winding transform
     ra=0.001,
     x1d=0.302,
     M=10,
-    P_0=50249.405357958,
-    Q_0=10496.891745129,
+    P_0=3001354.6,
+    Q_0=-186350.4,
     Sn=100000000,
     v_0=1,
-    V_b=13800000,
-    Vn=13800000) annotation (Placement(transformation(extent={{-80,-10},{-60,10}})));
-  OpenIPSL.Electrical.Loads.PSAT.PQ lOADPQ(P_0=30000, Q_0=1000) annotation (Placement(transformation(extent={{60,-30},{80,-10}})));
+    V_b=13800,
+    Vn=13800) annotation (Placement(transformation(extent={{-80,-10},{-60,10}})));
+  OpenIPSL.Electrical.Loads.PSAT.PQ lOADPQ(P_0=3000000, Q_0=100000) annotation (Placement(transformation(extent={{60,-30},{80,-10}})));
   OpenIPSL.Electrical.Branches.PSAT.TwoWindingTransformer twoWindingTransformer(
     Vn=13800,
     xT=0.1,
@@ -66,5 +66,10 @@ equation
   connect(bus3.p, lOADPQ.p) annotation (Line(points={{50,0},{70,0},{70,-10}}, color={0,0,255}));
   connect(pwLine1.p, bus2.p) annotation (Line(points={{11,10},{6,10},{6,0},{-10,0}}, color={0,0,255}));
   connect(pwLine1.n, bus3.p) annotation (Line(points={{29,10},{40,10},{40,0},{50,0}}, color={0,0,255}));
-  annotation(experiment(StopTime=10));
+  annotation(experiment(StopTime=10), Documentation(info="<html>
+<p>
+A machine feeds a load of 3 MW and 0.1 Mvar through a two-winding transformer and two parallel lines, on 100 MVA. The power flow of
+the machine belongs to this network, so the test starts and stays in steady state.
+</p>
+</html>"));
 end TwoWindingTransformer_Test;

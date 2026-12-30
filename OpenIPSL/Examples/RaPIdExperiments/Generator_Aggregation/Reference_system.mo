@@ -30,7 +30,7 @@ model Reference_system "Original test system for machine aggregation using RaPId
     d_P=0,
     t1=0,
     v_0=0.9919935,
-    angle_0=-0.5762684,
+    angle_0=-0.0100577809,
     P_0=50000000,
     Q_0=10000000) annotation (Placement(transformation(extent={{56,-60},{76,-40}})));
   OpenIPSL.Electrical.Machines.PSSE.GENROE gENROE(
