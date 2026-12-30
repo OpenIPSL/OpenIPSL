@@ -21,7 +21,11 @@ block LeadLagLim "Lead-Lag filter with a non-windup limiter"
     annotation (Placement(transformation(extent={{0,-66},{-20,-46}})));
   Modelica.Blocks.Math.Gain gain1(k=T2/T1 - 1)
     annotation (Placement(transformation(extent={{-50,-66},{-70,-46}})));
-  Modelica.Blocks.Nonlinear.Limiter limiter(uMax=outMax, uMin=outMin)
+  Modelica.Blocks.Nonlinear.Limiter limiter(
+    uMax=outMax,
+    uMin=outMin,
+    homotopyType=Modelica.Blocks.Types.LimiterHomotopy.NoHomotopy)
+    "Initialized with its clipping equation, not the linear model of a homotopy, so that the block starts at its steady state in every tool"
     annotation (Placement(transformation(extent={{42,-16},{62,4}})));
 equation
   connect(add2.y, gain.u)
