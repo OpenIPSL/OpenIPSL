@@ -63,8 +63,8 @@ protected
   parameter Types.AngularVelocity Omegab=2*pi*fn "Base freq in rad/s";
   parameter Types.PerUnit vr0=v_0*cos(angle_0);
   parameter Types.PerUnit vi0=v_0*sin(angle_0);
-  parameter Types.PerUnit ir0=(P_0*vr0 + Q_0*vi0)/(vr0^2 + vi0^2);
-  parameter Types.PerUnit ii0=(P_0*vi0 - Q_0*vr0)/(vr0^2 + vi0^2);
+  parameter Types.PerUnit ir0=(P_0/S_b*vr0 + Q_0/S_b*vi0)/(vr0^2 + vi0^2);
+  parameter Types.PerUnit ii0=(P_0/S_b*vi0 - Q_0/S_b*vr0)/(vr0^2 + vi0^2);
   parameter Types.PerUnit A=a + b + c;
   parameter Types.PerUnit B=(-b) - 2*c;
   parameter Types.PerUnit C=c;
@@ -122,7 +122,14 @@ equation
           extent={{-57.2101,-15.0},{57.2101,15.0}},
           fontName="Arial",
           textString="%name",
-          textColor={0,0,0})}), Documentation(revisions="<html>
+          textColor={0,0,0})}), Documentation(info="<html>
+<p>
+The motor starts in steady state at the power that its load torque (<code>a</code>, <code>b</code>, <code>c</code>) asks for.
+<code>P_0</code>, <code>Q_0</code>, <code>v_0</code> and <code>angle_0</code> are only start values for that solution, so they should come from a power
+flow with the same torque. An induction motor has two steady states with the same torque, one with a small slip and one with
+a large slip and a low voltage. The start values computed from <code>P_0</code> and <code>Q_0</code> lead to the small slip.
+</p>
+</html>", revisions="<html>
 <table cellspacing=\"1\" cellpadding=\"1\" border=\"1\">
 <tr>
 <td><p>Reference</p></td>
@@ -130,7 +137,13 @@ equation
 </tr>
 <tr>
 <td><p>Last update</p></td>
-<td>September 2015</td>
+<td><p>2026-12-25 by <a href=\"https://github.com/hubertus65\">@hubertus65</a>, see Revisions (before: September 2015)</p></td>
+</tr>
+<tr>
+<td><p>Revisions</p></td>
+<td><p>2026-12-25: the start values of the currents use <code>P_0</code> and <code>Q_0</code> in per unit of <code>S_b</code>. Before,
+they used W and var, and the motor started at the large slip: 0.824 instead of 1.0388 pu voltage in the test
+<code>InductiveMotorV_SIMBOpenline_Test</code>.</p></td>
 </tr>
 <tr>
 <td><p>Author</p></td>

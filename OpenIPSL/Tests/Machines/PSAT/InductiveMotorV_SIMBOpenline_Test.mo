@@ -3,10 +3,10 @@ model InductiveMotorV_SIMBOpenline_Test "Simple system with line opening to test
   extends Modelica.Icons.Example;
   OpenIPSL.Electrical.Machines.PSAT.MotorTypeV motorTypeI(
     Sup=0,
-    angle_0=-0.02173,
-    P_0=251061.717038311,
-    Q_0=226568.616630697,
-    v_0=1.0336) annotation (Placement(transformation(
+    angle_0=-0.0069986,
+    P_0=17414839,
+    Q_0=21476129,
+    v_0=1.0387991) annotation (Placement(transformation(
         extent={{-10,-10},{10,10}},
         rotation=180,
         origin={70,0})));
@@ -45,5 +45,10 @@ equation
           0},{60,0},{60,1.33227e-15}}, color={0,0,255}));
   connect(pwLine1.p, motorTypeI.p) annotation (Line(points={{9,-20},{40,-20},{
           40,0},{60,0},{60,1.22125e-15}}, color={0,0,255}));
-  annotation (experiment(StopTime=20));
+  annotation (experiment(StopTime=20), Documentation(info="<html>
+<p>
+One of two parallel lines is open from 2 s to 3 s. <code>P_0</code>, <code>Q_0</code>, <code>v_0</code> and <code>angle_0</code> of the motor are the
+operating point of its load torque with the small slip: the motor starts at a voltage <code>motorTypeI.v</code> of 1.0388 pu.
+</p>
+</html>"));
 end InductiveMotorV_SIMBOpenline_Test;
