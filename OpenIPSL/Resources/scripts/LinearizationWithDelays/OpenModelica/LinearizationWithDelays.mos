@@ -12,9 +12,11 @@
 
 getErrorString();
 setCommandLineOptions("--linearizationDumpLanguage=modelica"); getErrorString();
+// Every simulate() names its solver, IDA: OpenModelica 1.28.0 takes CVODE when none is given, which at the
+// tolerance of 1e-6 gives the deadband table of step 5 only to one digit.
 
 // 1. Time simulation of the two variants of the plant: fixed delay and Pade approximation.
-simulate(OpenIPSL.Examples.LinearizationWithDelays.CompareDelayVariants); getErrorString();
+simulate(OpenIPSL.Examples.LinearizationWithDelays.CompareDelayVariants, method="ida"); getErrorString();
 plot({plantFixedDelay.PMECH, plantPadeDelay.PMECH}, fileName="OpenIPSL.Examples.LinearizationWithDelays.CompareDelayVariants_res.mat"); getErrorString();
 plot({dPMECH.y, dSPEED.y}, fileName="OpenIPSL.Examples.LinearizationWithDelays.CompareDelayVariants_res.mat"); getErrorString();
 
@@ -59,7 +61,7 @@ loadString("model OMLinearVsNonlinear \"LinearVsNonlinear with the linear model 
   extends OpenIPSL.Examples.LinearizationWithDelays.LinearVsNonlinear(redeclare OMPlantPadeDelayLinear linearData);
   annotation (experiment(StopTime=20, Interval=0.001, Tolerance=1e-06));
 end OMLinearVsNonlinear;"); getErrorString();
-simulate(OMLinearVsNonlinear); getErrorString();
+simulate(OMLinearVsNonlinear, method="ida"); getErrorString();
 plot({plantFixedDelay.PMECH, plantPadeDelay.PMECH, yLinear[2].y}, fileName="OMLinearVsNonlinear_res.mat"); getErrorString();
 plot({plantFixedDelay.SPEED, plantPadeDelay.SPEED, yLinear[1].y}, fileName="OMLinearVsNonlinear_res.mat"); getErrorString();
 plot({plantFixedDelay.PELEC, plantPadeDelay.PELEC, yLinear[3].y}, fileName="OMLinearVsNonlinear_res.mat"); getErrorString();
@@ -97,13 +99,13 @@ loadString("model OMDeadband \"LinearVsNonlinearDeadband with the linear models 
 end OMDeadband;"); getErrorString();
 // The table of the Readme, one row per load step: load step (pu), largest speed deviation (pu), SPEED error (% of its
 // swing) of the linear model with and of the one without the deadband, swing of PMECH relative to the latter.
-simulate(OMDeadband, simflags="-override=dPstep=0.1"); getErrorString();
+simulate(OMDeadband, method="ida", simflags="-override=dPstep=0.1"); getErrorString();
 {val(dPstep, 0), val(largestSpeed, 20), 100*val(errorDeadband, 20), 100*val(errorNoDeadband, 20), val(ratioPMECH, 20)}; getErrorString();
-simulate(OMDeadband, simflags="-override=dPstep=0.5"); getErrorString();
+simulate(OMDeadband, method="ida", simflags="-override=dPstep=0.5"); getErrorString();
 {val(dPstep, 0), val(largestSpeed, 20), 100*val(errorDeadband, 20), 100*val(errorNoDeadband, 20), val(ratioPMECH, 20)}; getErrorString();
-simulate(OMDeadband, simflags="-override=dPstep=1.0"); getErrorString();
+simulate(OMDeadband, method="ida", simflags="-override=dPstep=1.0"); getErrorString();
 {val(dPstep, 0), val(largestSpeed, 20), 100*val(errorDeadband, 20), 100*val(errorNoDeadband, 20), val(ratioPMECH, 20)}; getErrorString();
-simulate(OMDeadband, simflags="-override=dPstep=0.3"); getErrorString();
+simulate(OMDeadband, method="ida", simflags="-override=dPstep=0.3"); getErrorString();
 {val(dPstep, 0), val(largestSpeed, 20), 100*val(errorDeadband, 20), 100*val(errorNoDeadband, 20), val(ratioPMECH, 20)}; getErrorString();
 // The responses to the last step, 0.3 pu: SPEED, then PMECH.
 plot({yNonlinear[1], yDeadband.y[1], yNoDeadband.y[1]}, fileName="OMDeadband_res.mat"); getErrorString();

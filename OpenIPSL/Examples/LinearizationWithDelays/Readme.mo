@@ -97,7 +97,9 @@ step. Its inputs are the load steps, the deadband and the stop time. For one loa
     annotation (DocumentationClass=true, Documentation(info="<html>
 <h4>The application case in OpenModelica</h4>
 <p>
-Tested with OpenModelica 1.27.1. Two files in the folder <code>Resources/scripts/LinearizationWithDelays/OpenModelica</code>
+Tested with OpenModelica 1.27.1 and 1.28.0. Every <code>simulate</code> of the two files names its solver,
+<code>method=&quot;ida&quot;</code>: OpenModelica 1.28.0 takes CVODE when none is given, which at the tolerance of 1e-6 gives the
+deadband table below only to one digit. Two files in the folder <code>Resources/scripts/LinearizationWithDelays/OpenModelica</code>
 of the library carry the same steps:
 </p>
 <ul>

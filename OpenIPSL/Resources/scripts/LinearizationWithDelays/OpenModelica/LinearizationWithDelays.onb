@@ -23,7 +23,7 @@ cd("C:/path/to/a/work/folder");</Input>
       <Text>&lt;html&gt;&lt;head&gt;&lt;meta name="qrichtext" content="1" /&gt;&lt;/head&gt;&lt;body&gt;&lt;p&gt;A load step of 0.01 pu at t = 1 s. The Pade approximation follows the fixed delay closely; &lt;tt&gt;dPMECH&lt;/tt&gt; and &lt;tt&gt;dSPEED&lt;/tt&gt; are the differences, Pade minus fixed.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</Text>
     </TextCell>
     <GraphCell style="Graph" closed="false">
-      <Input>simulate(OpenIPSL.Examples.LinearizationWithDelays.CompareDelayVariants);</Input>
+      <Input>simulate(OpenIPSL.Examples.LinearizationWithDelays.CompareDelayVariants, method="ida");</Input>
       <Output></Output>
     </GraphCell>
     <GraphCell style="Graph" closed="false">
@@ -104,7 +104,7 @@ end OMLinearVsNonlinear;");</Input>
       <Output></Output>
     </GraphCell>
     <GraphCell style="Graph" closed="false">
-      <Input>simulate(OMLinearVsNonlinear);</Input>
+      <Input>simulate(OMLinearVsNonlinear, method="ida");</Input>
       <Output></Output>
     </GraphCell>
     <GraphCell style="Graph" closed="false">
@@ -172,7 +172,7 @@ end OMDeadband;");</Input>
       <Text>&lt;html&gt;&lt;head&gt;&lt;meta name="qrichtext" content="1" /&gt;&lt;/head&gt;&lt;body&gt;&lt;p&gt;The table of the Readme, one row per load step: load step (pu), largest speed deviation (pu), SPEED error (% of its swing) of the linear model with and of the one without the deadband, swing of PMECH relative to the latter.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</Text>
     </TextCell>
     <GraphCell style="Graph" closed="false">
-      <Input>simulate(OMDeadband, simflags="-override=dPstep=0.1");</Input>
+      <Input>simulate(OMDeadband, method="ida", simflags="-override=dPstep=0.1");</Input>
       <Output></Output>
     </GraphCell>
     <GraphCell style="Graph" closed="false">
@@ -180,7 +180,7 @@ end OMDeadband;");</Input>
       <Output></Output>
     </GraphCell>
     <GraphCell style="Graph" closed="false">
-      <Input>simulate(OMDeadband, simflags="-override=dPstep=0.5");</Input>
+      <Input>simulate(OMDeadband, method="ida", simflags="-override=dPstep=0.5");</Input>
       <Output></Output>
     </GraphCell>
     <GraphCell style="Graph" closed="false">
@@ -188,7 +188,7 @@ end OMDeadband;");</Input>
       <Output></Output>
     </GraphCell>
     <GraphCell style="Graph" closed="false">
-      <Input>simulate(OMDeadband, simflags="-override=dPstep=1.0");</Input>
+      <Input>simulate(OMDeadband, method="ida", simflags="-override=dPstep=1.0");</Input>
       <Output></Output>
     </GraphCell>
     <GraphCell style="Graph" closed="false">
@@ -196,7 +196,7 @@ end OMDeadband;");</Input>
       <Output></Output>
     </GraphCell>
     <GraphCell style="Graph" closed="false">
-      <Input>simulate(OMDeadband, simflags="-override=dPstep=0.3");</Input>
+      <Input>simulate(OMDeadband, method="ida", simflags="-override=dPstep=0.3");</Input>
       <Output></Output>
     </GraphCell>
     <GraphCell style="Graph" closed="false">
