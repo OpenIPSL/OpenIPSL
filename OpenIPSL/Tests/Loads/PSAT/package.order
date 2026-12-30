@@ -1,4 +1,5 @@
 LoadTestExpRecovery
+ExponentialRecovery_SMIBPSAT
 LoadTestFreqDependent
 LoadTestMixed
 LoadTestPQ

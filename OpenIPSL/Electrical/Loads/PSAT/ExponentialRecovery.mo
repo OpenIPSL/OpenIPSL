@@ -14,6 +14,9 @@ model ExponentialRecovery "Exload - Exponential Recovery Load"
 protected
   Real xp(start=0);
   Real xq(start=0);
+initial equation
+  xp = 0 "As in PSAT: P starts at pt, which is P_0 when the bus starts at v_0";
+  xq = 0 "As in PSAT: Q starts at qt, which is Q_0 when the bus starts at v_0";
 equation
   der(xp) = (-xp/Tp) + ps - pt;
   P = xp/Tp + pt;
@@ -24,7 +27,14 @@ equation
   qs = Q_0/S_b*(v/v_0)^beta_s;
   qt = Q_0/S_b*(v/v_0)^beta_t;
   annotation (
-    Documentation(revisions="<html>
+    Documentation(info="<html>
+<p>The recovery states start at zero, as in PSAT: the initial equations <code>xp = 0</code> and
+<code>xq = 0</code> give <code>P = pt</code> and <code>Q = qt</code> at t = 0. When the bus starts at
+<code>v_0</code>, the power flow voltage, the load starts at rest with <code>P_0</code> and <code>Q_0</code>;
+otherwise it starts with its transient characteristic and recovers with the time constants
+<code>Tp</code> and <code>Tq</code>. Without the equations each tool chose which states to start at their
+start values.</p>
+</html>", revisions="<html>
 <table cellspacing=\"1\" cellpadding=\"1\" border=\"1\">
 <tr>
 <td><p>Reference</p></td>
@@ -32,7 +42,7 @@ equation
 </tr>
 <tr>
 <td><p>Last update</p></td>
-<td>2015-09</td>
+<td>2026-12-28 (first version 2015-09)</td>
 </tr>
 <tr>
 <td><p>Author</p></td>
