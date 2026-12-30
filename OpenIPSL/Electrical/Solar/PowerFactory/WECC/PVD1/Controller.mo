@@ -33,7 +33,7 @@ model Controller "Plant Control"
     T=Tg,
     initType=Modelica.Blocks.Types.Init.InitialOutput,
     k=1,
-    y_start=Pref/u_0) annotation (Placement(transformation(origin={182,48}, extent={{-10,-10},{10,10}})));
+    y_start=Pref/u_0) annotation (Placement(transformation(origin={182,90}, extent={{-10,-10},{10,10}})));
   Modelica.Blocks.Continuous.FirstOrder QCurrentController(
     T=Tg,
     initType=Modelica.Blocks.Types.Init.InitialOutput,
@@ -56,7 +56,7 @@ model Controller "Plant Control"
   parameter Types.PerUnit Qref "Reactive power refrence";
   parameter Types.PerUnit Pref "Reactive power refrence";
   parameter Types.PerUnit u_0 "Initial voltage";
-  Modelica.Blocks.Math.Product product1 annotation (Placement(transformation(origin={148,48}, extent={{-10,-10},{10,10}})));
+  Modelica.Blocks.Math.Product product1 annotation (Placement(transformation(origin={150,90}, extent={{-10,-10},{10,10}})));
   OpenIPSL.Electrical.Solar.PowerFactory.WECC.PVD1.GenerationTripping frequency_tripping(
     Lv0=Ft0,
     Lv1=Ft1,
@@ -70,14 +70,6 @@ model Controller "Plant Control"
     Lv3=Vt3,
     recov=vr_recov) annotation (Placement(transformation(origin={30,110}, extent={{-10,-10},{10,10}})));
   Modelica.Blocks.Math.Product product4 annotation (Placement(transformation(origin={150,-70}, extent={{-10,-10},{10,10}})));
-  Modelica.Blocks.Logical.GreaterThreshold greaterThreshold annotation(
-    Placement(transformation(origin = {150, 130}, extent = {{-10, -10}, {10, 10}})));
-  Modelica.Blocks.Logical.Switch switch1 annotation(
-    Placement(transformation(origin = {184, 130}, extent = {{-10, -10}, {10, 10}})));
-  Modelica.Blocks.Sources.Constant const(k = 0)  annotation(
-    Placement(transformation(origin = {150, 102}, extent = {{-10, -10}, {10, 10}})));
-  Modelica.Blocks.Sources.Constant const1(k = 1)  annotation(
-    Placement(transformation(origin = {150, 158}, extent = {{-10, -10}, {10, 10}})));
   Modelica.Blocks.Math.Product product11 annotation(
     Placement(transformation(origin = {70, 146}, extent = {{-10, -10}, {10, 10}})));
   Modelica.Blocks.Math.Product product12 annotation(
@@ -112,22 +104,14 @@ equation
   connect(voltage_tripping.u, Vt) annotation (Line(points={{18,110},{-128,110},{-128,-10},{-220,-10}}, color={0,0,127}));
   connect(product4.y, QCurrentController.u) annotation (Line(points={{161,-70},{168,-70},{168,-70},{170,-70}}, color={0,0,127}));
   connect(qppriority.Iqcmd, product4.u1) annotation (Line(points={{141,-5},{144,-5},{144,-52},{130,-52},{130,-64},{138,-64},{138,-64}}, color={0,0,127})); 
-  connect(greaterThreshold.y, switch1.u2) annotation(
-    Line(points = {{162, 130}, {172, 130}}, color = {255, 0, 255}));
-  connect(switch1.y, product1.u1) annotation(
-    Line(points = {{196, 130}, {196, 70}, {136, 70}, {136, 54}}, color = {0, 0, 127}));
-  connect(switch1.y, product4.u2) annotation(
-    Line(points = {{196, 130}, {196, 70}, {112, 70}, {112, -76}, {138, -76}}, color = {0, 0, 127}));
-  connect(const1.y, switch1.u1) annotation(
-    Line(points = {{162, 158}, {170, 158}, {170, 138}, {172, 138}}, color = {0, 0, 127}));
-  connect(const.y, switch1.u3) annotation(
-    Line(points = {{162, 102}, {166, 102}, {166, 122}, {172, 122}}, color = {0, 0, 127}));
+  connect(product13.y, product1.u1) annotation(
+    Line(points = {{123, 130}, {130, 130}, {130, 96}, {138, 96}}, color = {0, 0, 127}));
+  connect(product13.y, product4.u2) annotation(
+    Line(points = {{123, 130}, {130, 130}, {130, 106}, {112, 106}, {112, -76}, {138, -76}}, color = {0, 0, 127}));
   connect(product11.y, product13.u1) annotation(
     Line(points = {{82, 146}, {92, 146}, {92, 136}, {100, 136}}, color = {0, 0, 127}));
   connect(product13.u2, product12.y) annotation(
     Line(points = {{100, 124}, {92, 124}, {92, 108}, {82, 108}}, color = {0, 0, 127}));
-  connect(product13.y, greaterThreshold.u) annotation(
-    Line(points = {{124, 130}, {138, 130}}, color = {0, 0, 127}));
   connect(product11.u1, frequency_tripping.TrpLow) annotation(
     Line(points = {{58, 152}, {42, 152}, {42, 156}}, color = {0, 0, 127}));
   connect(product11.u2, frequency_tripping.TrpHigh) annotation(
@@ -205,5 +189,30 @@ equation
         Text(
           extent={{70,-52},{90,-72}},
           textColor={0,0,0},
-          textString="Iq")}));
+          textString="Iq")}),
+    Documentation(info="<html>
+<p>
+Control of the PVD1 plant: active and reactive power reference, volt/var control, underfrequency droop, current limit, and tripping by
+voltage and frequency.
+</p>
+<p>
+Four trip factors from 0 to 1 give the share of the generation that stays connected at low and at high frequency and at low and at high
+voltage. Their product multiplies the active and the reactive current command, as in sections 3.2.3 and 3.3 of the
+<a href=\"https://doi.org/10.2172/1177082\">WECC specification</a> (SAND2013-8876), so a partial trip reduces both currents in proportion.
+The plant is off from the instant at which the frequency passes <code>Ft0</code> or <code>Ft3</code>, or the voltage passes
+<code>Vt0</code> or <code>Vt3</code>.
+</p>
+</html>", revisions="<html>
+<table cellspacing=\"1\" cellpadding=\"1\" border=\"1\"><tr>
+<td><p>Last update</p></td>
+<td><p>2026-12-30, see Revisions</p></td>
+</tr>
+<tr>
+<td><p>Revisions</p></td>
+<td><p>2026-12-30: the product of the trip factors multiplies the currents directly, as in version 3.1.0. A switch, added in October 2026,
+had turned it into 1 or 0: a partial trip had no effect, and in some tools a full trip came late, by 0.085 s in the test
+<code>PVD1</code>.</p></td>
+</tr>
+</table>
+</html>"));
 end Controller;
