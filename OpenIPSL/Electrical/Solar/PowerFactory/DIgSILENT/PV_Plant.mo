@@ -75,7 +75,7 @@ model PV_Plant "DIgSILENT model of a solar plant"
     Placement(transformation(origin = {30, 4}, extent = {{-10, -10}, {10, 10}})));
   Modelica.Blocks.Sources.Constant not_implemented_FRT(k = 1) annotation (
     Placement(transformation(origin = {-10, -50}, extent = {{-10, -10}, {10, 10}})));
-  OpenIPSL.Electrical.Solar.PowerFactory.DIgSILENT.DCBusBar busbar(C = C) annotation (
+  OpenIPSL.Electrical.Solar.PowerFactory.DIgSILENT.DCBusBar busbar(C = C, U_start = U_start) annotation (
     Placement(transformation(origin = {-10, 12}, extent = {{-10, -10}, {10, 10}})));
   OpenIPSL.Electrical.Solar.PowerFactory.General.ElmGenstat generator(M_b = M_b,angle_0 = angle_0, v_0 = v_0) annotation (
     Placement(transformation(origin = {70, -0}, extent = {{-10, -10}, {10, 10}})));
@@ -83,6 +83,10 @@ model PV_Plant "DIgSILENT model of a solar plant"
     Placement(transformation(origin = {70, -30}, extent = {{10, -10}, {-10, 10}})));
   OpenIPSL.Electrical.Solar.PowerFactory.DIgSILENT.PVArray pv_array(Impp_stc = Impp_stc, Isc_stc = Isc_stc,P_init = P_0, Tr = Tr, U0_stc = U0_stc, Umpp_stc = Umpp_stc, ai = ai, au = au, n_parallel = n_parallel, n_series = n_series, use_input_E = false, use_input_theta = false) annotation (
     Placement(transformation(origin = {-50, 10}, extent = {{-10, -10}, {10, 10}})));
+protected
+  parameter SI.Voltage U_start(fixed = false) "DC voltage at the start: maximum power point of the array, which delivers P_0";
+initial equation
+  U_start = pv_array.Vmpp_array;
 equation
   connect(generator.p, p) annotation (
     Line(points={{81,0},{110,0}}, color = {0, 0, 255}));
@@ -116,6 +120,9 @@ A PV Plant implemented according to the DIgSILENT template in PowerFactory.
 </p>
 <p>NOTE 2: Keep in mind that if external irradiance is connected it needs to be matched for the initial active power for steady-state initialization.
 </p>
+<p>NOTE 3: The DC voltage starts at the maximum power point of the array. Without external irradiance the array delivers
+<code>P_0</code> there, so that the plant starts in steady state.
+</p>
 </html>", revisions = "<html>
 <table cellspacing=\"1\" cellpadding=\"1\" border=\"1\"><tr>
 <td><p>Model Name</p></td>
@@ -127,7 +134,12 @@ A PV Plant implemented according to the DIgSILENT template in PowerFactory.
 </tr>
 <tr>
 <td><p>Last update</p></td>
-<td><p>January 2021</p></td>
+<td><p>2026-12-25 by <a href=\"https://github.com/hubertus65\">@hubertus65</a>, see Revisions (before: January 2021)</p></td>
+</tr>
+<tr>
+<td><p>Revisions</p></td>
+<td><p>2026-12-25: the DC voltage starts at the maximum power point of the array. Before, a condition of steady state had to determine
+it, and in Dymola the test <code>DIgSILENT_PV</code> started at 332 V without power instead of 664 V and 300 kW.</p></td>
 </tr>
 <tr>
 <td><p>Author</p></td>

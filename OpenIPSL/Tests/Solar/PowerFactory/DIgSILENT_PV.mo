@@ -23,6 +23,9 @@ experiment(StopTime=10),Documentation(info="<html>
 <p>
 Simulate for 10 seconds.
 </p>
+<p>
+The plant starts in steady state with 300 kW, at a DC voltage of 664 V. The grid voltage steps at 0.5 s and the frequency at 1 s.
+</p>
 <p>Variables of interest:</p>
 <ul>
 <li><code>pv_plant.generator.id_ref</code></li>

@@ -1,6 +1,7 @@
 within OpenIPSL.Electrical.Solar.PowerFactory.DIgSILENT;
 model DCBusBar "Model of a DC busbar between the module and inverter"
   parameter SI.Capacitance C=1.5e-3 "Capacity of capacitor on DC busbar";
+  parameter SI.Voltage U_start "Voltage at the start of the simulation";
   Modelica.Blocks.Interfaces.RealInput P_conv annotation (
       Placement(
       transformation(
@@ -27,8 +28,8 @@ model DCBusBar "Model of a DC busbar between the module and inverter"
   Modelica.Blocks.Math.Add add(k2=-1) annotation (Placement(transformation(origin = {6, 0}, extent = {{-10, -10}, {10, 10}})));
   Modelica.Blocks.Math.Division P_to_I annotation (
     Placement(transformation(origin = {-24, -50}, extent = {{-10, -10}, {10, 10}})));
-  Modelica.Blocks.Continuous.Integrator integrator(initType = Modelica.Blocks.Types.Init.SteadyState,
-    k = 1 / C, y_start=Modelica.Constants.eps)
+  Modelica.Blocks.Continuous.Integrator integrator(initType = Modelica.Blocks.Types.Init.InitialOutput,
+    k = 1 / C, y_start=U_start)
     annotation (Placement(transformation(origin = {70, 0}, extent = {{-10, -10}, {10, 10}})));
 equation
   connect(I_pv, add.u1) annotation (
@@ -57,6 +58,12 @@ equation
 <p>
 DC busbar model for DIgSILENT's implementation of the PV plant.
 </p>
+<p>
+The DC voltage <code>Udc</code> starts at <code>U_start</code>, which every user of the model has to set. It does not start from a
+condition of steady state: at the largest power the array can deliver, that condition does not determine the voltage
+reliably. The start is a steady state when <code>U_start</code> is the voltage at which the array delivers
+<code>P_conv</code>.
+</p>
 </html>", revisions = "<html>
 <table cellspacing=\"1\" cellpadding=\"1\" border=\"1\"><tr>
 <td><p>Model Name</p></td>
@@ -68,7 +75,11 @@ DC busbar model for DIgSILENT's implementation of the PV plant.
 </tr>
 <tr>
 <td><p>Last update</p></td>
-<td><p>January 2021</p></td>
+<td><p>2026-12-25 by <a href=\"https://github.com/hubertus65\">@hubertus65</a>, see Revisions (before: January 2021)</p></td>
+</tr>
+<tr>
+<td><p>Revisions</p></td>
+<td><p>2026-12-25: the DC voltage starts at the new parameter <code>U_start</code> instead of in steady state.</p></td>
 </tr>
 <tr>
 <td><p>Author</p></td>
