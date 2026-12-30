@@ -9,7 +9,7 @@ model MotorTypeV "Induction Machine - Order V"
     final enableQ_0=true,
     final enableP_0=true,
     final enableS_b=true);
-  parameter Integer Sup=1 "Start up control" annotation (Dialog(group=
+  parameter Integer Sup=1 "Start-up control (no effect: the start-up of PSAT is not implemented)" annotation (Dialog(group=
           "Machine parameters"), choices(choice=0, choice=1));
   parameter Types.PerUnit Rs=0.01 "Stator resistance"
     annotation (Dialog(group="Machine parameters"));
@@ -33,7 +33,7 @@ model MotorTypeV "Induction Machine - Order V"
     annotation (Dialog(group="Machine parameters"));
   parameter Types.PerUnit c=0.024 "3rd coefficient of tau_m(w)"
     annotation (Dialog(group="Machine parameters"));
-  parameter Types.Time tup=0 "Start up time"
+  parameter Types.Time tup=0 "Start-up time (no effect: the start-up of PSAT is not implemented)"
     annotation (Dialog(group="Machine parameters"));
   Types.PerUnit v(start=v_0) "Bus voltage magnitude";
   Types.Angle anglev(start=angle_0) " Bus voltage angle";
@@ -128,6 +128,10 @@ The motor starts in steady state at the power that its load torque (<code>a</cod
 <code>P_0</code>, <code>Q_0</code>, <code>v_0</code> and <code>angle_0</code> are only start values for that solution, so they should come from a power
 flow with the same torque. An induction motor has two steady states with the same torque, one with a small slip and one with
 a large slip and a low voltage. The start values computed from <code>P_0</code> and <code>Q_0</code> lead to the small slip.
+</p>
+<p>
+The start-up of PSAT is not implemented: <code>Sup</code> and <code>tup</code> have no effect, and the motor is always connected and running at
+the start.
 </p>
 </html>", revisions="<html>
 <table cellspacing=\"1\" cellpadding=\"1\" border=\"1\">

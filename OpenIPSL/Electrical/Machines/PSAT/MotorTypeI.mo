@@ -9,7 +9,7 @@ model MotorTypeI "Induction Machine - Order I"
     final enableQ_0=true,
     final enableP_0=true,
     final enableS_b=true);
-  parameter Integer Sup=1 "Start-up control" annotation (Dialog(group=
+  parameter Integer Sup=1 "Start-up control (no effect: the start-up of PSAT is not implemented)" annotation (Dialog(group=
           "Machine parameters"), choices(choice=0, choice=1));
   parameter Types.PerUnit Rs=0.01 "Stator resistance"
     annotation (Dialog(group="Machine parameters"));
@@ -29,7 +29,7 @@ model MotorTypeI "Induction Machine - Order I"
     annotation (Dialog(group="Machine parameters"));
   parameter Types.PerUnit c=0.00 "3rd coefficient of tau_m(w)"
     annotation (Dialog(group="Machine parameters"));
-  parameter Types.Time tup=0 "Start up time"
+  parameter Types.Time tup=0 "Start-up time (no effect: the start-up of PSAT is not implemented)"
     annotation (Dialog(group="Machine parameters"));
   Types.PerUnit v(start=v_0) "Bus voltage magnitude";
   Types.Angle anglev(start=angle_0) "Bus voltage angle";
@@ -92,6 +92,10 @@ a large slip and a low voltage. The start value of the slip is that of the resis
 For a small <code>P_0</code>, or <code>P_0 = 0</code>, the power used is at least <code>Pmin = 0.01*v_0^2/Xe</code>, with
 <code>Xe = Xs + Xr1</code>: it follows the size of the motor, since the parameters are on the system base <code>S_b</code>, so the start
 stays on the side of the small slip for a small motor too.
+</p>
+<p>
+The start-up of PSAT is not implemented: <code>Sup</code> and <code>tup</code> have no effect, and the motor is always connected and running at
+the start.
 </p>
 </html>", revisions="<html>
 <table cellspacing=\"1\" cellpadding=\"1\" border=\"1\">
