@@ -59,7 +59,7 @@ model CIM5 "PSSE CIM5 three-phase induction motor model"
   OpenIPSL.Types.PerUnit EQ22 "Intermediate step equation 22";
   OpenIPSL.Types.PerUnit EQ23 "Intermediate step equation 23";
   OpenIPSL.Types.PerUnit EQ24 "Intermediate step equation 24";
-  OpenIPSL.Types.PerUnit Omegar "Rotor angular velocity";
+  OpenIPSL.Types.PerUnit Omegar(start=if Sup then 0 else 1) "Rotor angular velocity";
 
   OpenIPSL.Types.PerUnit Ls "Sum of stator and magnetization reactances";
   OpenIPSL.Types.PerUnit Ll "Stator reactance";
@@ -164,6 +164,8 @@ impedance circuits depending on the selected type.</p>
 TL = T(1+w)^D
 </pre></blockquote>
 
+<p>A steady-state start (<code>Sup = false</code>) can have a second solution, with the motor running backwards. A load torque that grows with the
+square of the speed then accelerates it without limit. The start value of the speed is therefore 1 pu, which leads to the solution of the running motor.</p>
 <p>The modelling of such devices is based, mainly, on the following references:</p>
 <ul>
 <li><p>Siemens: \"PSS&reg;E Model Library\"
@@ -173,5 +175,16 @@ TL = T(1+w)^D
 <a href=\"modelica://OpenIPSL.UsersGuide.References\">[PSSEMotor]</a>.</p>
 </li>
 </ul>
+</html>", revisions="<html>
+<table cellspacing=\"1\" cellpadding=\"1\" border=\"1\">
+<tr>
+<td><p>Last update</p></td>
+<td><p>2026-12-28 by <a href=\"https://github.com/hubertus65\">@hubertus65</a>, see Revisions</p></td>
+</tr>
+<tr>
+<td><p>Revisions</p></td>
+<td><p>2026-12-28: start value of the speed, 1 pu, or 0 for a start-up from standstill. Before, a tool that iterates on the speed could start with the motor running backwards.</p></td>
+</tr>
+</table>
 </html>"));
 end CIM5;
