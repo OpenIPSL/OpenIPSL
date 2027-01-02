@@ -1,7 +1,9 @@
 name: Label PRs from Conventional Commits
 
 on:
-  pull_request:
+  # pull_request gives a read-only token to pull requests from forks.
+  # Safe here only because no code of the pull request is checked out or run.
+  pull_request_target:
     types: [opened, edited, reopened]
 
 permissions:
