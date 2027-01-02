@@ -1,5 +1,6 @@
 within OpenIPSL.Electrical.Loads.PSAT;
 model FrequencyDependent "Fl - Frequency Dependent Load"
+  extends OpenIPSL.Icons.VerifiedModelPSAT;
   extends BaseClasses.baseLoad;
   parameter Real alpha_p=0 "Active power voltage coefficient";
   parameter Real alpha_q=0 "Reactive power voltage coefficient";
@@ -30,6 +31,8 @@ of the voltage phasor rotated by -&phi;. The angle <code>anglev</code> of the ba
 network without an infinite bus whose frequency differs from <code>fn</code> - and a filter on it
 turns each jump into a spurious frequency spike of about 1/(fn&middot;Tf) pu. &theta; - &phi; stays
 small: it would wrap only for a frequency deviation above 1/(2fn&middot;Tf) pu.</p>
+<h4>Verification</h4>
+<p>Verified against PSAT 2.1.11 (the teal frame of <a href=\"modelica://OpenIPSL.Icons.VerifiedModelPSAT\">VerifiedModelPSAT</a>; see <a href=\"modelica://OpenIPSL.UsersGuide.Testing\">UsersGuide.Testing</a>): in the PSAT unit tests on the lines of <a href=\"modelica://OpenIPSL.Tests.BaseClasses.SMIBPSAT\">SMIBPSAT</a>, with a machine in place of the infinite bus: a fault and a line opened and closed again, in Dymola, OpenModelica and System Modeler. Library test: <a href=\"modelica://OpenIPSL.Tests.Loads.PSAT.LoadTestFreqDependent\">LoadTestFreqDependent</a>.</p>
 </html>", revisions="<html>
 <table cellspacing=\"1\" cellpadding=\"1\" border=\"1\">
 <tr>
@@ -38,7 +41,7 @@ small: it would wrap only for a frequency deviation above 1/(2fn&middot;Tf) pu.<
 </tr>
 <tr>
 <td><p>Last update</p></td>
-<td>2015-09</td>
+<td>2026-12-28</td>
 </tr>
 <tr>
 <td><p>Author</p></td>

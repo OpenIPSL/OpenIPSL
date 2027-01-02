@@ -1,5 +1,6 @@
 within OpenIPSL.Electrical.FACTS.PSAT;
 model TCSC "Thyristor Controlled Series Compensator (PSAT), constant power flow control only"
+  extends OpenIPSL.Icons.VerifiedModelPSAT;
   extends Essentials.pfComponent(
     final enabledisplayPF=false,
     final enableangle_0=false,
@@ -321,14 +322,16 @@ OpenIPSL #424): the moment falls where the solver's step puts it. 4 of the 18 ru
 <li><code>LagLimWindupGuard</code> with its limits as events (the default): Dymola and OpenModelica match PSAT in all 12
 of their runs (<code>x1</code> within 3.4e-3 pu, as with <code>SimpleLagLim</code>), the two tools agree within 5e-5 pu and
 the two output grids within 3.4e-5 pu, with 15 to 21 state events where <code>SimpleLagLim</code> has 43 to 49.
-System Modeler 15.0 is 0.05 to 0.25 pu off PSAT in 4 of its 6 runs: it activates the release at an instant at which
-the release condition is still false, and the state stays at the limit. This is a fault of the tool;
-<code>useWindupGuard = false</code> avoids it there.</li>
+In System Modeler 15.0 this form was off PSAT in 4 of its 6 runs, its state staying at the limit,
+because the bodies of the guard's when-clauses read their relations without events. Since OpenIPSL #446 the guard
+reads Booleans declared outside the when-clauses, and System Modeler matches PSAT as well.</li>
 <li><code>SimpleLagLim</code>: matches PSAT in all 18 runs, but its state winds up past the limit and is reset at an
 event each time the input turns back.</li>
 </ul>
 <p>The <a href=\"modelica://OpenIPSL.Electrical.FACTS.PSAT.STATCOM\">STATCOM</a> has the same default; there
 <code>SimpleLagLim</code>'s anti-windup relation, zero at rest, stops System Modeler.</p>
+<h4>Verification</h4>
+<p>Verified against PSAT 2.1.11 (the teal frame of <a href=\"modelica://OpenIPSL.Icons.VerifiedModelPSAT\">VerifiedModelPSAT</a>; see <a href=\"modelica://OpenIPSL.UsersGuide.Testing\">UsersGuide.Testing</a>): in the PSAT unit tests in its reactance and firing-angle forms, with constant power flow control, on the single-machine network with a series branch: a fault and a line opened and closed again, on another rating than the system base, and with a stiff flow loop, in Dymola, OpenModelica and System Modeler. Library tests: <a href=\"modelica://OpenIPSL.Tests.FACTS.PSAT.tcsc_alpha_4bus\">tcsc_alpha_4bus</a>, <a href=\"modelica://OpenIPSL.Tests.FACTS.PSAT.TCSC_LagLimWindupGuard\">TCSC_LagLimWindupGuard</a>, <a href=\"modelica://OpenIPSL.Tests.FACTS.PSAT.TCSC_SimpleLagLim\">TCSC_SimpleLagLim</a>, <a href=\"modelica://OpenIPSL.Tests.FACTS.TCSC_Test\">TCSC_Test</a>. Only the control mode of this model, constant power flow measured at the sending end, is covered; PSAT's other modes are not modelled. The unit tests use the default <code>useWindupGuard = true</code>, and none uses a lag with the time constant <code>Tr = 0</code>.</p>
 </html>", revisions="<html>
 <table cellspacing=\"2\" cellpadding=\"0\" border=\"1\"><tr>
 <td><p>Reference</p></td>
@@ -336,7 +339,7 @@ event each time the input turns back.</li>
 </tr>
 <tr>
 <td><p>Last update</p></td>
-<td><p>2020-11-04</p></td>
+<td><p>2026-12-28</p></td>
 </tr>
 <tr>
 <td><p>Author</p></td>

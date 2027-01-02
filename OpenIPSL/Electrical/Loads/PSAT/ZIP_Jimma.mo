@@ -1,5 +1,6 @@
 within OpenIPSL.Electrical.Loads.PSAT;
 model ZIP_Jimma "Jimma - Jimma's Load"
+  extends OpenIPSL.Icons.VerifiedModelPSAT;
   extends BaseClasses.baseLoad;
   parameter Types.Time Tf=0.01 "Time constant of the high-pass filter";
   parameter Types.PerUnit Pz=0.33 "Conductance";
@@ -43,6 +44,8 @@ error of the manual: with 1/s the term would be in pu/s<sup>2</sup>.</p>
 <code>Tf = 0</code> with 0.001 s and warns (<code>@JIclass/setx0.m</code>); this model does the
 same, with a warning, so that a case translated from PSAT behaves as it does there. A negative
 <code>Tf</code> is rejected with an error.</p>
+<h4>Verification</h4>
+<p>Verified against PSAT 2.1.11 (the teal frame of <a href=\"modelica://OpenIPSL.Icons.VerifiedModelPSAT\">VerifiedModelPSAT</a>; see <a href=\"modelica://OpenIPSL.UsersGuide.Testing\">UsersGuide.Testing</a>): in the PSAT unit tests on the lines of <a href=\"modelica://OpenIPSL.Tests.BaseClasses.SMIBPSAT\">SMIBPSAT</a>, with a machine in place of the infinite bus: a fault and a line opened and closed again, in Dymola, OpenModelica and System Modeler. Library test: <a href=\"modelica://OpenIPSL.Tests.Loads.PSAT.LoadTestZipJimma\">LoadTestZipJimma</a>. Not run in the tests: <code>Tf = 0</code>, for which the model, like PSAT, uses a time constant of 1 ms.</p>
 </html>", revisions="<html>
 <table cellspacing=\"1\" cellpadding=\"1\" border=\"1\">
 <tr>
@@ -51,7 +54,7 @@ same, with a warning, so that a case translated from PSAT behaves as it does the
 </tr>
 <tr>
 <td><p>Last update</p></td>
-<td>2015-09</td>
+<td>2026-12-28</td>
 </tr>
 <tr>
 <td><p>Author</p></td>

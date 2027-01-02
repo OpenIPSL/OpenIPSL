@@ -1,5 +1,6 @@
 within OpenIPSL.Electrical.Machines.PSAT;
 model Order5_Type2 "5th order machine model, type 2"
+  extends OpenIPSL.Icons.VerifiedModelPSAT;
   extends BaseClasses.baseMachine(vf(start=vf00), xq0=xq);
   parameter Types.PerUnit xd=1.9 "d-axis synchronous reactance"
     annotation (Dialog(group="Machine parameters"));
@@ -47,7 +48,10 @@ equation
           origin={0,60},
           extent={{-60,-20},{60,20}},
           textColor={28,108,200},
-          textString="Order V - Type 2")}), Documentation(revisions="<html>
+          textString="Order V - Type 2")}), Documentation(info="<html>
+<h4>Verification</h4>
+<p>Verified against PSAT 2.1.11 (the teal frame of <a href=\"modelica://OpenIPSL.Icons.VerifiedModelPSAT\">VerifiedModelPSAT</a>; see <a href=\"modelica://OpenIPSL.UsersGuide.Testing\">UsersGuide.Testing</a>): in the PSAT unit tests on the single-machine network of <a href=\"modelica://OpenIPSL.Tests.BaseClasses.SMIBPSAT\">SMIBPSAT</a>, with constant field voltage and mechanical power: a fault and a line opened and closed again, and small and large steps of the mechanical power and of the field voltage, and with a type III AVR, in Dymola, OpenModelica and System Modeler. Library tests: <a href=\"modelica://OpenIPSL.Tests.Machines.PSAT.Order5Type2_AVR_SMIBPSAT\">Order5Type2_AVR_SMIBPSAT</a>, <a href=\"modelica://OpenIPSL.Tests.Machines.PSAT.Order5Type2test2_AVR\">Order5Type2test2_AVR</a>. Not modelled, and so not compared: the magnetic saturation of the machine, the feedback gains <code>K_omega</code> and <code>K_P</code> of PSAT, and the centre of inertia. The equation for <code>D = 0</code>, a branch of its own, is not compared with PSAT: no unit test and neither library test uses it.</p>
+</html>", revisions="<html>
 <table cellspacing=\"1\" cellpadding=\"1\" border=\"1\">
 <tr>
 <td><p>Reference</p></td>
@@ -55,7 +59,7 @@ equation
 </tr>
 <tr>
 <td><p>Last update</p></td>
-<td>2015-10-02</td>
+<td>2026-12-28</td>
 </tr>
 <tr>
 <td><p>Author</p></td>

@@ -1,5 +1,6 @@
 within OpenIPSL.Electrical.Machines.PSAT;
 model Order4 "Fourth Order Synchronous Machine with Inputs and Outputs"
+  extends OpenIPSL.Icons.VerifiedModelPSAT;
   extends BaseClasses.baseMachine(vf(start=vf00), xq0=xq);
   parameter Types.PerUnit xd=1.9 "d-axis synchronous reactance"
     annotation (Dialog(group="Machine parameters"));
@@ -35,7 +36,10 @@ equation
           origin={0,60},
           extent={{-60,-20},{60,20}},
           textColor={28,108,200},
-          textString="Order IV")}), Documentation(revisions="<html>
+          textString="Order IV")}), Documentation(info="<html>
+<h4>Verification</h4>
+<p>Verified against PSAT 2.1.11 (the teal frame of <a href=\"modelica://OpenIPSL.Icons.VerifiedModelPSAT\">VerifiedModelPSAT</a>; see <a href=\"modelica://OpenIPSL.UsersGuide.Testing\">UsersGuide.Testing</a>): in the PSAT unit tests on the single-machine network of <a href=\"modelica://OpenIPSL.Tests.BaseClasses.SMIBPSAT\">SMIBPSAT</a>, with constant field voltage and mechanical power: a fault and a line opened and closed again, and small and large steps of the mechanical power and of the field voltage, in Dymola, OpenModelica and System Modeler. Library tests: <a href=\"modelica://OpenIPSL.Tests.Machines.PSAT.Order4test2\">Order4test2</a>, <a href=\"modelica://OpenIPSL.Tests.Machines.PSAT.Order4test2_AVR\">Order4test2_AVR</a>, <a href=\"modelica://OpenIPSL.Tests.Machines.PSAT.Order4test2_TG\">Order4test2_TG</a>. Not modelled, and so not compared: the magnetic saturation of the machine, the feedback gains <code>K_omega</code> and <code>K_P</code> of PSAT, and the centre of inertia. The equations for <code>D = 0</code> and for <code>xq = x1q</code> are run in no unit test, but both in the PSAT 2.1.11 example <code>d_009</code>, which matches PSAT in the three tools.</p>
+</html>", revisions="<html>
 <table cellspacing=\"1\" cellpadding=\"1\" border=\"1\">
 <tr>
 <td><p>Reference</p></td>
@@ -43,7 +47,7 @@ equation
 </tr>
 <tr>
 <td><p>Last update</p></td>
-<td>2015-10-02</td>
+<td>2026-12-28</td>
 </tr>
 <tr>
 <td><p>Revisions</p></td>
