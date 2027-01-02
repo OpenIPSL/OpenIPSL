@@ -3,23 +3,23 @@ model GE_WT "Type 3 wind turbine machine from GE"
   import Modelica.Constants.pi;
   import Modelica.Constants.eps;
   parameter Types.PerUnit _V0=1.03 "Terminal Voltage from Power Flow";
-  parameter Types.Angle _Ang0=0.00735136412 "Terminal Angle from Power Flow";
+  parameter Types.Angle _Ang0=0.421202138172605 "Terminal Angle from Power Flow";
   parameter Types.ActivePower _P0=162000000 "Active Power from Power Flow";
   parameter Types.ReactivePower _Q0=-37049223.1185345 "Reactive Power from Power Flow";
   parameter Types.ApparentPower GEN_base=180000000 "Base Power from the Electrical Generator";
   parameter Types.ApparentPower WT_base=162000000 "Base Power from the Turbine";
   parameter Types.ApparentPower SYS_base=100000000 "Base Power from the power system";
-  parameter Types.ApparentPower Qbase=50000000 "Base reactive power";
+  parameter Types.ApparentPower Qbase=GEN_base "Base of the reactive power command; for a steady start it has to be GEN_base, the base of the measured power and its limits";
   parameter Types.Frequency freq=60 "Steady state Frequency of the power system";
   parameter Integer poles=3 "Number of pole pairs";
   parameter Types.Time Tp=0.3 "Time Constant Pitch command";
-  parameter Real Kpp=150.0 "Pitch Control gain";
-  parameter Real Kip=25.0 "Gain of integrator of Pitch Control";
-  parameter Real Kpc=3.0 "Pitch Compensation gain";
-  parameter Real Kic=30.0 "Gain of integrator of Pitch Compensation";
+  parameter Real Kpp=150.0 "Pitch Control gain, in degrees";
+  parameter Real Kip=25.0 "Gain of integrator of Pitch Control, in degrees";
+  parameter Real Kpc=3.0 "Pitch Compensation gain, in degrees";
+  parameter Real Kic=30.0 "Gain of integrator of Pitch Compensation, in degrees";
   parameter Types.Angle pimax=0.47123889803 "Maximum pitch angle";
   parameter Types.Angle pimin=0.0 "minimum pitch angle";
-  parameter Types.TimeAging pirat=10.0 "maximum variation rate of pitch angle";
+  parameter Real pirat=10.0 "maximum variation rate of pitch angle, in deg/s";
   parameter Types.PerUnit pwmax=1.12 "Maximal power taken from the wind";
   parameter Types.PerUnit pwmin=0.1 "Minimal power taken from the wind";
   parameter Types.TimeAging pwrat=0.45 "maximum variation rate of power taken from the wind";
@@ -65,8 +65,8 @@ model GE_WT "Type 3 wind turbine machine from GE"
     Kpc=Kpc,
     Kpp=Kpp,
     Kptrq=Kptrq,
-    pimax=pimax,
-    pimin=pimin,
+    pimax=pimax_deg,
+    pimin=pimin_deg,
     pirat=pirat,
     pwmax=pwmax,
     pwmin=pwmin,
@@ -159,6 +159,7 @@ protected
     last_err := 99999.0;
     lambda := 15 + 0.001;
     lambda_save := lambda "Added to rectify compilation issue"; 
+    lambdaOUT := lambda "Used if no solution is found";
     stop := false;
     while lambda >= 2.001 and not stop loop
       lambda := lambda - 0.001;
@@ -208,6 +209,7 @@ protected
     last_err := 99999.0;
     theta := pimin - 0.005;
     theta_sav := theta "Angle saved.";
+    thetaOUT := pimax "Assigned in every case; without a solution the assertion below stops the start";
     stop := false;
     Vw1 := Vw;
     while theta <= pimax - 0.005 and not stop loop
@@ -232,17 +234,21 @@ protected
         end if;
       end if;
     end while;
+    assert(stop, "GE_WT cannot start: no pitch angle between pimin = " + String(pimin) + " and pimax = " + String(pimax)
+       + " degrees gives the mechanical power of " + String(pmech) + " pu at the wind speed of " + String(Vw) + " m/s");
   end get_theta;
 
-  Modelica.Blocks.Sources.Constant const(k=qgen) annotation (Placement(transformation(
+  Modelica.Blocks.Sources.Constant const(k=_Q0) annotation (Placement(transformation(
         origin={-44.2929,70.7071},
         extent={{-4.2929,-4.2929},{4.2929,4.2929}})));
   parameter Types.PerUnit Lpp=Xpp;
   parameter Real wbase=2*Modelica.Constants.pi*freq/poles;
   parameter Types.PerUnit pelec=_P0/WT_base;
   parameter Types.PerUnit pmech=pelec;
-  parameter Types.PerUnit wt_x0_0(fixed=false);
-  parameter Types.PerUnit wt_x1_0(fixed=false);
+  parameter Modelica.Units.NonSI.Angle_deg pimax_deg=Modelica.Units.Conversions.to_deg(pimax) "Maximum pitch angle in degrees";
+  parameter Modelica.Units.NonSI.Angle_deg pimin_deg=Modelica.Units.Conversions.to_deg(pimin) "Minimum pitch angle in degrees";
+  parameter Modelica.Units.NonSI.Angle_deg wt_x0_0(fixed=false);
+  parameter Modelica.Units.NonSI.Angle_deg wt_x1_0(fixed=false);
   parameter Types.PerUnit wt_x2_0(fixed=false);
   parameter Types.PerUnit wt_x3_0(fixed=false);
   parameter Types.PerUnit wt_x4_0(fixed=false);
@@ -263,7 +269,7 @@ protected
   parameter Real wndtge_spdwmn(fixed=false);
   parameter Real wndtge_kp(fixed=false) "Power coefficient";
   parameter Real cp(fixed=false);
-  parameter Real theta(fixed=false);
+  parameter Modelica.Units.NonSI.Angle_deg theta(fixed=false);
   parameter Real Vw(fixed=false);
   parameter Real genbc_k_speed(fixed=false);
   parameter Real wndtge_spdw1(fixed=false);
@@ -287,9 +293,9 @@ initial algorithm
   ex_x1_0 := ge_x0_0;
   wndtge_spd0 := if pmech < 0.75 then ((-0.67*pmech) + 1.42)*pmech + 0.51 else
     genbc_k_speed;
-  theta := pimin;
+  theta := pimin_deg;
   lambda := get_Vw(
-    pimin,
+    pimin_deg,
     Kl,
     wndtge_kp,
     genbc_k_speed,
@@ -313,8 +319,8 @@ initial algorithm
       wndtge_kp,
       genbc_k_speed,
       pmech,
-      pimin,
-      pimax);
+      pimin_deg,
+      pimax_deg);
     cp := cp_init(lambda, theta);
     Vw := Kl*genbc_k_speed/lambda;
   end if;
@@ -332,6 +338,7 @@ initial algorithm
   wt_x9_0 := 0.0;
   wndtge_ang0 := -pmech/(Ktg*genbc_k_speed);
 equation
+  assert(pimax < Modelica.Constants.pi/2, "GE_WT: pimax = " + String(pimax) + " rad is more than a quarter turn. The limits of the pitch angle are in radians: pimax = 0.471 is 27 degrees");
   connect(pwPin1, generator1.p) annotation (Line(
       points = {{137, 52}, {137, 49}, {40, 49}}));
   connect(generator1.Pgen, turbine_Model1.Pelec) annotation (Line(
@@ -376,14 +383,31 @@ equation
         extent={{-148.5,-105.0},{148.5,105.0}},
         preserveAspectRatio=true,
         grid={5,5})),
-    Documentation(revisions="<html>
+    Documentation(info="<html>
+<p>
+<code>pimax</code> and <code>pimin</code> are in radians, as all angles in the library. The pitch control and the Cp polynomial work in degrees inside, so
+the gains <code>Kpp</code>, <code>Kip</code>, <code>Kpc</code> and <code>Kic</code> give degrees and <code>pirat</code> is in degrees per second.
+</p>
+<p>
+At a power of 1 pu or more the model starts at a wind speed of 14 m/s with the pitch angle that gives this power. If that takes a larger angle
+than <code>pimax</code>, the model stops with a message.
+</p>
+</html>", revisions="<html>
 <table cellspacing=\"1\" cellpadding=\"1\" border=\"1\"><tr>
 <td><p>Reference</p></td>
 <td><p>GE Wind Turbine Generator<a href=\"http://doi.org/10.1109/PES.2003.1267470\"> http://doi.org/10.1109/PES.2003.1267470</a></p></td>
 </tr>
 <tr>
 <td><p>Last update</p></td>
-<td><p>2015-07</p></td>
+<td><p>2026-12-28 by <a href=\"https://github.com/hubertus65\">@hubertus65</a>, see Revisions (before: 2015-07)</p></td>
+</tr>
+<tr>
+<td><p>Revisions</p></td>
+<td><p>2026-12-28: the pitch control works in degrees again. The limits of the pitch angle were changed to radians in 2020, but the Cp polynomial, the gains and the rate limit were not, so that the pitch angle stayed within 0.47 degrees and could not limit the power.
+The default of <code>_Ang0</code> is the angle of the power flow again, 0.4212 rad: in 2020 it was divided by 57.3, although it was in radians, and the power started at 1.13 instead of 1.62 pu of <code>SYS_base</code>.
+The reactive power stays at <code>_Q0</code>: the command was in per unit, but was divided by <code>Qbase</code> in var, so that it was zero. It is in var now, and the default of <code>Qbase</code> is <code>GEN_base</code> (before: 50 MVA), the base of the measured reactive power.
+The integrator of the excitation voltage stops at the limits in all tools, see <code>lim_exc_s1</code>.
+The model stops with a message if <code>pimax</code> is pi/2 or more, as with a value in degrees</p></td>
 </tr>
 <tr>
 <td><p>Author</p></td>

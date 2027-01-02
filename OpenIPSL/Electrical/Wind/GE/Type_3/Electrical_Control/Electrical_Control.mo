@@ -4,21 +4,21 @@ model Electrical_Control "Type 3 wind machine electrical control"
   parameter Types.PerUnit qmax=1 "Maximum Q output from reactive power capability";
   parameter Types.PerUnit qmin=0 "Minimum Q output from reactive power capability";
   parameter Real KQi=1;
-  parameter Real Qbase=50000000 "Reactive power base for droop";
+  parameter Types.ApparentPower Qbase=50000000 "Base of the reactive power command Qord";
   parameter Types.PerUnit ex_x0_0=1 "Initial integrator value for delta Q";
   parameter Types.PerUnit ex_x1_0=1 "Initial integrator value for exciter";
   parameter Real KVi=1;
   parameter Types.PerUnit xiqmax=1;
   parameter Types.PerUnit xiqmin=1;
   Modelica.Blocks.Interfaces.RealInput Qgen
-    "Reactive Power produced by the Generator" annotation (Placement(
+    "Reactive power produced by the generator, in per unit of the generator base" annotation (Placement(
       transformation(
         extent={{-102.0,54.0},{-62.0,94.0}},
         origin={-148.0,42.372}),
       iconTransformation(
         origin={2.0,-154.0},
         extent={{-102.0,54.0},{-62.0,94.0}})));
-  Modelica.Blocks.Interfaces.RealInput Qord "Reactive power command"
+  Modelica.Blocks.Interfaces.RealInput Qord "Reactive power command, in var"
     annotation (Placement(
       transformation(
         extent={{-102.0,54.0},{-62.0,94.0}},
@@ -121,10 +121,8 @@ equation
       points={{-15.4777,0.1739},{4.1592,0.1739},{4.1592,-0.17397},{7.1592,-0.17397}},
       color={0,0,127}));
 
-  connect(lim_exc_s11.Efd, lim_exc_s12.y) annotation (Line(
-      origin={28.4241,91.1481},
-      points={{-54.4747,-11.8207},{-58.9866,-12.1987},{-58.9866,31.3162},{
-          65.692,31.3162},{65.692,-19.1174},{44.0878,-18.7394}},
+  connect(integrator1.y, lim_exc_s11.Efd) annotation (Line(
+      points={{26.875,72.9494},{34,72.9494},{34,122},{-32,122},{-32,81.1274},{-26.0506,81.1274}},
       color={0,0,127}));
   connect(lim_exc_s12.Vt, Vterm) annotation (Line(
       points = {{49.5115, 66.4087}, {49.5115, 66.0307}, {32.5055, 66.0307}, {32.5055, 50.378}, {-97.5179, 50.378}, {-97.5179, -53.6726}, {-194.657, -53.6726}, {-194.657, -96.7619}, {-230, -96.7619}, {-230, -150}},
